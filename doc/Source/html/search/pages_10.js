@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['garbage_20collector_20configuration_0',['Garbage collector configuration',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2mrbconf.html#autotoc_md355',1,'']]],
+  ['gcc_1',['GCC',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2compile.html#autotoc_md284',1,'']]],
+  ['gem_2',['Hints for creating your own bigint GEM',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2examples_2mrbgems_2mruby-YOUR-bigint_2TODO-HINT.html',1,'']]],
+  ['gem_20enhancement_3',['New Gem Enhancement',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2mruby3_81.html#autotoc_md460',1,'']]],
+  ['gem_20in_20your_20build_20configuration_20file_4',['Tweak the gem in your build configuration file',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2mrbgems.html#autotoc_md363',1,'']]],
+  ['gem_20structure_5',['GEM Structure',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2mrbgems.html#autotoc_md366',1,'']]],
+  ['gem_20testing_6',['Gem Testing',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2mrbgems.html#autotoc_md364',1,'']]],
+  ['gembox_7',['GemBox',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2mrbgems.html#autotoc_md365',1,'']]],
+  ['gems_8',['Executable Gems',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2link.html#autotoc_md338',1,'']]],
+  ['gems_9',['gems',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2mrbgems.html#autotoc_md379',1,'Binary gems'],['../dir_4a0084ee008364f63e38d9949a84d0ce.html#autotoc_md558',1,'How to compile, test, and install (mruby and gems)'],['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2mruby3_82.html#autotoc_md494',1,'New bundled gems']]],
+  ['generate_20symbols_10',['Generate Symbols',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2symbol.html#autotoc_md383',1,'']]],
+  ['generator_11',['Parser Generator',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2compile.html#autotoc_md293',1,'']]],
+  ['get_20mruby_12',['How to get mruby',['../dir_4a0084ee008364f63e38d9949a84d0ce.html#autotoc_md555',1,'']]],
+  ['getting_20the_203d_20matrix_13',['Getting the 3D matrix',['../dir_fb6101feac49a63111bfa9a9c456f312.html#autotoc_md6',1,'Getting the 3D matrix'],['../dir_f8f58dc6381b27aab7cd9867e21065b3.html#autotoc_md79',1,'Getting the 3D matrix'],['../dir_a5ed6ecb7e2cff52c764212273d4d7ad.html#autotoc_md116',1,'Getting the 3D matrix']]],
+  ['git_14',['Building from git',['../dir_9daa05842a3b93b9b84970416d2aacb6.html#autotoc_md579',1,'']]],
+  ['global_20variables_15',['&lt;span class=&quot;tt&quot;&gt;alias&lt;/span&gt; on global variables',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2limitations.html#autotoc_md419',1,'']]],
+  ['gmp_20and_20fgmp_16',['Some differences between gmp and fgmp',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2mrbgems_2mruby-bigint_2README-fgmp.html#autotoc_md515',1,'']]],
+  ['gperf_17',['GPerf',['../md_managed__components_2espressif____nghttp_2nghttp2_2third-party_2mruby_2doc_2guides_2compile.html#autotoc_md294',1,'']]],
+  ['gpio_20pin_20mapping_18',['GPIO Pin Mapping',['../index.html#autotoc_md596',1,'']]],
+  ['graphics_19',['graphics',['../dir_4654bea9130514366ee0af245a63f67c.html#autotoc_md14',1,'&lt;a href=&quot;graphics/img_to_3d_matrix/example/&quot;&gt;3D graphics&lt;/a&gt;'],['../dir_99d07547ecb3eca7832596dcb60bd969.html#autotoc_md87',1,'&lt;a href=&quot;graphics/img_to_3d_matrix/example/&quot;&gt;3D graphics&lt;/a&gt;'],['../dir_25483ca9ad059ccb45d8533eee584249.html#autotoc_md124',1,'&lt;a href=&quot;graphics/img_to_3d_matrix/example/&quot;&gt;3D graphics&lt;/a&gt;']]],
+  ['graphics_20demo_20',['Graphics demo',['../dir_4654bea9130514366ee0af245a63f67c.html#autotoc_md12',1,'&lt;a href=&quot;apps/3d_graphics&quot;&gt;3D Graphics demo&lt;/a&gt;'],['../dir_99d07547ecb3eca7832596dcb60bd969.html#autotoc_md85',1,'&lt;a href=&quot;apps/3d_graphics&quot;&gt;3D Graphics demo&lt;/a&gt;'],['../dir_25483ca9ad059ccb45d8533eee584249.html#autotoc_md122',1,'&lt;a href=&quot;apps/3d_graphics&quot;&gt;3D Graphics demo&lt;/a&gt;']]],
+  ['graphics_20demo_20application_21',['graphics demo application',['../dir_335c69f0b8515413af15b52ced5a054c.html#autotoc_md0',1,'ESP-DSP ESP32-Azure IoT kit 3d graphics demo application'],['../dir_6c95625d9497b62a4768b37fcad0a6ec.html#autotoc_md73',1,'ESP-DSP ESP32-Azure IoT kit 3d graphics demo application'],['../dir_1ca6d1f3240553d96adfccf05f92c177.html#autotoc_md104',1,'ESP-DSP ESP32-Azure IoT kit 3d graphics demo application'],['../dir_7321c74b352824205bb37dc7cc56086f.html#autotoc_md110',1,'ESP-DSP ESP32-Azure IoT kit 3d graphics demo application']]]
+];

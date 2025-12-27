@@ -1,0 +1,6 @@
+<map id="components/peripherals" name="components/peripherals">
+<area shape="rect" id="node2" href="dir_6be7b219724391b3929e4d5c16453880.html" title="i2c_rot_btn" alt="" coords="147,64,232,91"/>
+<area shape="rect" id="node3" href="dir_c21ca820f04b7381a7b96df7cf1b9284.html" title="ir" alt="" coords="255,64,294,91"/>
+<area shape="rect" id="clust2" href="dir_1139401e013e97c428174aecf5949131.html" alt="" coords="27,53,304,101"/>
+<area shape="rect" id="clust1" href="dir_409f97388efe006bc3438b95e9edef48.html" title="components" alt="" coords="16,16,315,112"/>
+</map>

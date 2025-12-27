@@ -1,0 +1,70 @@
+\doxysection{i2c\+\_\+rot\+\_\+btn.\+h}
+\hypertarget{i2c__rot__btn_8h_source}{}\label{i2c__rot__btn_8h_source}\index{components/peripherals/i2c\_rot\_btn/i2c\_rot\_btn.h@{components/peripherals/i2c\_rot\_btn/i2c\_rot\_btn.h}}
+\mbox{\hyperlink{i2c__rot__btn_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#ifndef\ I2C\_ROT\_BTN\_H}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#define\ I2C\_ROT\_BTN\_H}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}esp\_err.h"{}}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}sdkconfig.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{comment}{//\ \#ifdef\ \_\_RISCV\_\_}}
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ \#pragma\ message\ "{}not\ Xtensa,\ skip\ include\ ADF\ headers"{}}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ \#else}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\ \ \#include\ "{}audio\_common.h"{}}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\ \ \#include\ "{}audio\_event\_iface.h"{}}}
+\DoxyCodeLine{00035\ \textcolor{comment}{//\ \#endif}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{/*\ adf\ events\ */}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#define\ PERIPHERAL\_ID\_ROT\_BTN\ 0x100012}}
+\DoxyCodeLine{00039\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00040\ \ \ \ \ AUDIO\_EVENT\_ROT\_BTN\ =\ 0x100012,\ \ \textcolor{comment}{//\ Make\ sure\ that\ this\ ID\ does\ not\ clash\ with\ existing\ IDs}}
+\DoxyCodeLine{00041\ \}\ rot\_btn\_audio\_event\_t;}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{comment}{/*\ define\ key\ codes\ */}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#define\ BTN\_ID\_NEXT\ 0x10}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#define\ BTN\_ID\_PREVIOUS\ 0x20}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#define\ BTN\_ID\_MUTE\ 0x08}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#define\ BTN\_ID\_TOGGLE\_I2S\_SOURCE\ \ 0x04}}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \textcolor{comment}{//\ Caution!\ This\ must\ match\ the\ definitions\ in\ riscv\_main.c}}
+\DoxyCodeLine{00051\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ peripheral\_id\_rot\_btn\ \{}
+\DoxyCodeLine{00052\ \ \ \ \ I2C\_BTN\_STATE\_IDLE,\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 0:\ idle}}
+\DoxyCodeLine{00053\ \ \ \ \ I2C\_ROT\_STATE\_UP,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 1:\ rotary\ encoder\ up}}
+\DoxyCodeLine{00054\ \ \ \ \ I2C\_ROT\_STATE\_DOWN,\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 2:\ rotary\ encoder\ down}}
+\DoxyCodeLine{00055\ \ \ \ \ I2C\_BTN\_STATE\_PRESSED,\ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 3:\ button\ pressed}}
+\DoxyCodeLine{00056\ \ \ \ \ I2C\_BTN\_STATE\_RELEASED,\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 4:\ button\ released}}
+\DoxyCodeLine{00057\ \ \ \ \ POT1\_VAL\_CHANGED,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 5:\ potiometer\ 1\ value\ changed}}
+\DoxyCodeLine{00058\ \ \ \ \ POT2\_VAL\_CHANGED\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 6:\ potiometer\ 2\ value\ changed}}
+\DoxyCodeLine{00059\ \}\ i2c\_rot\_btn\_state\_t;}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{comment}{/*\ Shared\ variables\ with\ RiscV\ are\ of\ type\ uint32\_t\ */}}
+\DoxyCodeLine{00062\ \textcolor{comment}{//\ \#define\ I2C\_BTN\_STATE\_IDLE\ \ \ \ \ 0}}
+\DoxyCodeLine{00063\ \textcolor{comment}{//\ \#define\ I2C\_ROT\_STATE\_UP\ \ \ \ \ \ \ 1}}
+\DoxyCodeLine{00064\ \textcolor{comment}{//\ \#define\ I2C\_ROT\_STATE\_DOWN\ \ \ \ \ 2}}
+\DoxyCodeLine{00065\ \textcolor{comment}{//\ \#define\ I2C\_BTN\_STATE\_PRESSED\ \ 3}}
+\DoxyCodeLine{00066\ \textcolor{comment}{//\ \#define\ I2C\_BTN\_STATE\_RELEASED\ 4}}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \textcolor{keywordtype}{void}\ rot\_btn\_i2c\_init(audio\_event\_iface\_handle\_t\ rot\_btn\_evt);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{keywordtype}{void}\ rot\_btn\_i2c\_destroy(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{i2c__rot__btn_8h_a5fafb4ce8dd68b9653644afd0bc793fc}{read\_pot0}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{i2c__rot__btn_8h_a6e0b79a39902eb56d303996344628aed}{read\_pot1}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \textcolor{preprocessor}{\#ifdef\ CONFIG\_I2C\_DEBUG}}
+\DoxyCodeLine{00079\ \textcolor{keywordtype}{void}\ ulp\_log\_var(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00080\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \textcolor{comment}{//\ esp\_err\_t\ rot\_btn\_i2c\_read(uint32\_t\ *key\_code\_p,\ int\ timeout);}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

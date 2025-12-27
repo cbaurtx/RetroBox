@@ -1,0 +1,18 @@
+<map id="components/audioboard/pcm5102a/pcm5102a.c" name="components/audioboard/pcm5102a/pcm5102a.c">
+<area shape="rect" id="Node000001" title="Driver for PMC5102A codec." alt="" coords="140,5,300,48"/>
+<area shape="rect" id="Node000002" href="$pcm5102a_8h_source.html" title=" " alt="" coords="36,96,128,123"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="183,51,119,90,115,86,186,47"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="153,96,217,123"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="212,46,199,83,194,80,209,51"/>
+<area shape="rect" id="Node000007" href="$esp__log_8h_source.html" title=" " alt="" coords="216,171,293,197"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="226,46,251,156,246,155,223,50"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="292,96,404,123"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="253,46,317,87,312,88,252,51"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,171,93,197"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="78,121,63,158,59,155,75,126"/>
+<area shape="rect" id="Node000004" href="$esp__err_8h_source.html" title=" " alt="" coords="117,171,192,197"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="95,121,134,159,129,160,94,126"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="172,245,235,272"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="164,196,189,233,184,232,162,200"/>
+<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="248,197,223,235,219,231,243,199"/>
+</map>

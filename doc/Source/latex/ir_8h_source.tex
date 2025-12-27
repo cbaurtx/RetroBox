@@ -1,0 +1,58 @@
+\doxysection{ir.\+h}
+\hypertarget{ir_8h_source}{}\label{ir_8h_source}\index{components/peripherals/ir/ir.h@{components/peripherals/ir/ir.h}}
+\mbox{\hyperlink{ir_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#ifndef\ IR\_H}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#define\ IR\_H}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <esp\_err.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <stddef.h>}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ "{}audio\_common.h"{}}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}audio\_event\_iface.h"{}}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#define\ IR\_CODES\_FILE\_NAME\ "{}/spiffs/ir"{}}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#define\ IR\_FRAME\_REPEAT\ 2}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#define\ IR\_FRAME\_NORMAL\ 1}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#define\ IR\_FRAME\_UNKNOWN\ -\/1}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_PWR\ 0x00}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_NEXT\ 0x10}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_PREVIOUS\ 0x20}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_MUTE\ 0x43}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_TOGGLE\_I2S\_SOURCE\ \ 0x44}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_VOL\_UP\ 0x01}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_VOL\_DOWN\ 0x02}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_0\ 0x100}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_1\ 0x101}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_2\ 0x102}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_3\ 0x103}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_4\ 0x104}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_5\ 0x105}}
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_6\ 0x106}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_7\ 0x107}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_8\ 0x108}}
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_9\ 0x109}}
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_CH\_10P\ 0x10A}}
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_LFT\_ARROW\ 0x00}}
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_RGHT\_ARROW\ 0x00}}
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_UP\_ARROW\ 0x00}}
+\DoxyCodeLine{00059\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_DOWN\_ARROW\ 0x00}}
+\DoxyCodeLine{00060\ \textcolor{preprocessor}{\#define\ IR\_BTN\_ID\_OK\ 0x00}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{keyword}{extern}\ \textcolor{keyword}{const}\ uint16\_t\ ir\_evt\_codes[];}
+\DoxyCodeLine{00063\ \textcolor{keyword}{extern}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{size\_t}\ \ \ ir\_evt\_codes\_len;}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}}
+\DoxyCodeLine{00066\ \{}
+\DoxyCodeLine{00067\ \ \ \ \ AUDIO\_EVENT\_IR\_RMT\ =\ 0x100014,\ \textcolor{comment}{//\ Make\ sure,\ that\ this\ ID\ does\ not\ clash\ with\ existing\ IDs}}
+\DoxyCodeLine{00068\ \}\ ir\_audio\_event\_t;}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ esp\_err\_t\ ir\_init(audio\_event\_iface\_handle\_t\ ir\_evt);}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

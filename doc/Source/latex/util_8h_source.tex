@@ -1,0 +1,931 @@
+\doxysection{util.\+h}
+\hypertarget{util_8h_source}{}\label{util_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/src/util.h@{managed\_components/espressif\_\_nghttp/nghttp2/src/util.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2012\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ UTIL\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ UTIL\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}nghttp2\_config.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#ifdef\ HAVE\_UNISTD\_H}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#\ \ include\ <unistd.h>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_UNISTD\_H}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <getopt.h>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#ifdef\ HAVE\_NETDB\_H}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#\ \ include\ <netdb.h>}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_NETDB\_H}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ <cstring>}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#include\ <cassert>}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ <sstream>}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#include\ <chrono>}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ <random>}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#include\ <optional>}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#ifdef\ HAVE\_LIBEV}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#\ \ include\ <ev.h>}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_LIBEV}}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\#include\ "{}url-\/parser/url\_parser.h"{}}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\#include\ "{}template.h"{}}}
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#include\ "{}network.h"{}}}
+\DoxyCodeLine{00059\ \textcolor{preprocessor}{\#include\ "{}allocator.h"{}}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{keyword}{namespace\ }nghttp2\ \{}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H2\_ALPN\ =\ \textcolor{stringliteral}{"{}\(\backslash\)x2h2"{}}\_sr;}
+\DoxyCodeLine{00064\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H2\ =\ \textcolor{stringliteral}{"{}h2"{}}\_sr;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{comment}{//\ The\ additional\ HTTP/2\ protocol\ ALPN\ protocol\ identifier\ we\ also}}
+\DoxyCodeLine{00067\ \textcolor{comment}{//\ supports\ for\ our\ applications\ to\ make\ smooth\ migration\ into\ final}}
+\DoxyCodeLine{00068\ \textcolor{comment}{//\ h2\ ALPN\ ID.}}
+\DoxyCodeLine{00069\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H2\_16\_ALPN\ =\ \textcolor{stringliteral}{"{}\(\backslash\)x5h2-\/16"{}}\_sr;}
+\DoxyCodeLine{00070\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H2\_16\ =\ \textcolor{stringliteral}{"{}h2-\/16"{}}\_sr;}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H2\_14\_ALPN\ =\ \textcolor{stringliteral}{"{}\(\backslash\)x5h2-\/14"{}}\_sr;}
+\DoxyCodeLine{00073\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H2\_14\ =\ \textcolor{stringliteral}{"{}h2-\/14"{}}\_sr;}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H1\_1\_ALPN\ =\ \textcolor{stringliteral}{"{}\(\backslash\)x8http/1.1"{}}\_sr;}
+\DoxyCodeLine{00076\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{auto}\ NGHTTP2\_H1\_1\ =\ \textcolor{stringliteral}{"{}http/1.1"{}}\_sr;}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ NGHTTP2\_MAX\_UINT64\_DIGITS\ =\ str\_size(\textcolor{stringliteral}{"{}18446744073709551615"{}});}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \textcolor{keyword}{namespace\ }util\ \{}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \textcolor{keyword}{extern}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ UPPER\_XDIGITS[];}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ is\_alpha(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ c)\ \{}
+\DoxyCodeLine{00085\ \ \ \textcolor{keywordflow}{return}\ (\textcolor{charliteral}{'A'}\ <=\ c\ \&\&\ c\ <=\ \textcolor{charliteral}{'Z'})\ ||\ (\textcolor{charliteral}{'a'}\ <=\ c\ \&\&\ c\ <=\ \textcolor{charliteral}{'z'});}
+\DoxyCodeLine{00086\ \}}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ is\_digit(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ c)\ \{\ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'0'}\ <=\ c\ \&\&\ c\ <=\ \textcolor{charliteral}{'9'};\ \}}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ is\_hex\_digit(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ c)\ \{}
+\DoxyCodeLine{00091\ \ \ \textcolor{keywordflow}{return}\ is\_digit(c)\ ||\ (\textcolor{charliteral}{'A'}\ <=\ c\ \&\&\ c\ <=\ \textcolor{charliteral}{'F'})\ ||\ (\textcolor{charliteral}{'a'}\ <=\ c\ \&\&\ c\ <=\ \textcolor{charliteral}{'f'});}
+\DoxyCodeLine{00092\ \}}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \textcolor{comment}{//\ Returns\ true\ if\ |s|\ is\ hex\ string.}}
+\DoxyCodeLine{00095\ \textcolor{keywordtype}{bool}\ is\_hex\_string(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \textcolor{keywordtype}{bool}\ in\_rfc3986\_unreserved\_chars(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ c);}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ \textcolor{keywordtype}{bool}\ in\_rfc3986\_sub\_delims(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ c);}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \textcolor{comment}{//\ Returns\ true\ if\ |c|\ is\ in\ token\ (HTTP-\/p1,\ Section\ 3.2.6)}}
+\DoxyCodeLine{00102\ \textcolor{keywordtype}{bool}\ in\_token(\textcolor{keywordtype}{char}\ c);}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \textcolor{keywordtype}{bool}\ in\_attr\_char(\textcolor{keywordtype}{char}\ c);}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \textcolor{comment}{//\ Returns\ integer\ corresponding\ to\ hex\ notation\ |c|.\ \ If}}
+\DoxyCodeLine{00107\ \textcolor{comment}{//\ is\_hex\_digit(c)\ is\ false,\ it\ returns\ 256.}}
+\DoxyCodeLine{00108\ uint32\_t\ hex\_to\_uint(\textcolor{keywordtype}{char}\ c);}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ std::string\ percent\_encode(\textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *target,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ std::string\ percent\_encode(\textcolor{keyword}{const}\ std::string\ \&target);}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIt>}
+\DoxyCodeLine{00115\ std::string\ percent\_decode(InputIt\ first,\ InputIt\ last)\ \{}
+\DoxyCodeLine{00116\ \ \ std::string\ result;}
+\DoxyCodeLine{00117\ \ \ result.resize(last\ -\/\ first);}
+\DoxyCodeLine{00118\ \ \ \textcolor{keyword}{auto}\ p\ =\ std::begin(result);}
+\DoxyCodeLine{00119\ \ \ \textcolor{keywordflow}{for}\ (;\ first\ !=\ last;\ ++first)\ \{}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordflow}{if}\ (*first\ !=\ \textcolor{charliteral}{'\%'})\ \{}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ *p++\ =\ *first;}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00123\ \ \ \ \ \}}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keywordflow}{if}\ (first\ +\ 1\ !=\ last\ \&\&\ first\ +\ 2\ !=\ last\ \&\&\ is\_hex\_digit(*(first\ +\ 1))\ \&\&}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ is\_hex\_digit(*(first\ +\ 2)))\ \{}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ *p++\ =\ (hex\_to\_uint(*(first\ +\ 1))\ <<\ 4)\ +\ hex\_to\_uint(*(first\ +\ 2));}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ first\ +=\ 2;}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00130\ \ \ \ \ \}}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ *p++\ =\ *first;}
+\DoxyCodeLine{00133\ \ \ \}}
+\DoxyCodeLine{00134\ \ \ result.resize(p\ -\/\ std::begin(result));}
+\DoxyCodeLine{00135\ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00136\ \}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ StringRef\ percent\_decode(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&src);}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ \textcolor{comment}{//\ Percent\ encode\ |target|\ if\ character\ is\ not\ in\ token\ or\ '\%'.}}
+\DoxyCodeLine{00141\ StringRef\ percent\_encode\_token(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&target);}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt>}
+\DoxyCodeLine{00144\ OutputIt\ percent\_encode\_token(OutputIt\ it,\ \textcolor{keyword}{const}\ StringRef\ \&target)\ \{}
+\DoxyCodeLine{00145\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ first\ =\ std::begin(target);\ first\ !=\ std::end(target);\ ++first)\ \{}
+\DoxyCodeLine{00146\ \ \ \ \ uint8\_t\ c\ =\ *first;}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00148\ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ !=\ \textcolor{charliteral}{'\%'}\ \&\&\ in\_token(c))\ \{}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ *it++\ =\ c;}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00151\ \ \ \ \ \}}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \ \ *it++\ =\ \textcolor{charliteral}{'\%'};}
+\DoxyCodeLine{00154\ \ \ \ \ *it++\ =\ UPPER\_XDIGITS[c\ >>\ 4];}
+\DoxyCodeLine{00155\ \ \ \ \ *it++\ =\ UPPER\_XDIGITS[(c\ \&\ 0x0f)];}
+\DoxyCodeLine{00156\ \ \ \}}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \textcolor{keywordflow}{return}\ it;}
+\DoxyCodeLine{00159\ \}}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \textcolor{comment}{//\ Returns\ the\ number\ of\ bytes\ written\ by\ percent\_encode\_token\ with}}
+\DoxyCodeLine{00162\ \textcolor{comment}{//\ the\ same\ |target|\ parameter.\ \ The\ return\ value\ does\ not\ include\ a}}
+\DoxyCodeLine{00163\ \textcolor{comment}{//\ terminal\ NUL\ byte.}}
+\DoxyCodeLine{00164\ \textcolor{keywordtype}{size\_t}\ percent\_encode\_tokenlen(\textcolor{keyword}{const}\ StringRef\ \&target);}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \textcolor{comment}{//\ Returns\ quotedString\ version\ of\ |target|.\ \ Currently,\ this\ function}}
+\DoxyCodeLine{00167\ \textcolor{comment}{//\ just\ replace\ '"{}'\ with\ '\(\backslash\)"{}'.}}
+\DoxyCodeLine{00168\ StringRef\ quote\_string(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&target);}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt>}
+\DoxyCodeLine{00171\ OutputIt\ quote\_string(OutputIt\ it,\ \textcolor{keyword}{const}\ StringRef\ \&target)\ \{}
+\DoxyCodeLine{00172\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ c\ :\ target)\ \{}
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ ==\ \textcolor{charliteral}{'"{}'})\ \{}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ *it++\ =\ \textcolor{charliteral}{'\(\backslash\)\(\backslash\)'};}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ *it++\ =\ \textcolor{charliteral}{'"{}'};}
+\DoxyCodeLine{00176\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ *it++\ =\ c;}
+\DoxyCodeLine{00178\ \ \ \ \ \}}
+\DoxyCodeLine{00179\ \ \ \}}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \ \ \textcolor{keywordflow}{return}\ it;}
+\DoxyCodeLine{00182\ \}}
+\DoxyCodeLine{00183\ }
+\DoxyCodeLine{00184\ \textcolor{comment}{//\ Returns\ the\ number\ of\ bytes\ written\ by\ quote\_string\ with\ the\ same}}
+\DoxyCodeLine{00185\ \textcolor{comment}{//\ |target|\ parameter.\ \ The\ return\ value\ does\ not\ include\ a\ terminal}}
+\DoxyCodeLine{00186\ \textcolor{comment}{//\ NUL\ byte.}}
+\DoxyCodeLine{00187\ \textcolor{keywordtype}{size\_t}\ quote\_stringlen(\textcolor{keyword}{const}\ StringRef\ \&target);}
+\DoxyCodeLine{00188\ }
+\DoxyCodeLine{00189\ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{char}\ LOWER\_XDIGITS[]\ =\ \textcolor{stringliteral}{"{}0123456789abcdef"{}};}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ \textcolor{keyword}{template}\ <std::weakly\_incrementable\ OutputIt>}
+\DoxyCodeLine{00192\ OutputIt\ format\_hex(OutputIt\ it,\ std::span<const\ uint8\_t>\ s)\ \{}
+\DoxyCodeLine{00193\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ c\ :\ s)\ \{}
+\DoxyCodeLine{00194\ \ \ \ \ *it++\ =\ LOWER\_XDIGITS[c\ >>\ 4];}
+\DoxyCodeLine{00195\ \ \ \ \ *it++\ =\ LOWER\_XDIGITS[c\ \&\ 0xf];}
+\DoxyCodeLine{00196\ \ \ \}}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \textcolor{keywordflow}{return}\ it;}
+\DoxyCodeLine{00199\ \}}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keywordtype}{size\_t}\ N\ =\ std::dynamic\_extent,}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \ \ std::weakly\_incrementable\ OutputIt>}
+\DoxyCodeLine{00203\ OutputIt\ format\_hex(OutputIt\ it,\ std::span<T,\ N>\ s)\ \{}
+\DoxyCodeLine{00204\ \ \ \textcolor{keywordflow}{return}\ format\_hex(it,\ std::span<const\ uint8\_t>\{as\_uint8\_span(s)\});}
+\DoxyCodeLine{00205\ \}}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ std::string\ format\_hex(std::span<const\ uint8\_t>\ s);}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00209\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keywordtype}{size\_t}\ N\ =\ std::dynamic\_extent>}
+\DoxyCodeLine{00210\ std::string\ format\_hex(std::span<T,\ N>\ s)\ \{}
+\DoxyCodeLine{00211\ \ \ \textcolor{keywordflow}{return}\ format\_hex(std::span<const\ uint8\_t>\{as\_uint8\_span(s)\});}
+\DoxyCodeLine{00212\ \}}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ StringRef\ format\_hex(BlockAllocator\ \&balloc,\ std::span<const\ uint8\_t>\ s);}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keywordtype}{size\_t}\ N\ =\ std::dynamic\_extent>}
+\DoxyCodeLine{00217\ StringRef\ format\_hex(BlockAllocator\ \&balloc,\ std::span<T,\ N>\ s)\ \{}
+\DoxyCodeLine{00218\ \ \ \textcolor{keywordflow}{return}\ format\_hex(balloc,\ std::span<const\ uint8\_t>\{as\_uint8\_span(s)\});}
+\DoxyCodeLine{00219\ \}}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00221\ \textcolor{comment}{//\ decode\_hex\ decodes\ hex\ string\ |s|,\ returns\ the\ decoded\ byte\ string.}}
+\DoxyCodeLine{00222\ \textcolor{comment}{//\ This\ function\ assumes\ |s|\ is\ hex\ string,\ that\ is\ is\_hex\_string(s)}}
+\DoxyCodeLine{00223\ \textcolor{comment}{//\ ==\ true.}}
+\DoxyCodeLine{00224\ std::span<const\ uint8\_t>\ decode\_hex(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt>}
+\DoxyCodeLine{00227\ OutputIt\ decode\_hex(OutputIt\ d\_first,\ \textcolor{keyword}{const}\ StringRef\ \&s)\ \{}
+\DoxyCodeLine{00228\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ it\ =\ std::begin(s);\ it\ !=\ std::end(s);\ it\ +=\ 2)\ \{}
+\DoxyCodeLine{00229\ \ \ \ \ *d\_first++\ =\ (hex\_to\_uint(*it)\ <<\ 4)\ |\ hex\_to\_uint(*(it\ +\ 1));}
+\DoxyCodeLine{00230\ \ \ \}}
+\DoxyCodeLine{00231\ }
+\DoxyCodeLine{00232\ \ \ \textcolor{keywordflow}{return}\ d\_first;}
+\DoxyCodeLine{00233\ \}}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00235\ \textcolor{comment}{//\ Returns\ given\ time\ |t|\ from\ epoch\ in\ HTTP\ Date\ format\ (e.g.,\ Mon,}}
+\DoxyCodeLine{00236\ \textcolor{comment}{//\ 10\ Oct\ 2016\ 10:25:58\ GMT).}}
+\DoxyCodeLine{00237\ std::string\ http\_date(time\_t\ t);}
+\DoxyCodeLine{00238\ \textcolor{comment}{//\ Writes\ given\ time\ |t|\ from\ epoch\ in\ HTTP\ Date\ format\ into\ the}}
+\DoxyCodeLine{00239\ \textcolor{comment}{//\ buffer\ pointed\ by\ |res|.\ \ The\ buffer\ must\ be\ at\ least\ 29\ bytes}}
+\DoxyCodeLine{00240\ \textcolor{comment}{//\ long.\ \ This\ function\ returns\ the\ one\ beyond\ the\ last\ position.}}
+\DoxyCodeLine{00241\ \textcolor{keywordtype}{char}\ *http\_date(\textcolor{keywordtype}{char}\ *res,\ time\_t\ t);}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ \textcolor{comment}{//\ Returns\ given\ time\ |t|\ from\ epoch\ in\ Common\ Log\ format\ (e.g.,}}
+\DoxyCodeLine{00244\ \textcolor{comment}{//\ 03/Jul/2014:00:19:38\ +0900)}}
+\DoxyCodeLine{00245\ std::string\ common\_log\_date(time\_t\ t);}
+\DoxyCodeLine{00246\ \textcolor{comment}{//\ Writes\ given\ time\ |t|\ from\ epoch\ in\ Common\ Log\ format\ into\ the}}
+\DoxyCodeLine{00247\ \textcolor{comment}{//\ buffer\ pointed\ by\ |res|.\ \ The\ buffer\ must\ be\ at\ least\ 26\ bytes}}
+\DoxyCodeLine{00248\ \textcolor{comment}{//\ long.\ \ This\ function\ returns\ the\ one\ beyond\ the\ last\ position.}}
+\DoxyCodeLine{00249\ \textcolor{keywordtype}{char}\ *common\_log\_date(\textcolor{keywordtype}{char}\ *res,\ time\_t\ t);}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00251\ \textcolor{comment}{//\ Returns\ given\ millisecond\ |ms|\ from\ epoch\ in\ ISO\ 8601\ format\ (e.g.,}}
+\DoxyCodeLine{00252\ \textcolor{comment}{//\ 2014-\/11-\/15T12:58:24.741Z\ or\ 2014-\/11-\/15T12:58:24.741+09:00)}}
+\DoxyCodeLine{00253\ std::string\ iso8601\_date(int64\_t\ ms);}
+\DoxyCodeLine{00254\ \textcolor{comment}{//\ Writes\ given\ time\ |t|\ from\ epoch\ in\ ISO\ 8601\ format\ into\ the\ buffer}}
+\DoxyCodeLine{00255\ \textcolor{comment}{//\ pointed\ by\ |res|.\ \ The\ buffer\ must\ be\ at\ least\ 29\ bytes\ long.\ \ This}}
+\DoxyCodeLine{00256\ \textcolor{comment}{//\ function\ returns\ the\ one\ beyond\ the\ last\ position.}}
+\DoxyCodeLine{00257\ \textcolor{keywordtype}{char}\ *iso8601\_date(\textcolor{keywordtype}{char}\ *res,\ int64\_t\ ms);}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \textcolor{comment}{//\ Writes\ given\ time\ |t|\ from\ epoch\ in\ ISO\ 8601\ basic\ format\ into\ the}}
+\DoxyCodeLine{00260\ \textcolor{comment}{//\ buffer\ pointed\ by\ |res|.\ \ The\ buffer\ must\ be\ at\ least\ 24\ bytes}}
+\DoxyCodeLine{00261\ \textcolor{comment}{//\ long.\ \ This\ function\ returns\ the\ one\ beyond\ the\ last\ position.}}
+\DoxyCodeLine{00262\ \textcolor{keywordtype}{char}\ *iso8601\_basic\_date(\textcolor{keywordtype}{char}\ *res,\ int64\_t\ ms);}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ time\_t\ parse\_http\_date(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00265\ }
+\DoxyCodeLine{00266\ \textcolor{comment}{//\ Parses\ time\ formatted\ as\ "{}MMM\ DD\ HH:MM:SS\ YYYY\ [GMT]"{}\ (e.g.,\ Feb\ 3}}
+\DoxyCodeLine{00267\ \textcolor{comment}{//\ 00:55:52\ 2015\ GMT),\ which\ is\ specifically\ used\ by\ OpenSSL}}
+\DoxyCodeLine{00268\ \textcolor{comment}{//\ ASN1\_TIME\_print().}}
+\DoxyCodeLine{00269\ time\_t\ parse\_openssl\_asn1\_time\_print(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00270\ }
+\DoxyCodeLine{00271\ \textcolor{keywordtype}{char}\ upcase(\textcolor{keywordtype}{char}\ c);}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00273\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{char}\ lowcase(\textcolor{keywordtype}{char}\ c)\ \{}
+\DoxyCodeLine{00274\ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ tbl[]\ =\ \{}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ 0,\ \ \ 1,\ \ \ 2,\ \ \ 3,\ \ \ 4,\ \ \ 5,\ \ \ 6,\ \ \ 7,\ \ \ 8,\ \ \ 9,\ \ \ 10,\ \ 11,\ \ 12,\ \ 13,\ \ 14,}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ 15,\ \ 16,\ \ 17,\ \ 18,\ \ 19,\ \ 20,\ \ 21,\ \ 22,\ \ 23,\ \ 24,\ \ 25,\ \ 26,\ \ 27,\ \ 28,\ \ 29,}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ 30,\ \ 31,\ \ 32,\ \ 33,\ \ 34,\ \ 35,\ \ 36,\ \ 37,\ \ 38,\ \ 39,\ \ 40,\ \ 41,\ \ 42,\ \ 43,\ \ 44,}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ 45,\ \ 46,\ \ 47,\ \ 48,\ \ 49,\ \ 50,\ \ 51,\ \ 52,\ \ 53,\ \ 54,\ \ 55,\ \ 56,\ \ 57,\ \ 58,\ \ 59,}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ 60,\ \ 61,\ \ 62,\ \ 63,\ \ 64,\ \ \textcolor{charliteral}{'a'},\ \textcolor{charliteral}{'b'},\ \textcolor{charliteral}{'c'},\ \textcolor{charliteral}{'d'},\ \textcolor{charliteral}{'e'},\ \textcolor{charliteral}{'f'},\ \textcolor{charliteral}{'g'},\ \textcolor{charliteral}{'h'},\ \textcolor{charliteral}{'i'},\ \textcolor{charliteral}{'j'},}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \textcolor{charliteral}{'k'},\ \textcolor{charliteral}{'l'},\ \textcolor{charliteral}{'m'},\ \textcolor{charliteral}{'n'},\ \textcolor{charliteral}{'o'},\ \textcolor{charliteral}{'p'},\ \textcolor{charliteral}{'q'},\ \textcolor{charliteral}{'r'},\ \textcolor{charliteral}{'s'},\ \textcolor{charliteral}{'t'},\ \textcolor{charliteral}{'u'},\ \textcolor{charliteral}{'v'},\ \textcolor{charliteral}{'w'},\ \textcolor{charliteral}{'x'},\ \textcolor{charliteral}{'y'},}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \textcolor{charliteral}{'z'},\ 91,\ \ 92,\ \ 93,\ \ 94,\ \ 95,\ \ 96,\ \ 97,\ \ 98,\ \ 99,\ \ 100,\ 101,\ 102,\ 103,\ 104,}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ 105,\ 106,\ 107,\ 108,\ 109,\ 110,\ 111,\ 112,\ 113,\ 114,\ 115,\ 116,\ 117,\ 118,\ 119,}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ 120,\ 121,\ 122,\ 123,\ 124,\ 125,\ 126,\ 127,\ 128,\ 129,\ 130,\ 131,\ 132,\ 133,\ 134,}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ 135,\ 136,\ 137,\ 138,\ 139,\ 140,\ 141,\ 142,\ 143,\ 144,\ 145,\ 146,\ 147,\ 148,\ 149,}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ 150,\ 151,\ 152,\ 153,\ 154,\ 155,\ 156,\ 157,\ 158,\ 159,\ 160,\ 161,\ 162,\ 163,\ 164,}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ 165,\ 166,\ 167,\ 168,\ 169,\ 170,\ 171,\ 172,\ 173,\ 174,\ 175,\ 176,\ 177,\ 178,\ 179,}
+\DoxyCodeLine{00287\ \ \ \ \ \ \ 180,\ 181,\ 182,\ 183,\ 184,\ 185,\ 186,\ 187,\ 188,\ 189,\ 190,\ 191,\ 192,\ 193,\ 194,}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ 195,\ 196,\ 197,\ 198,\ 199,\ 200,\ 201,\ 202,\ 203,\ 204,\ 205,\ 206,\ 207,\ 208,\ 209,}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ 210,\ 211,\ 212,\ 213,\ 214,\ 215,\ 216,\ 217,\ 218,\ 219,\ 220,\ 221,\ 222,\ 223,\ 224,}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ 225,\ 226,\ 227,\ 228,\ 229,\ 230,\ 231,\ 232,\ 233,\ 234,\ 235,\ 236,\ 237,\ 238,\ 239,}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ 240,\ 241,\ 242,\ 243,\ 244,\ 245,\ 246,\ 247,\ 248,\ 249,\ 250,\ 251,\ 252,\ 253,\ 254,}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ 255,}
+\DoxyCodeLine{00293\ \ \ \};}
+\DoxyCodeLine{00294\ \ \ \textcolor{keywordflow}{return}\ tbl[\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\textcolor{keyword}{>}(c)];}
+\DoxyCodeLine{00295\ \}}
+\DoxyCodeLine{00296\ }
+\DoxyCodeLine{00297\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIterator1,\ \textcolor{keyword}{typename}\ InputIterator2>}
+\DoxyCodeLine{00298\ \textcolor{keywordtype}{bool}\ starts\_with(InputIterator1\ first1,\ InputIterator1\ last1,}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ InputIterator2\ first2,\ InputIterator2\ last2)\ \{}
+\DoxyCodeLine{00300\ \ \ \textcolor{keywordflow}{return}\ std::distance(first1,\ last1)\ >=\ std::distance(first2,\ last2)\ \&\&}
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \ std::equal(first2,\ last2,\ first1);}
+\DoxyCodeLine{00302\ \}}
+\DoxyCodeLine{00303\ }
+\DoxyCodeLine{00304\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ S,\ \textcolor{keyword}{typename}\ T>\ \textcolor{keywordtype}{bool}\ starts\_with(\textcolor{keyword}{const}\ S\ \&a,\ \textcolor{keyword}{const}\ T\ \&b)\ \{}
+\DoxyCodeLine{00305\ \ \ \textcolor{keywordflow}{return}\ starts\_with(std::begin(a),\ std::end(a),\ std::begin(b),\ std::end(b));}
+\DoxyCodeLine{00306\ \}}
+\DoxyCodeLine{00307\ }
+\DoxyCodeLine{00308\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2_1_1util_1_1CaseCmp}{CaseCmp}}\ \{}
+\DoxyCodeLine{00309\ \ \ \textcolor{keywordtype}{bool}\ operator()(\textcolor{keywordtype}{char}\ lhs,\ \textcolor{keywordtype}{char}\ rhs)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00310\ \ \ \ \ \textcolor{keywordflow}{return}\ lowcase(lhs)\ ==\ lowcase(rhs);}
+\DoxyCodeLine{00311\ \ \ \}}
+\DoxyCodeLine{00312\ \};}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIterator1,\ \textcolor{keyword}{typename}\ InputIterator2>}
+\DoxyCodeLine{00315\ \textcolor{keywordtype}{bool}\ istarts\_with(InputIterator1\ first1,\ InputIterator1\ last1,}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ InputIterator2\ first2,\ InputIterator2\ last2)\ \{}
+\DoxyCodeLine{00317\ \ \ \textcolor{keywordflow}{return}\ std::distance(first1,\ last1)\ >=\ std::distance(first2,\ last2)\ \&\&}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ std::equal(first2,\ last2,\ first1,\ \mbox{\hyperlink{structnghttp2_1_1util_1_1CaseCmp}{CaseCmp}}());}
+\DoxyCodeLine{00319\ \}}
+\DoxyCodeLine{00320\ }
+\DoxyCodeLine{00321\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ S,\ \textcolor{keyword}{typename}\ T>\ \textcolor{keywordtype}{bool}\ istarts\_with(\textcolor{keyword}{const}\ S\ \&a,\ \textcolor{keyword}{const}\ T\ \&b)\ \{}
+\DoxyCodeLine{00322\ \ \ \textcolor{keywordflow}{return}\ istarts\_with(std::begin(a),\ std::end(a),\ std::begin(b),\ std::end(b));}
+\DoxyCodeLine{00323\ \}}
+\DoxyCodeLine{00324\ }
+\DoxyCodeLine{00325\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIterator1,\ \textcolor{keyword}{typename}\ InputIterator2>}
+\DoxyCodeLine{00326\ \textcolor{keywordtype}{bool}\ ends\_with(InputIterator1\ first1,\ InputIterator1\ last1,}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ InputIterator2\ first2,\ InputIterator2\ last2)\ \{}
+\DoxyCodeLine{00328\ \ \ \textcolor{keyword}{auto}\ len1\ =\ std::distance(first1,\ last1);}
+\DoxyCodeLine{00329\ \ \ \textcolor{keyword}{auto}\ len2\ =\ std::distance(first2,\ last2);}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00331\ \ \ \textcolor{keywordflow}{return}\ len1\ >=\ len2\ \&\&\ std::equal(first2,\ last2,\ first1\ +\ (len1\ -\/\ len2));}
+\DoxyCodeLine{00332\ \}}
+\DoxyCodeLine{00333\ }
+\DoxyCodeLine{00334\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ S>\ \textcolor{keywordtype}{bool}\ ends\_with(\textcolor{keyword}{const}\ T\ \&a,\ \textcolor{keyword}{const}\ S\ \&b)\ \{}
+\DoxyCodeLine{00335\ \ \ \textcolor{keywordflow}{return}\ ends\_with(std::begin(a),\ std::end(a),\ std::begin(b),\ std::end(b));}
+\DoxyCodeLine{00336\ \}}
+\DoxyCodeLine{00337\ }
+\DoxyCodeLine{00338\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIterator1,\ \textcolor{keyword}{typename}\ InputIterator2>}
+\DoxyCodeLine{00339\ \textcolor{keywordtype}{bool}\ iends\_with(InputIterator1\ first1,\ InputIterator1\ last1,}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ InputIterator2\ first2,\ InputIterator2\ last2)\ \{}
+\DoxyCodeLine{00341\ \ \ \textcolor{keyword}{auto}\ len1\ =\ std::distance(first1,\ last1);}
+\DoxyCodeLine{00342\ \ \ \textcolor{keyword}{auto}\ len2\ =\ std::distance(first2,\ last2);}
+\DoxyCodeLine{00343\ }
+\DoxyCodeLine{00344\ \ \ \textcolor{keywordflow}{return}\ len1\ >=\ len2\ \&\&}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ std::equal(first2,\ last2,\ first1\ +\ (len1\ -\/\ len2),\ \mbox{\hyperlink{structnghttp2_1_1util_1_1CaseCmp}{CaseCmp}}());}
+\DoxyCodeLine{00346\ \}}
+\DoxyCodeLine{00347\ }
+\DoxyCodeLine{00348\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ S>\ \textcolor{keywordtype}{bool}\ iends\_with(\textcolor{keyword}{const}\ T\ \&a,\ \textcolor{keyword}{const}\ S\ \&b)\ \{}
+\DoxyCodeLine{00349\ \ \ \textcolor{keywordflow}{return}\ iends\_with(std::begin(a),\ std::end(a),\ std::begin(b),\ std::end(b));}
+\DoxyCodeLine{00350\ \}}
+\DoxyCodeLine{00351\ }
+\DoxyCodeLine{00352\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIt1,\ \textcolor{keyword}{typename}\ InputIt2>}
+\DoxyCodeLine{00353\ \textcolor{keywordtype}{bool}\ strieq(InputIt1\ first1,\ InputIt1\ last1,\ InputIt2\ first2,\ InputIt2\ last2)\ \{}
+\DoxyCodeLine{00354\ \ \ \textcolor{keywordflow}{return}\ std::equal(first1,\ last1,\ first2,\ last2,\ \mbox{\hyperlink{structnghttp2_1_1util_1_1CaseCmp}{CaseCmp}}());}
+\DoxyCodeLine{00355\ \}}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00357\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ S>\ \textcolor{keywordtype}{bool}\ strieq(\textcolor{keyword}{const}\ T\ \&a,\ \textcolor{keyword}{const}\ S\ \&b)\ \{}
+\DoxyCodeLine{00358\ \ \ \textcolor{keywordflow}{return}\ strieq(std::begin(a),\ std::end(a),\ std::begin(b),\ std::end(b));}
+\DoxyCodeLine{00359\ \}}
+\DoxyCodeLine{00360\ }
+\DoxyCodeLine{00361\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ S>}
+\DoxyCodeLine{00362\ \textcolor{keywordtype}{bool}\ strieq(\textcolor{keyword}{const}\ T\ \&a,\ \textcolor{keyword}{const}\ S\ \&b,\ \textcolor{keywordtype}{size\_t}\ blen)\ \{}
+\DoxyCodeLine{00363\ \ \ \textcolor{keywordflow}{return}\ std::equal(std::begin(a),\ std::end(a),\ std::begin(b),}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::next(std::begin(b),\ blen),\ \mbox{\hyperlink{structnghttp2_1_1util_1_1CaseCmp}{CaseCmp}}());}
+\DoxyCodeLine{00365\ \}}
+\DoxyCodeLine{00366\ }
+\DoxyCodeLine{00367\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ S>}
+\DoxyCodeLine{00368\ \textcolor{keywordtype}{bool}\ streq(\textcolor{keyword}{const}\ T\ \&a,\ \textcolor{keyword}{const}\ S\ \&b,\ \textcolor{keywordtype}{size\_t}\ blen)\ \{}
+\DoxyCodeLine{00369\ \ \ \textcolor{keywordflow}{return}\ std::equal(std::begin(a),\ std::end(a),\ std::begin(b),}
+\DoxyCodeLine{00370\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::next(std::begin(b),\ blen));}
+\DoxyCodeLine{00371\ \}}
+\DoxyCodeLine{00372\ }
+\DoxyCodeLine{00373\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ InputIt>\ \textcolor{keywordtype}{void}\ inp\_strlower(InputIt\ first,\ InputIt\ last)\ \{}
+\DoxyCodeLine{00374\ \ \ std::transform(first,\ last,\ first,\ lowcase);}
+\DoxyCodeLine{00375\ \}}
+\DoxyCodeLine{00376\ }
+\DoxyCodeLine{00377\ \textcolor{comment}{//\ Lowercase\ |s|\ in\ place.}}
+\DoxyCodeLine{00378\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ inp\_strlower(std::string\ \&s)\ \{}
+\DoxyCodeLine{00379\ \ \ inp\_strlower(std::begin(s),\ std::end(s));}
+\DoxyCodeLine{00380\ \}}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00382\ \textcolor{comment}{//\ Returns\ string\ representation\ of\ |n|\ with\ 2\ fractional\ digits.}}
+\DoxyCodeLine{00383\ std::string\ dtos(\textcolor{keywordtype}{double}\ n);}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ std::string\ utos(T\ n)\ \{}
+\DoxyCodeLine{00386\ \ \ std::string\ res;}
+\DoxyCodeLine{00387\ \ \ \textcolor{keywordflow}{if}\ (n\ ==\ 0)\ \{}
+\DoxyCodeLine{00388\ \ \ \ \ res\ =\ \textcolor{stringliteral}{"{}0"{}};}
+\DoxyCodeLine{00389\ \ \ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00390\ \ \ \}}
+\DoxyCodeLine{00391\ \ \ \textcolor{keywordtype}{size\_t}\ nlen\ =\ 0;}
+\DoxyCodeLine{00392\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ t\ =\ n;\ t;\ t\ /=\ 10,\ ++nlen)}
+\DoxyCodeLine{00393\ \ \ \ \ ;}
+\DoxyCodeLine{00394\ \ \ res.resize(nlen);}
+\DoxyCodeLine{00395\ \ \ \textcolor{keywordflow}{for}\ (;\ n;\ n\ /=\ 10)\ \{}
+\DoxyCodeLine{00396\ \ \ \ \ res[-\/-\/nlen]\ =\ (n\ \%\ 10)\ +\ \textcolor{charliteral}{'0'};}
+\DoxyCodeLine{00397\ \ \ \}}
+\DoxyCodeLine{00398\ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00399\ \}}
+\DoxyCodeLine{00400\ }
+\DoxyCodeLine{00401\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ OutputIt>\ OutputIt\ utos(OutputIt\ dst,\ T\ n)\ \{}
+\DoxyCodeLine{00402\ \ \ \textcolor{keywordflow}{if}\ (n\ ==\ 0)\ \{}
+\DoxyCodeLine{00403\ \ \ \ \ *dst++\ =\ \textcolor{charliteral}{'0'};}
+\DoxyCodeLine{00404\ \ \ \ \ \textcolor{keywordflow}{return}\ dst;}
+\DoxyCodeLine{00405\ \ \ \}}
+\DoxyCodeLine{00406\ \ \ \textcolor{keywordtype}{size\_t}\ nlen\ =\ 0;}
+\DoxyCodeLine{00407\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ t\ =\ n;\ t;\ t\ /=\ 10,\ ++nlen)}
+\DoxyCodeLine{00408\ \ \ \ \ ;}
+\DoxyCodeLine{00409\ \ \ \textcolor{keyword}{auto}\ p\ =\ dst\ +\ nlen;}
+\DoxyCodeLine{00410\ \ \ \textcolor{keyword}{auto}\ res\ =\ p;}
+\DoxyCodeLine{00411\ \ \ \textcolor{keywordflow}{for}\ (;\ n;\ n\ /=\ 10)\ \{}
+\DoxyCodeLine{00412\ \ \ \ \ *-\/-\/p\ =\ (n\ \%\ 10)\ +\ \textcolor{charliteral}{'0'};}
+\DoxyCodeLine{00413\ \ \ \}}
+\DoxyCodeLine{00414\ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00415\ \}}
+\DoxyCodeLine{00416\ }
+\DoxyCodeLine{00417\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00418\ StringRef\ make\_string\_ref\_uint(BlockAllocator\ \&balloc,\ T\ n)\ \{}
+\DoxyCodeLine{00419\ \ \ \textcolor{keyword}{auto}\ iov\ =\ make\_byte\_ref(balloc,\ NGHTTP2\_MAX\_UINT64\_DIGITS\ +\ 1);}
+\DoxyCodeLine{00420\ \ \ \textcolor{keyword}{auto}\ p\ =\ std::begin(iov);}
+\DoxyCodeLine{00421\ \ \ p\ =\ util::utos(p,\ n);}
+\DoxyCodeLine{00422\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00423\ \ \ \textcolor{keywordflow}{return}\ StringRef\{std::span\{std::begin(iov),\ p\}\};}
+\DoxyCodeLine{00424\ \}}
+\DoxyCodeLine{00425\ }
+\DoxyCodeLine{00426\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ std::string\ utos\_unit(T\ n)\ \{}
+\DoxyCodeLine{00427\ \ \ \textcolor{keywordtype}{char}\ u\ =\ 0;}
+\DoxyCodeLine{00428\ \ \ \textcolor{keywordflow}{if}\ (n\ >=\ (1\ <<\ 30))\ \{}
+\DoxyCodeLine{00429\ \ \ \ \ u\ =\ \textcolor{charliteral}{'G'};}
+\DoxyCodeLine{00430\ \ \ \ \ n\ /=\ (1\ <<\ 30);}
+\DoxyCodeLine{00431\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (n\ >=\ (1\ <<\ 20))\ \{}
+\DoxyCodeLine{00432\ \ \ \ \ u\ =\ \textcolor{charliteral}{'M'};}
+\DoxyCodeLine{00433\ \ \ \ \ n\ /=\ (1\ <<\ 20);}
+\DoxyCodeLine{00434\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (n\ >=\ (1\ <<\ 10))\ \{}
+\DoxyCodeLine{00435\ \ \ \ \ u\ =\ \textcolor{charliteral}{'K'};}
+\DoxyCodeLine{00436\ \ \ \ \ n\ /=\ (1\ <<\ 10);}
+\DoxyCodeLine{00437\ \ \ \}}
+\DoxyCodeLine{00438\ \ \ \textcolor{keywordflow}{if}\ (u\ ==\ 0)\ \{}
+\DoxyCodeLine{00439\ \ \ \ \ \textcolor{keywordflow}{return}\ utos(n);}
+\DoxyCodeLine{00440\ \ \ \}}
+\DoxyCodeLine{00441\ \ \ \textcolor{keywordflow}{return}\ utos(n)\ +\ u;}
+\DoxyCodeLine{00442\ \}}
+\DoxyCodeLine{00443\ }
+\DoxyCodeLine{00444\ \textcolor{comment}{//\ Like\ utos\_unit(),\ but\ 2\ digits\ fraction\ part\ is\ followed.}}
+\DoxyCodeLine{00445\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ std::string\ utos\_funit(T\ n)\ \{}
+\DoxyCodeLine{00446\ \ \ \textcolor{keywordtype}{char}\ u\ =\ 0;}
+\DoxyCodeLine{00447\ \ \ \textcolor{keywordtype}{int}\ b\ =\ 0;}
+\DoxyCodeLine{00448\ \ \ \textcolor{keywordflow}{if}\ (n\ >=\ (1\ <<\ 30))\ \{}
+\DoxyCodeLine{00449\ \ \ \ \ u\ =\ \textcolor{charliteral}{'G'};}
+\DoxyCodeLine{00450\ \ \ \ \ b\ =\ 30;}
+\DoxyCodeLine{00451\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (n\ >=\ (1\ <<\ 20))\ \{}
+\DoxyCodeLine{00452\ \ \ \ \ u\ =\ \textcolor{charliteral}{'M'};}
+\DoxyCodeLine{00453\ \ \ \ \ b\ =\ 20;}
+\DoxyCodeLine{00454\ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (n\ >=\ (1\ <<\ 10))\ \{}
+\DoxyCodeLine{00455\ \ \ \ \ u\ =\ \textcolor{charliteral}{'K'};}
+\DoxyCodeLine{00456\ \ \ \ \ b\ =\ 10;}
+\DoxyCodeLine{00457\ \ \ \}}
+\DoxyCodeLine{00458\ \ \ \textcolor{keywordflow}{if}\ (b\ ==\ 0)\ \{}
+\DoxyCodeLine{00459\ \ \ \ \ \textcolor{keywordflow}{return}\ utos(n);}
+\DoxyCodeLine{00460\ \ \ \}}
+\DoxyCodeLine{00461\ \ \ \textcolor{keywordflow}{return}\ dtos(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(n)\ /\ (1\ <<\ b))\ +\ u;}
+\DoxyCodeLine{00462\ \}}
+\DoxyCodeLine{00463\ }
+\DoxyCodeLine{00464\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ std::string\ utox(T\ n)\ \{}
+\DoxyCodeLine{00465\ \ \ std::string\ res;}
+\DoxyCodeLine{00466\ \ \ \textcolor{keywordflow}{if}\ (n\ ==\ 0)\ \{}
+\DoxyCodeLine{00467\ \ \ \ \ res\ =\ \textcolor{stringliteral}{"{}0"{}};}
+\DoxyCodeLine{00468\ \ \ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00469\ \ \ \}}
+\DoxyCodeLine{00470\ \ \ \textcolor{keywordtype}{int}\ i\ =\ 0;}
+\DoxyCodeLine{00471\ \ \ T\ t\ =\ n;}
+\DoxyCodeLine{00472\ \ \ \textcolor{keywordflow}{for}\ (;\ t;\ t\ /=\ 16,\ ++i)}
+\DoxyCodeLine{00473\ \ \ \ \ ;}
+\DoxyCodeLine{00474\ \ \ res.resize(i);}
+\DoxyCodeLine{00475\ \ \ -\/-\/i;}
+\DoxyCodeLine{00476\ \ \ \textcolor{keywordflow}{for}\ (;\ n;\ -\/-\/i,\ n\ /=\ 16)\ \{}
+\DoxyCodeLine{00477\ \ \ \ \ res[i]\ =\ UPPER\_XDIGITS[(n\ \&\ 0x0f)];}
+\DoxyCodeLine{00478\ \ \ \}}
+\DoxyCodeLine{00479\ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00480\ \}}
+\DoxyCodeLine{00481\ }
+\DoxyCodeLine{00482\ \textcolor{keywordtype}{void}\ to\_token68(std::string\ \&base64str);}
+\DoxyCodeLine{00483\ }
+\DoxyCodeLine{00484\ StringRef\ to\_base64(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&token68str);}
+\DoxyCodeLine{00485\ }
+\DoxyCodeLine{00486\ \textcolor{keywordtype}{void}\ show\_candidates(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *unkopt,\ \textcolor{keyword}{const}\ option\ *options);}
+\DoxyCodeLine{00487\ }
+\DoxyCodeLine{00488\ \textcolor{keywordtype}{bool}\ has\_uri\_field(\textcolor{keyword}{const}\ http\_parser\_url\ \&u,\ http\_parser\_url\_fields\ field);}
+\DoxyCodeLine{00489\ }
+\DoxyCodeLine{00490\ \textcolor{keywordtype}{bool}\ fieldeq(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri1,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri2,}
+\DoxyCodeLine{00491\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ http\_parser\_url\ \&u2,\ http\_parser\_url\_fields\ field);}
+\DoxyCodeLine{00492\ }
+\DoxyCodeLine{00493\ \textcolor{keywordtype}{bool}\ fieldeq(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u,}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ \ \ \ \ \ http\_parser\_url\_fields\ field,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *t);}
+\DoxyCodeLine{00495\ }
+\DoxyCodeLine{00496\ \textcolor{keywordtype}{bool}\ fieldeq(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u,}
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \ \ \ \ \ http\_parser\_url\_fields\ field,\ \textcolor{keyword}{const}\ StringRef\ \&t);}
+\DoxyCodeLine{00498\ }
+\DoxyCodeLine{00499\ StringRef\ get\_uri\_field(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u,}
+\DoxyCodeLine{00500\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ http\_parser\_url\_fields\ field);}
+\DoxyCodeLine{00501\ }
+\DoxyCodeLine{00502\ uint16\_t\ get\_default\_port(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u);}
+\DoxyCodeLine{00503\ }
+\DoxyCodeLine{00504\ \textcolor{keywordtype}{bool}\ porteq(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri1,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u1,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri2,}
+\DoxyCodeLine{00505\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ http\_parser\_url\ \&u2);}
+\DoxyCodeLine{00506\ }
+\DoxyCodeLine{00507\ \textcolor{keywordtype}{void}\ write\_uri\_field(std::ostream\ \&o,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *uri,\ \textcolor{keyword}{const}\ http\_parser\_url\ \&u,}
+\DoxyCodeLine{00508\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ http\_parser\_url\_fields\ field);}
+\DoxyCodeLine{00509\ }
+\DoxyCodeLine{00510\ \textcolor{keywordtype}{bool}\ numeric\_host(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *hostname);}
+\DoxyCodeLine{00511\ }
+\DoxyCodeLine{00512\ \textcolor{keywordtype}{bool}\ numeric\_host(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *hostname,\ \textcolor{keywordtype}{int}\ family);}
+\DoxyCodeLine{00513\ }
+\DoxyCodeLine{00514\ \textcolor{comment}{//\ Returns\ numeric\ address\ string\ of\ |addr|.\ \ If\ getnameinfo()\ is}}
+\DoxyCodeLine{00515\ \textcolor{comment}{//\ failed,\ "{}unknown"{}\ is\ returned.}}
+\DoxyCodeLine{00516\ std::string\ numeric\_name(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ sockaddr\ *sa,\ socklen\_t\ salen);}
+\DoxyCodeLine{00517\ }
+\DoxyCodeLine{00518\ \textcolor{comment}{//\ Returns\ string\ representation\ of\ numeric\ address\ and\ port\ of}}
+\DoxyCodeLine{00519\ \textcolor{comment}{//\ |addr|.\ \ If\ address\ family\ is\ AF\_UNIX,\ this\ return\ path\ to\ UNIX}}
+\DoxyCodeLine{00520\ \textcolor{comment}{//\ domain\ socket.\ \ Otherwise,\ the\ format\ is\ like\ <HOST>:<PORT>.\ \ For}}
+\DoxyCodeLine{00521\ \textcolor{comment}{//\ IPv6\ address,\ address\ is\ enclosed\ by\ square\ brackets\ ([]).}}
+\DoxyCodeLine{00522\ std::string\ to\_numeric\_addr(\textcolor{keyword}{const}\ Address\ *addr);}
+\DoxyCodeLine{00523\ }
+\DoxyCodeLine{00524\ std::string\ to\_numeric\_addr(\textcolor{keyword}{const}\ \textcolor{keyword}{struct}\ sockaddr\ *sa,\ socklen\_t\ salen);}
+\DoxyCodeLine{00525\ }
+\DoxyCodeLine{00526\ \textcolor{comment}{//\ Sets\ |port|\ to\ |addr|.}}
+\DoxyCodeLine{00527\ \textcolor{keywordtype}{void}\ set\_port(Address\ \&addr,\ uint16\_t\ port);}
+\DoxyCodeLine{00528\ }
+\DoxyCodeLine{00529\ \textcolor{comment}{//\ Get\ port\ from\ |su|.}}
+\DoxyCodeLine{00530\ uint16\_t\ get\_port(\textcolor{keyword}{const}\ sockaddr\_union\ *su);}
+\DoxyCodeLine{00531\ }
+\DoxyCodeLine{00532\ \textcolor{comment}{//\ Returns\ true\ if\ |port|\ is\ prohibited\ as\ a\ QUIC\ client\ port.}}
+\DoxyCodeLine{00533\ \textcolor{keywordtype}{bool}\ quic\_prohibited\_port(uint16\_t\ port);}
+\DoxyCodeLine{00534\ }
+\DoxyCodeLine{00535\ \textcolor{comment}{//\ Returns\ ASCII\ dump\ of\ |data|\ of\ length\ |len|.\ \ Only\ ASCII\ printable}}
+\DoxyCodeLine{00536\ \textcolor{comment}{//\ characters\ are\ preserved.\ \ Other\ characters\ are\ replaced\ with\ "{}."{}.}}
+\DoxyCodeLine{00537\ std::string\ ascii\_dump(\textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00538\ }
+\DoxyCodeLine{00539\ \textcolor{comment}{//\ Returns\ absolute\ path\ of\ executable\ path.\ \ If\ argc\ ==\ 0\ or\ |cwd|\ is}}
+\DoxyCodeLine{00540\ \textcolor{comment}{//\ nullptr,\ this\ function\ returns\ nullptr.\ \ If\ argv[0]\ starts\ with}}
+\DoxyCodeLine{00541\ \textcolor{comment}{//\ '/',\ this\ function\ returns\ argv[0].\ \ Otherwise\ return\ cwd\ +\ "{}/"{}\ +}}
+\DoxyCodeLine{00542\ \textcolor{comment}{//\ argv[0].\ \ If\ non-\/null\ is\ returned,\ it\ is\ NULL-\/terminated\ string\ and}}
+\DoxyCodeLine{00543\ \textcolor{comment}{//\ dynamically\ allocated\ by\ malloc.\ \ The\ caller\ is\ responsible\ to\ free}}
+\DoxyCodeLine{00544\ \textcolor{comment}{//\ it.}}
+\DoxyCodeLine{00545\ \textcolor{keywordtype}{char}\ *get\_exec\_path(\textcolor{keywordtype}{int}\ argc,\ \textcolor{keywordtype}{char}\ **\textcolor{keyword}{const}\ argv,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *cwd);}
+\DoxyCodeLine{00546\ }
+\DoxyCodeLine{00547\ \textcolor{comment}{//\ Validates\ path\ so\ that\ it\ does\ not\ contain\ directory\ traversal}}
+\DoxyCodeLine{00548\ \textcolor{comment}{//\ vector.\ \ Returns\ true\ if\ path\ is\ safe.\ \ The\ |path|\ must\ start\ with}}
+\DoxyCodeLine{00549\ \textcolor{comment}{//\ "{}/"{}\ otherwise\ returns\ false.\ \ This\ function\ should\ be\ called\ after}}
+\DoxyCodeLine{00550\ \textcolor{comment}{//\ percent-\/decode\ was\ performed.}}
+\DoxyCodeLine{00551\ \textcolor{keywordtype}{bool}\ check\_path(\textcolor{keyword}{const}\ std::string\ \&path);}
+\DoxyCodeLine{00552\ }
+\DoxyCodeLine{00553\ \textcolor{comment}{//\ Returns\ the\ |tv|\ value\ as\ 64\ bit\ integer\ using\ a\ microsecond\ as\ an}}
+\DoxyCodeLine{00554\ \textcolor{comment}{//\ unit.}}
+\DoxyCodeLine{00555\ int64\_t\ to\_time64(\textcolor{keyword}{const}\ timeval\ \&tv);}
+\DoxyCodeLine{00556\ }
+\DoxyCodeLine{00557\ \textcolor{comment}{//\ Returns\ true\ if\ ALPN\ ID\ |proto|\ is\ supported\ HTTP/2\ protocol}}
+\DoxyCodeLine{00558\ \textcolor{comment}{//\ identifier.}}
+\DoxyCodeLine{00559\ \textcolor{keywordtype}{bool}\ check\_h2\_is\_selected(\textcolor{keyword}{const}\ StringRef\ \&proto);}
+\DoxyCodeLine{00560\ }
+\DoxyCodeLine{00561\ \textcolor{comment}{//\ Selects\ h2\ protocol\ ALPN\ ID\ if\ one\ of\ supported\ h2\ versions\ are}}
+\DoxyCodeLine{00562\ \textcolor{comment}{//\ present\ in\ |in|\ of\ length\ inlen.\ \ Returns\ true\ if\ h2\ version\ is}}
+\DoxyCodeLine{00563\ \textcolor{comment}{//\ selected.}}
+\DoxyCodeLine{00564\ \textcolor{keywordtype}{bool}\ select\_h2(\textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ **out,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *outlen,}
+\DoxyCodeLine{00565\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *in,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ inlen);}
+\DoxyCodeLine{00566\ }
+\DoxyCodeLine{00567\ \textcolor{comment}{//\ Selects\ protocol\ ALPN\ ID\ if\ one\ of\ identifiers\ contained\ in\ |protolist|\ is}}
+\DoxyCodeLine{00568\ \textcolor{comment}{//\ present\ in\ |in|\ of\ length\ inlen.\ \ Returns\ true\ if\ identifier\ is}}
+\DoxyCodeLine{00569\ \textcolor{comment}{//\ selected.}}
+\DoxyCodeLine{00570\ \textcolor{keywordtype}{bool}\ select\_protocol(\textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ **out,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *outlen,}
+\DoxyCodeLine{00571\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *in,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ inlen,}
+\DoxyCodeLine{00572\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<std::string>\ proto\_list);}
+\DoxyCodeLine{00573\ }
+\DoxyCodeLine{00574\ \textcolor{comment}{//\ Returns\ default\ ALPN\ protocol\ list,\ which\ only\ contains\ supported}}
+\DoxyCodeLine{00575\ \textcolor{comment}{//\ HTTP/2\ protocol\ identifier.}}
+\DoxyCodeLine{00576\ std::vector<unsigned\ char>\ get\_default\_alpn();}
+\DoxyCodeLine{00577\ }
+\DoxyCodeLine{00578\ \textcolor{comment}{//\ Parses\ delimited\ strings\ in\ |s|\ and\ returns\ the\ array\ of\ substring,}}
+\DoxyCodeLine{00579\ \textcolor{comment}{//\ delimited\ by\ |delim|.\ \ The\ any\ white\ spaces\ around\ substring\ are}}
+\DoxyCodeLine{00580\ \textcolor{comment}{//\ treated\ as\ a\ part\ of\ substring.}}
+\DoxyCodeLine{00581\ std::vector<std::string>\ parse\_config\_str\_list(\textcolor{keyword}{const}\ StringRef\ \&s,}
+\DoxyCodeLine{00582\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{char}\ delim\ =\ \textcolor{charliteral}{','});}
+\DoxyCodeLine{00583\ }
+\DoxyCodeLine{00584\ \textcolor{comment}{//\ Parses\ delimited\ strings\ in\ |s|\ and\ returns\ Substrings\ in\ |s|}}
+\DoxyCodeLine{00585\ \textcolor{comment}{//\ delimited\ by\ |delim|.\ \ The\ any\ white\ spaces\ around\ substring\ are}}
+\DoxyCodeLine{00586\ \textcolor{comment}{//\ treated\ as\ a\ part\ of\ substring.}}
+\DoxyCodeLine{00587\ std::vector<StringRef>\ split\_str(\textcolor{keyword}{const}\ StringRef\ \&s,\ \textcolor{keywordtype}{char}\ delim);}
+\DoxyCodeLine{00588\ }
+\DoxyCodeLine{00589\ \textcolor{comment}{//\ Behaves\ like\ split\_str,\ but\ this\ variant\ splits\ at\ most\ |n|\ -\/\ 1}}
+\DoxyCodeLine{00590\ \textcolor{comment}{//\ times\ and\ returns\ at\ most\ |n|\ sub-\/strings.\ \ If\ |n|\ is\ zero,\ it}}
+\DoxyCodeLine{00591\ \textcolor{comment}{//\ falls\ back\ to\ split\_str.}}
+\DoxyCodeLine{00592\ std::vector<StringRef>\ split\_str(\textcolor{keyword}{const}\ StringRef\ \&s,\ \textcolor{keywordtype}{char}\ delim,\ \textcolor{keywordtype}{size\_t}\ n);}
+\DoxyCodeLine{00593\ }
+\DoxyCodeLine{00594\ \textcolor{comment}{//\ Writes\ given\ time\ |tp|\ in\ Common\ Log\ format\ (e.g.,}}
+\DoxyCodeLine{00595\ \textcolor{comment}{//\ 03/Jul/2014:00:19:38\ +0900)\ in\ buffer\ pointed\ by\ |out|.\ \ The\ buffer}}
+\DoxyCodeLine{00596\ \textcolor{comment}{//\ must\ be\ at\ least\ 27\ bytes,\ including\ terminal\ NULL\ byte.\ \ Expected}}
+\DoxyCodeLine{00597\ \textcolor{comment}{//\ type\ of\ |tp|\ is\ std::chrono::time\_point.\ \ This\ function\ returns}}
+\DoxyCodeLine{00598\ \textcolor{comment}{//\ StringRef\ wrapping\ the\ buffer\ pointed\ by\ |out|,\ and\ this\ string\ is}}
+\DoxyCodeLine{00599\ \textcolor{comment}{//\ terminated\ by\ NULL.}}
+\DoxyCodeLine{00600\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ StringRef\ format\_common\_log(\textcolor{keywordtype}{char}\ *out,\ \textcolor{keyword}{const}\ T\ \&tp)\ \{}
+\DoxyCodeLine{00601\ \ \ \textcolor{keyword}{auto}\ t\ =}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ std::chrono::duration\_cast<std::chrono::seconds>(tp.time\_since\_epoch());}
+\DoxyCodeLine{00603\ \ \ \textcolor{keyword}{auto}\ p\ =\ common\_log\_date(out,\ t.count());}
+\DoxyCodeLine{00604\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00605\ \ \ \textcolor{keywordflow}{return}\ StringRef\{out,\ p\};}
+\DoxyCodeLine{00606\ \}}
+\DoxyCodeLine{00607\ }
+\DoxyCodeLine{00608\ \textcolor{comment}{//\ Returns\ given\ time\ |tp|\ in\ ISO\ 8601\ format\ (e.g.,}}
+\DoxyCodeLine{00609\ \textcolor{comment}{//\ 2014-\/11-\/15T12:58:24.741Z\ or\ 2014-\/11-\/15T12:58:24.741+09:00).}}
+\DoxyCodeLine{00610\ \textcolor{comment}{//\ Expected\ type\ of\ |tp|\ is\ std::chrono::time\_point}}
+\DoxyCodeLine{00611\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ std::string\ format\_iso8601(\textcolor{keyword}{const}\ T\ \&tp)\ \{}
+\DoxyCodeLine{00612\ \ \ \textcolor{keyword}{auto}\ t\ =\ std::chrono::duration\_cast<std::chrono::milliseconds>(}
+\DoxyCodeLine{00613\ \ \ \ \ \ \ tp.time\_since\_epoch());}
+\DoxyCodeLine{00614\ \ \ \textcolor{keywordflow}{return}\ iso8601\_date(t.count());}
+\DoxyCodeLine{00615\ \}}
+\DoxyCodeLine{00616\ }
+\DoxyCodeLine{00617\ \textcolor{comment}{//\ Writes\ given\ time\ |tp|\ in\ ISO\ 8601\ format\ (e.g.,}}
+\DoxyCodeLine{00618\ \textcolor{comment}{//\ 2014-\/11-\/15T12:58:24.741Z\ or\ 2014-\/11-\/15T12:58:24.741+09:00)\ in}}
+\DoxyCodeLine{00619\ \textcolor{comment}{//\ buffer\ pointed\ by\ |out|.\ \ The\ buffer\ must\ be\ at\ least\ 30\ bytes,}}
+\DoxyCodeLine{00620\ \textcolor{comment}{//\ including\ terminal\ NULL\ byte.\ \ Expected\ type\ of\ |tp|\ is}}
+\DoxyCodeLine{00621\ \textcolor{comment}{//\ std::chrono::time\_point.\ \ This\ function\ returns\ StringRef\ wrapping}}
+\DoxyCodeLine{00622\ \textcolor{comment}{//\ the\ buffer\ pointed\ by\ |out|,\ and\ this\ string\ is\ terminated\ by\ NULL.}}
+\DoxyCodeLine{00623\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ StringRef\ format\_iso8601(\textcolor{keywordtype}{char}\ *out,\ \textcolor{keyword}{const}\ T\ \&tp)\ \{}
+\DoxyCodeLine{00624\ \ \ \textcolor{keyword}{auto}\ t\ =\ std::chrono::duration\_cast<std::chrono::milliseconds>(}
+\DoxyCodeLine{00625\ \ \ \ \ \ \ tp.time\_since\_epoch());}
+\DoxyCodeLine{00626\ \ \ \textcolor{keyword}{auto}\ p\ =\ iso8601\_date(out,\ t.count());}
+\DoxyCodeLine{00627\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00628\ \ \ \textcolor{keywordflow}{return}\ StringRef\{out,\ p\};}
+\DoxyCodeLine{00629\ \}}
+\DoxyCodeLine{00630\ }
+\DoxyCodeLine{00631\ \textcolor{comment}{//\ Writes\ given\ time\ |tp|\ in\ ISO\ 8601\ basic\ format\ (e.g.,}}
+\DoxyCodeLine{00632\ \textcolor{comment}{//\ 20141115T125824.741Z\ or\ 20141115T125824.741+0900)\ in\ buffer\ pointed}}
+\DoxyCodeLine{00633\ \textcolor{comment}{//\ by\ |out|.\ \ The\ buffer\ must\ be\ at\ least\ 25\ bytes,\ including\ terminal}}
+\DoxyCodeLine{00634\ \textcolor{comment}{//\ NULL\ byte.\ \ Expected\ type\ of\ |tp|\ is\ std::chrono::time\_point.\ \ This}}
+\DoxyCodeLine{00635\ \textcolor{comment}{//\ function\ returns\ StringRef\ wrapping\ the\ buffer\ pointed\ by\ |out|,}}
+\DoxyCodeLine{00636\ \textcolor{comment}{//\ and\ this\ string\ is\ terminated\ by\ NULL.}}
+\DoxyCodeLine{00637\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ StringRef\ format\_iso8601\_basic(\textcolor{keywordtype}{char}\ *out,\ \textcolor{keyword}{const}\ T\ \&tp)\ \{}
+\DoxyCodeLine{00638\ \ \ \textcolor{keyword}{auto}\ t\ =\ std::chrono::duration\_cast<std::chrono::milliseconds>(}
+\DoxyCodeLine{00639\ \ \ \ \ \ \ tp.time\_since\_epoch());}
+\DoxyCodeLine{00640\ \ \ \textcolor{keyword}{auto}\ p\ =\ iso8601\_basic\_date(out,\ t.count());}
+\DoxyCodeLine{00641\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00642\ \ \ \textcolor{keywordflow}{return}\ StringRef\{out,\ p\};}
+\DoxyCodeLine{00643\ \}}
+\DoxyCodeLine{00644\ }
+\DoxyCodeLine{00645\ \textcolor{comment}{//\ Writes\ given\ time\ |tp|\ in\ HTTP\ Date\ format\ (e.g.,\ Mon,\ 10\ Oct\ 2016}}
+\DoxyCodeLine{00646\ \textcolor{comment}{//\ 10:25:58\ GMT)\ in\ buffer\ pointed\ by\ |out|.\ \ The\ buffer\ must\ be\ at}}
+\DoxyCodeLine{00647\ \textcolor{comment}{//\ least\ 30\ bytes,\ including\ terminal\ NULL\ byte.\ \ Expected\ type\ of}}
+\DoxyCodeLine{00648\ \textcolor{comment}{//\ |tp|\ is\ std::chrono::time\_point.\ \ This\ function\ returns\ StringRef}}
+\DoxyCodeLine{00649\ \textcolor{comment}{//\ wrapping\ the\ buffer\ pointed\ by\ |out|,\ and\ this\ string\ is\ terminated}}
+\DoxyCodeLine{00650\ \textcolor{comment}{//\ by\ NULL.}}
+\DoxyCodeLine{00651\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ StringRef\ format\_http\_date(\textcolor{keywordtype}{char}\ *out,\ \textcolor{keyword}{const}\ T\ \&tp)\ \{}
+\DoxyCodeLine{00652\ \ \ \textcolor{keyword}{auto}\ t\ =}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ std::chrono::duration\_cast<std::chrono::seconds>(tp.time\_since\_epoch());}
+\DoxyCodeLine{00654\ \ \ \textcolor{keyword}{auto}\ p\ =\ http\_date(out,\ t.count());}
+\DoxyCodeLine{00655\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00656\ \ \ \textcolor{keywordflow}{return}\ StringRef\{out,\ p\};}
+\DoxyCodeLine{00657\ \}}
+\DoxyCodeLine{00658\ }
+\DoxyCodeLine{00659\ \textcolor{comment}{//\ Return\ the\ system\ precision\ of\ the\ template\ parameter\ |Clock|\ as}}
+\DoxyCodeLine{00660\ \textcolor{comment}{//\ a\ nanosecond\ value\ of\ type\ |Rep|}}
+\DoxyCodeLine{00661\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Clock,\ \textcolor{keyword}{typename}\ Rep>\ Rep\ clock\_precision()\ \{}
+\DoxyCodeLine{00662\ \ \ std::chrono::duration<Rep,\ std::nano>\ duration\ =\ \textcolor{keyword}{typename}\ Clock::duration(1);}
+\DoxyCodeLine{00663\ }
+\DoxyCodeLine{00664\ \ \ \textcolor{keywordflow}{return}\ duration.count();}
+\DoxyCodeLine{00665\ \}}
+\DoxyCodeLine{00666\ }
+\DoxyCodeLine{00667\ \textcolor{preprocessor}{\#ifdef\ HAVE\_LIBEV}}
+\DoxyCodeLine{00668\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Duration\ =\ std::chrono::steady\_clock::duration>}
+\DoxyCodeLine{00669\ Duration\ duration\_from(ev\_tstamp\ d)\ \{}
+\DoxyCodeLine{00670\ \ \ \textcolor{keywordflow}{return}\ std::chrono::duration\_cast<Duration>(std::chrono::duration<double>(d));}
+\DoxyCodeLine{00671\ \}}
+\DoxyCodeLine{00672\ }
+\DoxyCodeLine{00673\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Duration>\ ev\_tstamp\ ev\_tstamp\_from(\textcolor{keyword}{const}\ Duration\ \&d)\ \{}
+\DoxyCodeLine{00674\ \ \ \textcolor{keywordflow}{return}\ std::chrono::duration<double>(d).count();}
+\DoxyCodeLine{00675\ \}}
+\DoxyCodeLine{00676\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_LIBEV}}
+\DoxyCodeLine{00677\ }
+\DoxyCodeLine{00678\ \textcolor{keywordtype}{int}\ make\_socket\_closeonexec(\textcolor{keywordtype}{int}\ fd);}
+\DoxyCodeLine{00679\ \textcolor{keywordtype}{int}\ make\_socket\_nonblocking(\textcolor{keywordtype}{int}\ fd);}
+\DoxyCodeLine{00680\ \textcolor{keywordtype}{int}\ make\_socket\_nodelay(\textcolor{keywordtype}{int}\ fd);}
+\DoxyCodeLine{00681\ }
+\DoxyCodeLine{00682\ \textcolor{keywordtype}{int}\ create\_nonblock\_socket(\textcolor{keywordtype}{int}\ family);}
+\DoxyCodeLine{00683\ \textcolor{keywordtype}{int}\ create\_nonblock\_udp\_socket(\textcolor{keywordtype}{int}\ family);}
+\DoxyCodeLine{00684\ }
+\DoxyCodeLine{00685\ \textcolor{keywordtype}{int}\ bind\_any\_addr\_udp(\textcolor{keywordtype}{int}\ fd,\ \textcolor{keywordtype}{int}\ family);}
+\DoxyCodeLine{00686\ }
+\DoxyCodeLine{00687\ \textcolor{keywordtype}{bool}\ check\_socket\_connected(\textcolor{keywordtype}{int}\ fd);}
+\DoxyCodeLine{00688\ }
+\DoxyCodeLine{00689\ \textcolor{comment}{//\ Returns\ the\ error\ code\ (errno)\ by\ inspecting\ SO\_ERROR\ of\ given}}
+\DoxyCodeLine{00690\ \textcolor{comment}{//\ |fd|.\ \ This\ function\ returns\ the\ error\ code\ if\ it\ succeeds,\ or\ -\/1.}}
+\DoxyCodeLine{00691\ \textcolor{comment}{//\ Returning\ 0\ means\ no\ error.}}
+\DoxyCodeLine{00692\ \textcolor{keywordtype}{int}\ get\_socket\_error(\textcolor{keywordtype}{int}\ fd);}
+\DoxyCodeLine{00693\ }
+\DoxyCodeLine{00694\ \textcolor{comment}{//\ Returns\ true\ if\ |host|\ is\ IPv6\ numeric\ address\ (e.g.,\ ::1)}}
+\DoxyCodeLine{00695\ \textcolor{keywordtype}{bool}\ ipv6\_numeric\_addr(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *host);}
+\DoxyCodeLine{00696\ }
+\DoxyCodeLine{00697\ \textcolor{comment}{//\ Parses\ |s|\ as\ unsigned\ integer\ and\ returns\ the\ parsed\ integer.}}
+\DoxyCodeLine{00698\ \textcolor{comment}{//\ Additionally,\ if\ |s|\ ends\ with\ 'k',\ 'm',\ 'g'\ and\ its\ upper\ case}}
+\DoxyCodeLine{00699\ \textcolor{comment}{//\ characters,\ multiply\ the\ integer\ by\ 1024,\ 1024\ *\ 1024\ and\ 1024\ *}}
+\DoxyCodeLine{00700\ \textcolor{comment}{//\ 1024\ respectively.\ \ If\ there\ is\ an\ error,\ returns\ no\ value.}}
+\DoxyCodeLine{00701\ std::optional<int64\_t>\ parse\_uint\_with\_unit(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00702\ }
+\DoxyCodeLine{00703\ \textcolor{comment}{//\ Parses\ |s|\ as\ unsigned\ integer\ and\ returns\ the\ parsed\ integer..}}
+\DoxyCodeLine{00704\ std::optional<int64\_t>\ parse\_uint(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00705\ }
+\DoxyCodeLine{00706\ \textcolor{comment}{//\ Parses\ |s|\ as\ unsigned\ integer\ and\ returns\ the\ parsed\ integer}}
+\DoxyCodeLine{00707\ \textcolor{comment}{//\ casted\ to\ double.\ \ If\ |s|\ ends\ with\ "{}s"{},\ the\ parsed\ value's\ unit\ is}}
+\DoxyCodeLine{00708\ \textcolor{comment}{//\ a\ second.\ \ If\ |s|\ ends\ with\ "{}ms"{},\ the\ unit\ is\ millisecond.}}
+\DoxyCodeLine{00709\ \textcolor{comment}{//\ Similarly,\ it\ also\ supports\ 'm'\ and\ 'h'\ for\ minutes\ and\ hours}}
+\DoxyCodeLine{00710\ \textcolor{comment}{//\ respectively.\ \ If\ none\ of\ them\ are\ given,\ the\ unit\ is\ second.\ \ This}}
+\DoxyCodeLine{00711\ \textcolor{comment}{//\ function\ returns\ no\ value\ if\ error\ occurs.}}
+\DoxyCodeLine{00712\ std::optional<double>\ parse\_duration\_with\_unit(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00713\ }
+\DoxyCodeLine{00714\ \textcolor{comment}{//\ Returns\ string\ representation\ of\ time\ duration\ |t|.\ \ If\ t\ has}}
+\DoxyCodeLine{00715\ \textcolor{comment}{//\ fractional\ part\ (at\ least\ more\ than\ or\ equal\ to\ 1e-\/3),\ |t|\ is}}
+\DoxyCodeLine{00716\ \textcolor{comment}{//\ multiplied\ by\ 1000\ and\ the\ unit\ "{}ms"{}\ is\ appended.\ \ Otherwise,\ |t|}}
+\DoxyCodeLine{00717\ \textcolor{comment}{//\ is\ left\ as\ is\ and\ "{}s"{}\ is\ appended.}}
+\DoxyCodeLine{00718\ std::string\ duration\_str(\textcolor{keywordtype}{double}\ t);}
+\DoxyCodeLine{00719\ }
+\DoxyCodeLine{00720\ \textcolor{comment}{//\ Returns\ string\ representation\ of\ time\ duration\ |t|.\ \ It\ appends}}
+\DoxyCodeLine{00721\ \textcolor{comment}{//\ unit\ after\ the\ formatting.\ \ The\ available\ units\ are\ s,\ ms\ and\ us.}}
+\DoxyCodeLine{00722\ \textcolor{comment}{//\ The\ unit\ which\ is\ equal\ to\ or\ less\ than\ |t|\ is\ used\ and\ 2}}
+\DoxyCodeLine{00723\ \textcolor{comment}{//\ fractional\ digits\ follow.}}
+\DoxyCodeLine{00724\ std::string\ format\_duration(\textcolor{keyword}{const}\ std::chrono::microseconds\ \&u);}
+\DoxyCodeLine{00725\ }
+\DoxyCodeLine{00726\ \textcolor{comment}{//\ Just\ like\ above,\ but\ this\ takes\ |t|\ as\ seconds.}}
+\DoxyCodeLine{00727\ std::string\ format\_duration(\textcolor{keywordtype}{double}\ t);}
+\DoxyCodeLine{00728\ }
+\DoxyCodeLine{00729\ \textcolor{comment}{//\ The\ maximum\ buffer\ size\ including\ terminal\ NULL\ to\ store\ the\ result}}
+\DoxyCodeLine{00730\ \textcolor{comment}{//\ of\ make\_hostport.}}
+\DoxyCodeLine{00731\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ max\_hostport\ =\ NI\_MAXHOST\ +\ \textcolor{comment}{/*\ []\ for\ IPv6\ */}\ 2\ +\ \textcolor{comment}{/*\ :\ */}\ 1\ +}
+\DoxyCodeLine{00732\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ port\ */}\ 5\ +\ \textcolor{comment}{/*\ terminal\ NULL\ */}\ 1;}
+\DoxyCodeLine{00733\ }
+\DoxyCodeLine{00734\ \textcolor{comment}{//\ Just\ like\ make\_http\_hostport(),\ but\ doesn't\ treat\ 80\ and\ 443}}
+\DoxyCodeLine{00735\ \textcolor{comment}{//\ specially.}}
+\DoxyCodeLine{00736\ StringRef\ make\_hostport(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&host,}
+\DoxyCodeLine{00737\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint16\_t\ port);}
+\DoxyCodeLine{00738\ }
+\DoxyCodeLine{00739\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt>}
+\DoxyCodeLine{00740\ StringRef\ make\_hostport(OutputIt\ first,\ \textcolor{keyword}{const}\ StringRef\ \&host,\ uint16\_t\ port)\ \{}
+\DoxyCodeLine{00741\ \ \ \textcolor{keyword}{auto}\ ipv6\ =\ ipv6\_numeric\_addr(host.data());}
+\DoxyCodeLine{00742\ \ \ \textcolor{keyword}{auto}\ serv\ =\ utos(port);}
+\DoxyCodeLine{00743\ \ \ \textcolor{keyword}{auto}\ p\ =\ first;}
+\DoxyCodeLine{00744\ }
+\DoxyCodeLine{00745\ \ \ \textcolor{keywordflow}{if}\ (ipv6)\ \{}
+\DoxyCodeLine{00746\ \ \ \ \ *p++\ =\ \textcolor{charliteral}{'['};}
+\DoxyCodeLine{00747\ \ \ \}}
+\DoxyCodeLine{00748\ }
+\DoxyCodeLine{00749\ \ \ p\ =\ std::copy(std::begin(host),\ std::end(host),\ p);}
+\DoxyCodeLine{00750\ }
+\DoxyCodeLine{00751\ \ \ \textcolor{keywordflow}{if}\ (ipv6)\ \{}
+\DoxyCodeLine{00752\ \ \ \ \ *p++\ =\ \textcolor{charliteral}{']'};}
+\DoxyCodeLine{00753\ \ \ \}}
+\DoxyCodeLine{00754\ }
+\DoxyCodeLine{00755\ \ \ *p++\ =\ \textcolor{charliteral}{':'};}
+\DoxyCodeLine{00756\ }
+\DoxyCodeLine{00757\ \ \ p\ =\ std::copy(std::begin(serv),\ std::end(serv),\ p);}
+\DoxyCodeLine{00758\ }
+\DoxyCodeLine{00759\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00760\ }
+\DoxyCodeLine{00761\ \ \ \textcolor{keywordflow}{return}\ StringRef\{std::span\{first,\ p\}\};}
+\DoxyCodeLine{00762\ \}}
+\DoxyCodeLine{00763\ }
+\DoxyCodeLine{00764\ \textcolor{comment}{//\ Creates\ "{}host:port"{}\ string\ using\ given\ |host|\ and\ |port|.\ \ If}}
+\DoxyCodeLine{00765\ \textcolor{comment}{//\ |host|\ is\ numeric\ IPv6\ address\ (e.g.,\ ::1),\ it\ is\ enclosed\ by\ "{}["{}}}
+\DoxyCodeLine{00766\ \textcolor{comment}{//\ and\ "{}]"{}.\ \ If\ |port|\ is\ 80\ or\ 443,\ port\ part\ is\ omitted.}}
+\DoxyCodeLine{00767\ StringRef\ make\_http\_hostport(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&host,}
+\DoxyCodeLine{00768\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint16\_t\ port);}
+\DoxyCodeLine{00769\ }
+\DoxyCodeLine{00770\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt>}
+\DoxyCodeLine{00771\ StringRef\ make\_http\_hostport(OutputIt\ first,\ \textcolor{keyword}{const}\ StringRef\ \&host,}
+\DoxyCodeLine{00772\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint16\_t\ port)\ \{}
+\DoxyCodeLine{00773\ \ \ \textcolor{keywordflow}{if}\ (port\ !=\ 80\ \&\&\ port\ !=\ 443)\ \{}
+\DoxyCodeLine{00774\ \ \ \ \ \textcolor{keywordflow}{return}\ make\_hostport(first,\ host,\ port);}
+\DoxyCodeLine{00775\ \ \ \}}
+\DoxyCodeLine{00776\ }
+\DoxyCodeLine{00777\ \ \ \textcolor{keyword}{auto}\ ipv6\ =\ ipv6\_numeric\_addr(host.data());}
+\DoxyCodeLine{00778\ \ \ \textcolor{keyword}{auto}\ p\ =\ first;}
+\DoxyCodeLine{00779\ }
+\DoxyCodeLine{00780\ \ \ \textcolor{keywordflow}{if}\ (ipv6)\ \{}
+\DoxyCodeLine{00781\ \ \ \ \ *p++\ =\ \textcolor{charliteral}{'['};}
+\DoxyCodeLine{00782\ \ \ \}}
+\DoxyCodeLine{00783\ }
+\DoxyCodeLine{00784\ \ \ p\ =\ std::copy(std::begin(host),\ std::end(host),\ p);}
+\DoxyCodeLine{00785\ }
+\DoxyCodeLine{00786\ \ \ \textcolor{keywordflow}{if}\ (ipv6)\ \{}
+\DoxyCodeLine{00787\ \ \ \ \ *p++\ =\ \textcolor{charliteral}{']'};}
+\DoxyCodeLine{00788\ \ \ \}}
+\DoxyCodeLine{00789\ }
+\DoxyCodeLine{00790\ \ \ *p\ =\ \textcolor{charliteral}{'\(\backslash\)0'};}
+\DoxyCodeLine{00791\ }
+\DoxyCodeLine{00792\ \ \ \textcolor{keywordflow}{return}\ StringRef\{std::span\{first,\ p\}\};}
+\DoxyCodeLine{00793\ \}}
+\DoxyCodeLine{00794\ }
+\DoxyCodeLine{00795\ \textcolor{comment}{//\ hexdump\ dumps\ |data|\ of\ length\ |datalen|\ in\ the\ format\ similar\ to}}
+\DoxyCodeLine{00796\ \textcolor{comment}{//\ hexdump(1)\ with\ -\/C\ option.\ \ This\ function\ returns\ 0\ if\ it\ succeeds,}}
+\DoxyCodeLine{00797\ \textcolor{comment}{//\ or\ -\/1.}}
+\DoxyCodeLine{00798\ \textcolor{keywordtype}{int}\ hexdump(FILE\ *out,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ datalen);}
+\DoxyCodeLine{00799\ }
+\DoxyCodeLine{00800\ \textcolor{comment}{//\ Copies\ 2\ byte\ unsigned\ integer\ |n|\ in\ host\ byte\ order\ to\ |buf|\ in}}
+\DoxyCodeLine{00801\ \textcolor{comment}{//\ network\ byte\ order.}}
+\DoxyCodeLine{00802\ \textcolor{keywordtype}{void}\ put\_uint16be(uint8\_t\ *buf,\ uint16\_t\ n);}
+\DoxyCodeLine{00803\ }
+\DoxyCodeLine{00804\ \textcolor{comment}{//\ Copies\ 4\ byte\ unsigned\ integer\ |n|\ in\ host\ byte\ order\ to\ |buf|\ in}}
+\DoxyCodeLine{00805\ \textcolor{comment}{//\ network\ byte\ order.}}
+\DoxyCodeLine{00806\ \textcolor{keywordtype}{void}\ put\_uint32be(uint8\_t\ *buf,\ uint32\_t\ n);}
+\DoxyCodeLine{00807\ }
+\DoxyCodeLine{00808\ \textcolor{comment}{//\ Retrieves\ 2\ byte\ unsigned\ integer\ stored\ in\ |data|\ in\ network\ byte}}
+\DoxyCodeLine{00809\ \textcolor{comment}{//\ order\ and\ returns\ it\ in\ host\ byte\ order.}}
+\DoxyCodeLine{00810\ uint16\_t\ get\_uint16(\textcolor{keyword}{const}\ uint8\_t\ *data);}
+\DoxyCodeLine{00811\ }
+\DoxyCodeLine{00812\ \textcolor{comment}{//\ Retrieves\ 4\ byte\ unsigned\ integer\ stored\ in\ |data|\ in\ network\ byte}}
+\DoxyCodeLine{00813\ \textcolor{comment}{//\ order\ and\ returns\ it\ in\ host\ byte\ order.}}
+\DoxyCodeLine{00814\ uint32\_t\ get\_uint32(\textcolor{keyword}{const}\ uint8\_t\ *data);}
+\DoxyCodeLine{00815\ }
+\DoxyCodeLine{00816\ \textcolor{comment}{//\ Retrieves\ 8\ byte\ unsigned\ integer\ stored\ in\ |data|\ in\ network\ byte}}
+\DoxyCodeLine{00817\ \textcolor{comment}{//\ order\ and\ returns\ it\ in\ host\ byte\ order.}}
+\DoxyCodeLine{00818\ uint64\_t\ get\_uint64(\textcolor{keyword}{const}\ uint8\_t\ *data);}
+\DoxyCodeLine{00819\ }
+\DoxyCodeLine{00820\ \textcolor{comment}{//\ Reads\ mime\ types\ file\ (see\ /etc/mime.types),\ and\ stores\ extension}}
+\DoxyCodeLine{00821\ \textcolor{comment}{//\ -\/>\ MIME\ type\ map\ in\ |res|.\ \ This\ function\ returns\ 0\ if\ it\ succeeds,}}
+\DoxyCodeLine{00822\ \textcolor{comment}{//\ or\ -\/1.}}
+\DoxyCodeLine{00823\ \textcolor{keywordtype}{int}\ read\_mime\_types(std::map<std::string,\ std::string>\ \&res,}
+\DoxyCodeLine{00824\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *filename);}
+\DoxyCodeLine{00825\ }
+\DoxyCodeLine{00826\ \textcolor{comment}{//\ Fills\ random\ alpha\ and\ digit\ byte\ to\ the\ range\ [|first|,\ |last|).}}
+\DoxyCodeLine{00827\ \textcolor{comment}{//\ Returns\ the\ one\ beyond\ the\ |last|.}}
+\DoxyCodeLine{00828\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt,\ \textcolor{keyword}{typename}\ Generator>}
+\DoxyCodeLine{00829\ OutputIt\ random\_alpha\_digit(OutputIt\ first,\ OutputIt\ last,\ Generator\ \&gen)\ \{}
+\DoxyCodeLine{00830\ \ \ \textcolor{comment}{//\ If\ we\ use\ uint8\_t\ instead\ char,\ gcc\ 6.2.0\ complains\ by\ shouting}}
+\DoxyCodeLine{00831\ \ \ \textcolor{comment}{//\ char-\/array\ initialized\ from\ wide\ string.}}
+\DoxyCodeLine{00832\ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{char}\ s[]\ =}
+\DoxyCodeLine{00833\ \ \ \ \ \ \ \textcolor{stringliteral}{"{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"{}};}
+\DoxyCodeLine{00834\ \ \ std::uniform\_int\_distribution<>\ dis(0,\ 26\ *\ 2\ +\ 10\ -\/\ 1);}
+\DoxyCodeLine{00835\ \ \ \textcolor{keywordflow}{for}\ (;\ first\ !=\ last;\ ++first)\ \{}
+\DoxyCodeLine{00836\ \ \ \ \ *first\ =\ s[dis(gen)];}
+\DoxyCodeLine{00837\ \ \ \}}
+\DoxyCodeLine{00838\ \ \ \textcolor{keywordflow}{return}\ first;}
+\DoxyCodeLine{00839\ \}}
+\DoxyCodeLine{00840\ }
+\DoxyCodeLine{00841\ \textcolor{comment}{//\ Fills\ random\ bytes\ to\ the\ range\ [|first|,\ |last|).}}
+\DoxyCodeLine{00842\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIt,\ \textcolor{keyword}{typename}\ Generator>}
+\DoxyCodeLine{00843\ \textcolor{keywordtype}{void}\ random\_bytes(OutputIt\ first,\ OutputIt\ last,\ Generator\ \&gen)\ \{}
+\DoxyCodeLine{00844\ \ \ std::uniform\_int\_distribution<uint8\_t>\ dis;}
+\DoxyCodeLine{00845\ \ \ std::generate(first,\ last,\ [\&dis,\ \&gen]()\ \{\ \textcolor{keywordflow}{return}\ dis(gen);\ \});}
+\DoxyCodeLine{00846\ \}}
+\DoxyCodeLine{00847\ }
+\DoxyCodeLine{00848\ \textcolor{comment}{//\ Shuffles\ the\ range\ [|first|,\ |last|]\ by\ calling\ swap\ function\ |fun|}}
+\DoxyCodeLine{00849\ \textcolor{comment}{//\ for\ each\ pair.\ \ |fun|\ takes\ 2\ RandomIt\ iterators.\ \ If\ |fun|\ is}}
+\DoxyCodeLine{00850\ \textcolor{comment}{//\ noop,\ no\ modification\ is\ made.}}
+\DoxyCodeLine{00851\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ RandomIt,\ \textcolor{keyword}{typename}\ Generator,\ \textcolor{keyword}{typename}\ SwapFun>}
+\DoxyCodeLine{00852\ \textcolor{keywordtype}{void}\ shuffle(RandomIt\ first,\ RandomIt\ last,\ Generator\ \&\&gen,\ SwapFun\ fun)\ \{}
+\DoxyCodeLine{00853\ \ \ \textcolor{keyword}{auto}\ len\ =\ std::distance(first,\ last);}
+\DoxyCodeLine{00854\ \ \ \textcolor{keywordflow}{if}\ (len\ <\ 2)\ \{}
+\DoxyCodeLine{00855\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00856\ \ \ \}}
+\DoxyCodeLine{00857\ }
+\DoxyCodeLine{00858\ \ \ \textcolor{keyword}{using\ }dist\_type\ =\ std::uniform\_int\_distribution<size\_t>;}
+\DoxyCodeLine{00859\ \ \ \textcolor{keyword}{using\ }param\_type\ =\ dist\_type::param\_type;}
+\DoxyCodeLine{00860\ }
+\DoxyCodeLine{00861\ \ \ dist\_type\ d;}
+\DoxyCodeLine{00862\ }
+\DoxyCodeLine{00863\ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{decltype}(len)\ i\ =\ 0;\ i\ <\ len\ -\/\ 1;\ ++i)\ \{}
+\DoxyCodeLine{00864\ \ \ \ \ fun(first\ +\ i,\ first\ +\ d(gen,\ param\_type(i,\ len\ -\/\ 1)));}
+\DoxyCodeLine{00865\ \ \ \}}
+\DoxyCodeLine{00866\ \}}
+\DoxyCodeLine{00867\ }
+\DoxyCodeLine{00868\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ OutputIterator,\ \textcolor{keyword}{typename}\ CharT,\ \textcolor{keywordtype}{size\_t}\ N>}
+\DoxyCodeLine{00869\ OutputIterator\ copy\_lit(OutputIterator\ it,\ CharT\ (\&s)[N])\ \{}
+\DoxyCodeLine{00870\ \ \ \textcolor{keywordflow}{return}\ std::copy\_n(s,\ N\ -\/\ 1,\ it);}
+\DoxyCodeLine{00871\ \}}
+\DoxyCodeLine{00872\ }
+\DoxyCodeLine{00873\ \textcolor{comment}{//\ Returns\ x**y}}
+\DoxyCodeLine{00874\ \textcolor{keywordtype}{double}\ int\_pow(\textcolor{keywordtype}{double}\ x,\ \textcolor{keywordtype}{size\_t}\ y);}
+\DoxyCodeLine{00875\ }
+\DoxyCodeLine{00876\ uint32\_t\ hash32(\textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00877\ }
+\DoxyCodeLine{00878\ \textcolor{comment}{//\ Computes\ SHA-\/256\ of\ |s|,\ and\ stores\ it\ in\ |buf|.\ \ This\ function}}
+\DoxyCodeLine{00879\ \textcolor{comment}{//\ returns\ 0\ if\ it\ succeeds,\ or\ -\/1.}}
+\DoxyCodeLine{00880\ \textcolor{keywordtype}{int}\ sha256(uint8\_t\ *buf,\ \textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00881\ }
+\DoxyCodeLine{00882\ \textcolor{comment}{//\ Computes\ SHA-\/1\ of\ |s|,\ and\ stores\ it\ in\ |buf|.\ \ This\ function}}
+\DoxyCodeLine{00883\ \textcolor{comment}{//\ returns\ 0\ if\ it\ succeeds,\ or\ -\/1.}}
+\DoxyCodeLine{00884\ \textcolor{keywordtype}{int}\ sha1(uint8\_t\ *buf,\ \textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00885\ }
+\DoxyCodeLine{00886\ \textcolor{comment}{//\ Returns\ host\ from\ |hostport|.\ \ If\ host\ cannot\ be\ found\ in}}
+\DoxyCodeLine{00887\ \textcolor{comment}{//\ |hostport|,\ returns\ empty\ string.\ \ The\ returned\ string\ might\ not\ be}}
+\DoxyCodeLine{00888\ \textcolor{comment}{//\ NULL-\/terminated.}}
+\DoxyCodeLine{00889\ StringRef\ extract\_host(\textcolor{keyword}{const}\ StringRef\ \&hostport);}
+\DoxyCodeLine{00890\ }
+\DoxyCodeLine{00891\ \textcolor{comment}{//\ split\_hostport\ splits\ host\ and\ port\ in\ |hostport|.\ \ Unlike}}
+\DoxyCodeLine{00892\ \textcolor{comment}{//\ extract\_host,\ square\ brackets\ enclosing\ host\ name\ is\ stripped.\ \ If}}
+\DoxyCodeLine{00893\ \textcolor{comment}{//\ port\ is\ not\ available,\ it\ returns\ empty\ string\ in\ the\ second}}
+\DoxyCodeLine{00894\ \textcolor{comment}{//\ string.\ \ The\ returned\ string\ might\ not\ be\ NULL-\/terminated.\ \ On\ any}}
+\DoxyCodeLine{00895\ \textcolor{comment}{//\ error,\ it\ returns\ a\ pair\ which\ has\ empty\ strings.}}
+\DoxyCodeLine{00896\ std::pair<StringRef,\ StringRef>\ split\_hostport(\textcolor{keyword}{const}\ StringRef\ \&hostport);}
+\DoxyCodeLine{00897\ }
+\DoxyCodeLine{00898\ \textcolor{comment}{//\ Returns\ new\ std::mt19937\ object.}}
+\DoxyCodeLine{00899\ std::mt19937\ make\_mt19937();}
+\DoxyCodeLine{00900\ }
+\DoxyCodeLine{00901\ \textcolor{comment}{//\ daemonize\ calls\ daemon(3).\ \ If\ \_\_APPLE\_\_\ is\ defined,\ it\ implements}}
+\DoxyCodeLine{00902\ \textcolor{comment}{//\ daemon()\ using\ fork().}}
+\DoxyCodeLine{00903\ \textcolor{keywordtype}{int}\ daemonize(\textcolor{keywordtype}{int}\ nochdir,\ \textcolor{keywordtype}{int}\ noclose);}
+\DoxyCodeLine{00904\ }
+\DoxyCodeLine{00905\ \textcolor{comment}{//\ Returns\ |s|\ from\ which\ trailing\ white\ spaces\ (SPC\ or\ HTAB)\ are}}
+\DoxyCodeLine{00906\ \textcolor{comment}{//\ removed.\ \ If\ any\ white\ spaces\ are\ removed,\ new\ string\ is\ allocated}}
+\DoxyCodeLine{00907\ \textcolor{comment}{//\ by\ |balloc|\ and\ returned.\ \ Otherwise,\ the\ copy\ of\ |s|\ is\ returned}}
+\DoxyCodeLine{00908\ \textcolor{comment}{//\ without\ allocation.}}
+\DoxyCodeLine{00909\ StringRef\ rstrip(BlockAllocator\ \&balloc,\ \textcolor{keyword}{const}\ StringRef\ \&s);}
+\DoxyCodeLine{00910\ }
+\DoxyCodeLine{00911\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00912\ \textcolor{keywordtype}{int}\ msghdr\_get\_local\_addr(Address\ \&dest,\ msghdr\ *msg,\ \textcolor{keywordtype}{int}\ family);}
+\DoxyCodeLine{00913\ }
+\DoxyCodeLine{00914\ uint8\_t\ msghdr\_get\_ecn(msghdr\ *msg,\ \textcolor{keywordtype}{int}\ family);}
+\DoxyCodeLine{00915\ }
+\DoxyCodeLine{00916\ \textcolor{comment}{//\ msghdr\_get\_udp\_gro\ returns\ UDP\_GRO\ value\ from\ |msg|.\ \ If\ UDP\_GRO\ is}}
+\DoxyCodeLine{00917\ \textcolor{comment}{//\ not\ found,\ or\ UDP\_GRO\ is\ not\ supported,\ this\ function\ returns\ 0.}}
+\DoxyCodeLine{00918\ \textcolor{keywordtype}{size\_t}\ msghdr\_get\_udp\_gro(msghdr\ *msg);}
+\DoxyCodeLine{00919\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00920\ }
+\DoxyCodeLine{00921\ \}\ \textcolor{comment}{//\ namespace\ util}}
+\DoxyCodeLine{00922\ }
+\DoxyCodeLine{00923\ \}\ \textcolor{comment}{//\ namespace\ nghttp2}}
+\DoxyCodeLine{00924\ }
+\DoxyCodeLine{00925\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ UTIL\_H}}
+
+\end{DoxyCode}

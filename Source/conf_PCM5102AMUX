@@ -1,0 +1,4 @@
+#!/bin/bash
+cp sdkconfig.PCM5102AMUX_board sdkconfig
+echo "Switched to PCM5102AMUX board"
+

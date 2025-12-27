@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+android:src="@drawable/retroapp"
+android:gravity="center"/>
+
+<application
+android:icon="@mipmap/ic_launcher"
+android:roundIcon="@mipmap/ic_launcher"
+android:label="@string/app_name">

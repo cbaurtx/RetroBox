@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "diodes")(type "KiCad")(uri "/home/iris/Development/Projects/Boombox/Electronics/KiCad_custom/KiCad_modulesFP/diodes.pretty")(options "")(descr ""))
+)

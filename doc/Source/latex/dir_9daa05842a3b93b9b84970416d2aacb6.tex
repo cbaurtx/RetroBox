@@ -1,0 +1,1139 @@
+\doxysection{managed\+\_\+components/espressif\+\_\+\+\_\+nghttp Directory Reference}
+\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6}{}\label{dir_9daa05842a3b93b9b84970416d2aacb6}\index{managed\_components/espressif\_\_nghttp Directory Reference@{managed\_components/espressif\_\_nghttp Directory Reference}}
+Directory dependency graph for espressif\+\_\+\+\_\+nghttp\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=272pt]{dir_9daa05842a3b93b9b84970416d2aacb6_dep}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Directories}
+\begin{DoxyCompactItemize}
+\item 
+directory \mbox{\hyperlink{dir_f5d6b1fa1b969a5a23fe8a389f280561}{nghttp2}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+This is an implementation of the Hypertext Transfer Protocol version 2 in C.
+
+The framing layer of HTTP/2 is implemented as a reusable C library. On top of that, we have implemented an HTTP/2 client, server and proxy. We have also developed load test and benchmarking tools for HTTP/2.
+
+An HPACK encoder and decoder are available as a public API.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md575}{}\doxysubsection{\texorpdfstring{Development Status}{Development Status}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md575}
+nghttp2 was originally developed based on {\ttfamily RFC 7540 \texorpdfstring{$<$}{<}\href{https://tools.ietf.org/html/rfc7540}{\texttt{https\+://tools.\+ietf.\+org/html/rfc7540}}\texorpdfstring{$>$}{>}}\+\_\+ HTTP/2 and {\ttfamily RFC 7541 \texorpdfstring{$<$}{<}\href{https://tools.ietf.org/html/rfc7541}{\texttt{https\+://tools.\+ietf.\+org/html/rfc7541}}\texorpdfstring{$>$}{>}}\+\_\+ HPACK -\/ Header Compression for HTTP/2. Now we are updating our code to implement {\ttfamily RFC 9113 \texorpdfstring{$<$}{<}\href{https://datatracker.ietf.org/doc/html/rfc9113}{\texttt{https\+://datatracker.\+ietf.\+org/doc/html/rfc9113}}\texorpdfstring{$>$}{>}}\+\_\+.
+
+The nghttp2 code base was forked from the spdylay (\href{https://github.com/tatsuhiro-t/spdylay}{\texttt{https\+://github.\+com/tatsuhiro-\/t/spdylay}}) project.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md576}{}\doxysubsection{\texorpdfstring{Public Test Server}{Public Test Server}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md576}
+The following endpoints are available to try out our nghttp2 implementation.
+
+
+\begin{DoxyItemize}
+\item \href{https://nghttp2.org/}{\texttt{https\+://nghttp2.\+org/}} (TLS + ALPN and HTTP/3)
+
+This endpoint supports {\ttfamily h2}, {\ttfamily h2-\/16}, {\ttfamily h2-\/14}, and {\ttfamily http/1.\+1} via ALPN and requires TLSv1.\+2 for HTTP/2 connection.
+
+It also supports HTTP/3.
+\item \href{http://nghttp2.org/}{\texttt{http\+://nghttp2.\+org/}} (HTTP Upgrade and HTTP/2 Direct)
+
+{\ttfamily h2c} and {\ttfamily http/1.\+1}.
+\end{DoxyItemize}\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md577}{}\doxysubsection{\texorpdfstring{Requirements}{Requirements}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md577}
+The following package is required to build the libnghttp2 library\+:
+
+
+\begin{DoxyItemize}
+\item pkg-\/config \texorpdfstring{$>$}{>}= 0.\+20
+\end{DoxyItemize}
+
+To build the documentation, you need to install\+:
+
+
+\begin{DoxyItemize}
+\item sphinx (\href{http://sphinx-doc.org/}{\texttt{http\+://sphinx-\/doc.\+org/}})
+\end{DoxyItemize}
+
+If you need libnghttp2 (C library) only, then the above packages are all you need. Use {\ttfamily -\/-\/enable-\/lib-\/only} to ensure that only libnghttp2 is built. This avoids potential build error related to building bundled applications.
+
+To build and run the application programs ({\ttfamily nghttp}, {\ttfamily nghttpd}, {\ttfamily nghttpx} and {\ttfamily h2load}) in the {\ttfamily src} directory, the following packages are required\+:
+
+
+\begin{DoxyItemize}
+\item Open\+SSL \texorpdfstring{$>$}{>}= 1.\+1.\+1; or Libre\+SSL \texorpdfstring{$>$}{>}= 3.\+8.\+1; or aws-\/lc \texorpdfstring{$>$}{>}= 1.\+19.\+0; or Boring\+SSL
+\item libev \texorpdfstring{$>$}{>}= 4.\+11
+\item zlib \texorpdfstring{$>$}{>}= 1.\+2.\+3
+\item libc-\/ares \texorpdfstring{$>$}{>}= 1.\+7.\+5
+\end{DoxyItemize}
+
+To enable {\ttfamily -\/a} option (getting linked assets from the downloaded resource) in {\ttfamily nghttp}, the following package is required\+:
+
+
+\begin{DoxyItemize}
+\item libxml2 \texorpdfstring{$>$}{>}= 2.\+6.\+26
+\end{DoxyItemize}
+
+To enable systemd support in nghttpx, the following package is required\+:
+
+
+\begin{DoxyItemize}
+\item libsystemd-\/dev \texorpdfstring{$>$}{>}= 209
+\end{DoxyItemize}
+
+The HPACK tools require the following package\+:
+
+
+\begin{DoxyItemize}
+\item jansson \texorpdfstring{$>$}{>}= 2.\+5
+\end{DoxyItemize}
+
+To build sources under the examples directory, libevent is required\+:
+
+
+\begin{DoxyItemize}
+\item libevent-\/openssl \texorpdfstring{$>$}{>}= 2.\+0.\+8
+\end{DoxyItemize}
+
+To mitigate heap fragmentation in long running server programs ({\ttfamily nghttpd} and {\ttfamily nghttpx}), jemalloc is recommended\+:
+
+
+\begin{DoxyItemize}
+\item jemalloc
+
+.. note\+:\+:
+
+Alpine Linux currently does not support malloc replacement due to musl limitations. See details in issue {\ttfamily \#762 \texorpdfstring{$<$}{<}\href{https://github.com/nghttp2/nghttp2/issues/762}{\texttt{https\+://github.\+com/nghttp2/nghttp2/issues/762}}\texorpdfstring{$>$}{>}}\+\_\+.
+\end{DoxyItemize}
+
+For Boring\+SSL or aws-\/lc build, to enable \+:rfc\+:{\ttfamily 8879} TLS Certificate Compression in applications, the following library is required\+:
+
+
+\begin{DoxyItemize}
+\item libbrotli-\/dev \texorpdfstring{$>$}{>}= 1.\+0.\+9
+\end{DoxyItemize}
+
+To enable mruby support for nghttpx, {\ttfamily mruby \texorpdfstring{$<$}{<}\href{https://github.com/mruby/mruby}{\texttt{https\+://github.\+com/mruby/mruby}}\texorpdfstring{$>$}{>}}\+\_\+ is required. We need to build mruby with C++ ABI explicitly turned on, and probably need other mrgems, mruby is managed by git submodule under third-\/party/mruby directory. Currently, mruby support for nghttpx is disabled by default. To enable mruby support, use {\ttfamily -\/-\/with-\/mruby} configure option. Note that at the time of this writing, libmruby-\/dev and mruby packages in Debian/\+Ubuntu are not usable for nghttp2, since they do not enable C++ ABI. To build mruby, the following packages are required\+:
+
+
+\begin{DoxyItemize}
+\item ruby
+\item bison
+\end{DoxyItemize}
+
+nghttpx supports {\ttfamily neverbleed \texorpdfstring{$<$}{<}\href{https://github.com/h2o/neverbleed}{\texttt{https\+://github.\+com/h2o/neverbleed}}\texorpdfstring{$>$}{>}}\+\_\+, privilege separation engine for Open\+SSL. In short, it minimizes the risk of private key leakage when serious bug like Heartbleed is exploited. The neverbleed is disabled by default. To enable it, use {\ttfamily -\/-\/with-\/neverbleed} configure option.
+
+To enable the experimental HTTP/3 support for h2load and nghttpx, the following libraries are required\+:
+
+
+\begin{DoxyItemize}
+\item {\ttfamily Open\+SSL with QUIC support \texorpdfstring{$<$}{<}\href{https://github.com/quictls/openssl/tree/OpenSSL_1_1_1w+quic}{\texttt{https\+://github.\+com/quictls/openssl/tree/\+Open\+SSL\+\_\+1\+\_\+1\+\_\+1w+quic}}\texorpdfstring{$>$}{>}}\+\_\+; or Libre\+SSL (does not support 0RTT); or aws-\/lc; or {\ttfamily Boring\+SSL \texorpdfstring{$<$}{<}\href{https://boringssl.googlesource.com/boringssl/}{\texttt{https\+://boringssl.\+googlesource.\+com/boringssl/}}\texorpdfstring{$>$}{>}}\+\_\+ (commit 6ab7c1482bf4cdc91c87bc512aaf68ffb18975ec)
+\item {\ttfamily ngtcp2 \texorpdfstring{$<$}{<}\href{https://github.com/ngtcp2/ngtcp2}{\texttt{https\+://github.\+com/ngtcp2/ngtcp2}}\texorpdfstring{$>$}{>}}\+\_\+ \texorpdfstring{$>$}{>}= 1.\+4.\+0
+\item {\ttfamily nghttp3 \texorpdfstring{$<$}{<}\href{https://github.com/ngtcp2/nghttp3}{\texttt{https\+://github.\+com/ngtcp2/nghttp3}}\texorpdfstring{$>$}{>}}\+\_\+ \texorpdfstring{$>$}{>}= 1.\+1.\+0
+\end{DoxyItemize}
+
+Use {\ttfamily -\/-\/enable-\/http3} configure option to enable HTTP/3 feature for h2load and nghttpx.
+
+In order to build optional e\+BPF program to direct an incoming QUIC UDP datagram to a correct socket for nghttpx, the following libraries are required\+:
+
+
+\begin{DoxyItemize}
+\item libbpf-\/dev \texorpdfstring{$>$}{>}= 0.\+7.\+0
+\end{DoxyItemize}
+
+Use {\ttfamily -\/-\/with-\/libbpf} configure option to build e\+BPF program. libelf-\/dev is needed to build libbpf.
+
+For Ubuntu 20.\+04, you can build libbpf from {\ttfamily the source code \texorpdfstring{$<$}{<}\href{https://github.com/libbpf/libbpf/releases/tag/v1.3.0}{\texttt{https\+://github.\+com/libbpf/libbpf/releases/tag/v1.\+3.\+0}}\texorpdfstring{$>$}{>}}\+\_\+. nghttpx requires e\+BPF program for reloading its configuration and hot swapping its executable.
+
+Compiling libnghttp2 C source code requires a C99 compiler. gcc 4.\+8 is known to be adequate. In order to compile the C++ source code, C++20 compliant compiler is required. At least g++ \texorpdfstring{$>$}{>}= 1.\+12 and clang++ \texorpdfstring{$>$}{>}= 1.\+15 are known to work.
+
+.. note\+:\+:
+
+To enable mruby support in nghttpx, and use {\ttfamily -\/-\/with-\/mruby} configure option.
+
+.. note\+:\+:
+
+Mac OS X users may need the {\ttfamily -\/-\/disable-\/threads} configure option to disable multi-\/threading in nghttpd, nghttpx and h2load to prevent them from crashing. A patch is welcome to make multi threading work on Mac OS X platform.
+
+.. note\+:\+:
+
+To compile the associated applications (nghttp, nghttpd, nghttpx and h2load), you must use the {\ttfamily -\/-\/enable-\/app} configure option and ensure that the specified requirements above are met. Normally, configure script checks required dependencies to build these applications, and enable {\ttfamily -\/-\/enable-\/app} automatically, so you don\textquotesingle{}t have to use it explicitly. But if you found that applications were not built, then using {\ttfamily -\/-\/enable-\/app} may find that cause, such as the missing dependency.
+
+.. note\+:\+:
+
+In order to detect third party libraries, pkg-\/config is used (however we don\textquotesingle{}t use pkg-\/config for some libraries (e.\+g., libev)). By default, pkg-\/config searches {\ttfamily \texorpdfstring{$\ast$}{*}.pc} file in the standard locations (e.\+g., /usr/lib/pkgconfig). If it is necessary to use {\ttfamily \texorpdfstring{$\ast$}{*}.pc} file in the custom location, specify paths to {\ttfamily PKG\+\_\+\+CONFIG\+\_\+\+PATH} environment variable, and pass it to configure script, like so\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ ./configure PKG_CONFIG_PATH=/path/to/pkgconfig
+\end{DoxyVerb}
+
+
+For pkg-\/config managed libraries, {\ttfamily \texorpdfstring{$\ast$}{*}\+\_\+\+CFLAG} and {\ttfamily \texorpdfstring{$\ast$}{*}\+\_\+\+LIBS} environment variables are defined (e.\+g., {\ttfamily OPENSSL\+\_\+\+CFLAGS}, {\ttfamily OPENSSL\+\_\+\+LIBS}). Specifying non-\/empty string to these variables completely overrides pkg-\/config. In other words, if they are specified, pkg-\/config is not used for detection, and user is responsible to specify the correct values to these variables. For complete list of these variables, run {\ttfamily ./configure -\/h}.
+
+If you are using Ubuntu 22.\+04 LTS, run the following to install the required packages\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}sudo apt-get install g++ clang make binutils autoconf automake \
+  autotools-dev libtool pkg-config \
+  zlib1g-dev libssl-dev libxml2-dev libev-dev \
+  libevent-dev libjansson-dev \
+  libc-ares-dev libjemalloc-dev libsystemd-dev \
+  ruby-dev bison libelf-dev
+\end{DoxyVerb}
+\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md578}{}\doxysubsection{\texorpdfstring{Building nghttp2 from release tar archive}{Building nghttp2 from release tar archive}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md578}
+The nghttp2 project regularly releases tar archives which includes nghttp2 source code, and generated build files. They can be downloaded from {\ttfamily Releases \texorpdfstring{$<$}{<}\href{https://github.com/nghttp2/nghttp2/releases}{\texttt{https\+://github.\+com/nghttp2/nghttp2/releases}}\texorpdfstring{$>$}{>}}\+\_\+ page.
+
+Building nghttp2 from git requires autotools development packages. Building from tar archives does not require them, and thus it is much easier. The usual build step is as follows\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ tar xf nghttp2-X.Y.Z.tar.bz2
+$ cd nghttp2-X.Y.Z
+$ ./configure
+$ make
+\end{DoxyVerb}
+\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md579}{}\doxysubsection{\texorpdfstring{Building from git}{Building from git}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md579}
+Building from git is easy, but please be sure that at least autoconf 2.\+68 is used\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ git submodule update --init
+$ autoreconf -i
+$ automake
+$ autoconf
+$ ./configure
+$ make
+\end{DoxyVerb}
+\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md580}{}\doxysubsection{\texorpdfstring{Notes for building on Windows (MSVC)}{Notes for building on Windows (MSVC)}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md580}
+The easiest way to build native Windows nghttp2 dll is use {\ttfamily cmake \texorpdfstring{$<$}{<}\href{https://cmake.org/}{\texttt{https\+://cmake.\+org/}}\texorpdfstring{$>$}{>}}\+\_\+. The free version of {\ttfamily Visual C++ Build Tools \texorpdfstring{$<$}{<}\href{http://landinghub.visualstudio.com/visual-cpp-build-tools}{\texttt{http\+://landinghub.\+visualstudio.\+com/visual-\/cpp-\/build-\/tools}}\texorpdfstring{$>$}{>}}\+\_\+ works fine.
+
+
+\begin{DoxyEnumerate}
+\item Install cmake for windows
+\item Open "{}\+Visual C++ ... Native Build Tool Command Prompt"{}, and inside nghttp2 directly, run {\ttfamily cmake}.
+\item Then run {\ttfamily cmake -\/-\/build} to build library.
+\item nghttp2.\+dll, nghttp2.\+lib, nghttp2.\+exp are placed under lib directory.
+\end{DoxyEnumerate}
+
+Note that the above steps most likely produce nghttp2 library only. No bundled applications are compiled.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md581}{}\doxysubsection{\texorpdfstring{Notes for building on Windows (Mingw/\+Cygwin)}{Notes for building on Windows (Mingw/\+Cygwin)}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md581}
+Under Mingw environment, you can only compile the library, it\textquotesingle{}s {\ttfamily libnghttp2-\/\+X.\+dll} and {\ttfamily libnghttp2.\+a}.
+
+If you want to compile the applications({\ttfamily h2load}, {\ttfamily nghttp}, {\ttfamily nghttpx}, {\ttfamily nghttpd}), you need to use the Cygwin environment.
+
+Under Cygwin environment, to compile the applications you need to compile and install the libev first.
+
+Secondly, you need to undefine the macro {\ttfamily \+\_\+\+\_\+\+STRICT\+\_\+\+ANSI\+\_\+\+\_\+}, if you not, the functions {\ttfamily fdopen}, {\ttfamily fileno} and {\ttfamily strptime} will not available.
+
+the sample command like this\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ export CFLAGS="-U__STRICT_ANSI__ -I$libev_PREFIX/include -L$libev_PREFIX/lib"
+$ export CXXFLAGS=$CFLAGS
+$ ./configure
+$ make
+\end{DoxyVerb}
+
+
+If you want to compile the applications under {\ttfamily examples/}, you need to remove or rename the {\ttfamily event.\+h} from libev\textquotesingle{}s installation, because it conflicts with libevent\textquotesingle{}s installation.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md582}{}\doxysubsection{\texorpdfstring{Notes for installation on Linux systems}{Notes for installation on Linux systems}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md582}
+After installing nghttp2 tool suite with {\ttfamily make install} one might experience a similar error\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}nghttpx: error while loading shared libraries: libnghttp2.so.14: cannot open shared object file: No such file or directory
+\end{DoxyVerb}
+
+
+This means that the tool is unable to locate the {\ttfamily libnghttp2.\+so} shared library.
+
+To update the shared library cache run {\ttfamily sudo ldconfig}.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md583}{}\doxysubsection{\texorpdfstring{Building the documentation}{Building the documentation}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md583}
+.. note\+:\+:
+
+Documentation is still incomplete.
+
+To build the documentation, run\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ make html
+\end{DoxyVerb}
+
+
+The documents will be generated under {\ttfamily doc/manual/html/}.
+
+The generated documents will not be installed with {\ttfamily make install}.
+
+The online documentation is available at \href{https://nghttp2.org/documentation/}{\texttt{https\+://nghttp2.\+org/documentation/}}\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md584}{}\doxysubsection{\texorpdfstring{Build HTTP/3 enabled h2load and nghttpx}{Build HTTP/3 enabled h2load and nghttpx}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md584}
+To build h2load and nghttpx with HTTP/3 feature enabled, run the configure script with {\ttfamily -\/-\/enable-\/http3}.
+
+For nghttpx to reload configurations and swapping its executable while gracefully terminating old worker processes, e\+BPF is required. Run the configure script with {\ttfamily -\/-\/enable-\/http3 -\/-\/with-\/libbpf} to build e\+BPF program. The QUIC keying material must be set with {\ttfamily -\/-\/frontend-\/quic-\/secret-\/file} in order to keep the existing connections alive during reload.
+
+The detailed steps to build HTTP/3 enabled h2load and nghttpx follow.
+
+Build aws-\/lc\+:
+
+.. code-\/block\+:: text
+
+\$ git clone --depth 1 -\/b v1.\+26.\+0 \href{https://github.com/aws/aws-lc}{\texttt{https\+://github.\+com/aws/aws-\/lc}} \$ cd aws-\/lc \$ cmake -\/B build -\/DDISABLE\+\_\+\+GO=ON --install-\/prefix=\$\+PWD/opt \$ make -\/j\$(nproc) -\/C build \$ cmake --install build \$ cd ..
+
+Build nghttp3\+:
+
+.. code-\/block\+:: text
+
+\$ git clone --depth 1 -\/b v1.\+3.\+0 \href{https://github.com/ngtcp2/nghttp3}{\texttt{https\+://github.\+com/ngtcp2/nghttp3}} \$ cd nghttp3 \$ git submodule update --init --depth 1 \$ autoreconf -\/i \$ ./configure --prefix=\$\+PWD/build --enable-\/lib-\/only \$ make -\/j\$(nproc) \$ make install \$ cd ..
+
+Build ngtcp2\+:
+
+.. code-\/block\+:: text
+
+\$ git clone --depth 1 -\/b v1.\+5.\+0 \href{https://github.com/ngtcp2/ngtcp2}{\texttt{https\+://github.\+com/ngtcp2/ngtcp2}} \$ cd ngtcp2 \$ git submodule update --init --depth 1 \$ autoreconf -\/i \$ ./configure --prefix=\$\+PWD/build --enable-\/lib-\/only --with-\/boringssl \textbackslash{} BORINGSSL\+\_\+\+CFLAGS="{}-\/\+I\$\+PWD/../aws-\/lc/opt/include"{} \textbackslash{} BORINGSSL\+\_\+\+LIBS="{}-\/\+L\$\+PWD/../aws-\/lc/opt/lib -\/lssl -\/lcrypto"{} \$ make -\/j\$(nproc) \$ make install \$ cd ..
+
+If your Linux distribution does not have libbpf-\/dev \texorpdfstring{$>$}{>}= 0.\+7.\+0, build from source\+:
+
+.. code-\/block\+:: text
+
+\$ git clone --depth 1 -\/b v1.\+3.\+0 \href{https://github.com/libbpf/libbpf}{\texttt{https\+://github.\+com/libbpf/libbpf}} \$ cd libbpf \$ PREFIX=\$\+PWD/build make -\/C src install \$ cd ..
+
+Build nghttp2\+:
+
+.. code-\/block\+:: text
+
+\$ git clone \href{https://github.com/nghttp2/nghttp2}{\texttt{https\+://github.\+com/nghttp2/nghttp2}} \$ cd nghttp2 \$ git submodule update --init \$ autoreconf -\/i \$ ./configure --with-\/mruby --enable-\/http3 --with-\/libbpf \textbackslash{} CC=clang-\/15 CXX=clang++-\/15 \textbackslash{} PKG\+\_\+\+CONFIG\+\_\+\+PATH="{}\$\+PWD/../aws-\/lc/opt/lib/pkgconfig\+:\$\+PWD/../nghttp3/build/lib/pkgconfig\+:\$\+PWD/../ngtcp2/build/lib/pkgconfig\+:\$\+PWD/../libbpf/build/lib64/pkgconfig"{} \textbackslash{} LDFLAGS="{}\$\+LDFLAGS -\/\+Wl,-\/rpath,\$\+PWD/../aws-\/lc/opt/lib -\/\+Wl,-\/rpath,\$\+PWD/../libbpf/build/lib64"{} \$ make -\/j\$(nproc)
+
+The e\+BPF program {\ttfamily reuseport\+\_\+kern.\+o} should be found under bpf directory. Pass {\ttfamily -\/-\/quic-\/bpf-\/program-\/file=bpf/reuseport\+\_\+kern.\+o} option to nghttpx to load it. See also {\ttfamily HTTP/3 section in nghttpx -\/ HTTP/2 proxy -\/ HOW-\/\+TO \texorpdfstring{$<$}{<}\href{https://nghttp2.org/documentation/nghttpx-howto.html}{\texttt{https\+://nghttp2.\+org/documentation/nghttpx-\/howto.\+html}}\#http-\/3\texorpdfstring{$>$}{>}}\+\_\+.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md585}{}\doxysubsection{\texorpdfstring{Unit tests}{Unit tests}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md585}
+Unit tests are done by simply running {\ttfamily make check}.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md586}{}\doxysubsection{\texorpdfstring{Integration tests}{Integration tests}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md586}
+We have the integration tests for the nghttpx proxy server. The tests are written in the {\ttfamily Go programming language \texorpdfstring{$<$}{<}\href{http://golang.org/}{\texttt{http\+://golang.\+org/}}\texorpdfstring{$>$}{>}}\+\_\+ and uses its testing framework. We depend on the following libraries\+:
+
+
+\begin{DoxyItemize}
+\item golang.\+org/x/net/http2
+\item golang.\+org/x/net/websocket
+\item \href{https://github.com/tatsuhiro-t/go-nghttp2}{\texttt{https\+://github.\+com/tatsuhiro-\/t/go-\/nghttp2}}
+\end{DoxyItemize}
+
+Go modules will download these dependencies automatically.
+
+To run the tests, run the following command under {\ttfamily integration-\/tests} directory\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ make it
+\end{DoxyVerb}
+
+
+Inside the tests, we use port 3009 to run the test subject server.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md587}{}\doxysubsection{\texorpdfstring{Migration from v0.\+7.\+15 or earlier}{Migration from v0.\+7.\+15 or earlier}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md587}
+nghttp2 v1.\+0.\+0 introduced several backward incompatible changes. In this section, we describe these changes and how to migrate to v1.\+0.\+0.
+
+ALPN protocol ID is now {\ttfamily h2} and {\ttfamily h2c} ++++++++++++++++++++++++++++++++++++++++++
+
+Previously we announced {\ttfamily h2-\/14} and {\ttfamily h2c-\/14}. v1.\+0.\+0 implements final protocol version, and we changed ALPN ID to {\ttfamily h2} and {\ttfamily h2c}. The macros {\ttfamily NGHTTP2\+\_\+\+PROTO\+\_\+\+VERSION\+\_\+\+ID}, {\ttfamily NGHTTP2\+\_\+\+PROTO\+\_\+\+VERSION\+\_\+\+ID\+\_\+\+LEN}, {\ttfamily NGHTTP2\+\_\+\+CLEARTEXT\+\_\+\+PROTO\+\_\+\+VERSION\+\_\+\+ID}, and {\ttfamily NGHTTP2\+\_\+\+CLEARTEXT\+\_\+\+PROTO\+\_\+\+VERSION\+\_\+\+ID\+\_\+\+LEN} have been updated to reflect this change.
+
+Basically, existing applications do not have to do anything, just recompiling is enough for this change.
+
+Use word "{}client magic"{} where we use "{}client connection preface"{} ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+We use "{}client connection preface"{} to mean first 24 bytes of client connection preface. This is technically not correct, since client connection preface is composed of 24 bytes client magic byte string followed by SETTINGS frame. For clarification, we call "{}client magic"{} for this 24 bytes byte string and updated API.
+
+
+\begin{DoxyItemize}
+\item {\ttfamily NGHTTP2\+\_\+\+CLIENT\+\_\+\+CONNECTION\+\_\+\+PREFACE} was replaced with {\ttfamily NGHTTP2\+\_\+\+CLIENT\+\_\+\+MAGIC}.
+\item {\ttfamily NGHTTP2\+\_\+\+CLIENT\+\_\+\+CONNECTION\+\_\+\+PREFACE\+\_\+\+LEN} was replaced with {\ttfamily NGHTTP2\+\_\+\+CLIENT\+\_\+\+MAGIC\+\_\+\+LEN}.
+\item {\ttfamily NGHTTP2\+\_\+\+BAD\+\_\+\+PREFACE} was renamed as {\ttfamily NGHTTP2\+\_\+\+BAD\+\_\+\+CLIENT\+\_\+\+MAGIC}
+\end{DoxyItemize}
+
+The already deprecated {\ttfamily NGHTTP2\+\_\+\+CLIENT\+\_\+\+CONNECTION\+\_\+\+HEADER} and {\ttfamily NGHTTP2\+\_\+\+CLIENT\+\_\+\+CONNECTION\+\_\+\+HEADER\+\_\+\+LEN} were removed.
+
+If application uses these macros, just replace old ones with new ones. Since v1.\+0.\+0, client magic is sent by library (see next subsection), so client application may just remove these macro use.
+
+Client magic is sent by library +++++++++++++++++++++++++++++++
+
+Previously nghttp2 library did not send client magic, which is first 24 bytes byte string of client connection preface, and client applications have to send it by themselves. Since v1.\+0.\+0, client magic is sent by library via first call of {\ttfamily nghttp2\+\_\+session\+\_\+send()} or {\ttfamily nghttp2\+\_\+session\+\_\+mem\+\_\+send2()}.
+
+The client applications which send client magic must remove the relevant code.
+
+Remove HTTP Alternative Services (Alt-\/\+Svc) related code +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Alt-\/\+Svc specification is not finalized yet. To make our API stable, we have decided to remove all Alt-\/\+Svc related API from nghttp2.
+
+
+\begin{DoxyItemize}
+\item {\ttfamily NGHTTP2\+\_\+\+EXT\+\_\+\+ALTSVC} was removed.
+\item {\ttfamily \doxylink{structnghttp2__ext__altsvc}{nghttp2\+\_\+ext\+\_\+altsvc}} was removed.
+\end{DoxyItemize}
+
+We have already removed the functionality of Alt-\/\+Svc in v0.\+7 series and they have been essentially noop. The application using these macro and struct, remove those lines.
+
+Use nghttp2\+\_\+error in nghttp2\+\_\+on\+\_\+invalid\+\_\+frame\+\_\+recv\+\_\+callback +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Previously {\ttfamily nghttp2\+\_\+on\+\_\+invalid\+\_\+frame\+\_\+recv\+\_\+cb\+\_\+called} took the {\ttfamily error\+\_\+code}, defined in {\ttfamily nghttp2\+\_\+error\+\_\+code}, as parameter. But they are not detailed enough to debug. Therefore, we decided to use more detailed {\ttfamily nghttp2\+\_\+error} values instead.
+
+The application using this callback should update the callback signature. If it treats {\ttfamily error\+\_\+code} as HTTP/2 error code, update the code so that it is treated as {\ttfamily nghttp2\+\_\+error}.
+
+Receive client magic by default +++++++++++++++++++++++++++++++
+
+Previously nghttp2 did not process client magic (24 bytes byte string). To make it deal with it, we had to use {\ttfamily nghttp2\+\_\+option\+\_\+set\+\_\+recv\+\_\+client\+\_\+preface()}. Since v1.\+0.\+0, nghttp2 processes client magic by default and {\ttfamily nghttp2\+\_\+option\+\_\+set\+\_\+recv\+\_\+client\+\_\+preface()} was removed.
+
+Some application may want to disable this behaviour, so we added {\ttfamily nghttp2\+\_\+option\+\_\+set\+\_\+no\+\_\+recv\+\_\+client\+\_\+magic()} to achieve this.
+
+The application using {\ttfamily nghttp2\+\_\+option\+\_\+set\+\_\+recv\+\_\+client\+\_\+preface()} with nonzero value, just remove it.
+
+The application using {\ttfamily nghttp2\+\_\+option\+\_\+set\+\_\+recv\+\_\+client\+\_\+preface()} with zero value or not using it must use {\ttfamily nghttp2\+\_\+option\+\_\+set\+\_\+no\+\_\+recv\+\_\+client\+\_\+magic()} with nonzero value.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md588}{}\doxysubsection{\texorpdfstring{Client, Server and Proxy programs}{Client, Server and Proxy programs}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md588}
+The {\ttfamily src} directory contains the HTTP/2 client, server and proxy programs.
+
+nghttp -\/ client +++++++++++++++
+
+{\ttfamily nghttp} is a HTTP/2 client. It can connect to the HTTP/2 server with prior knowledge, HTTP Upgrade and ALPN TLS extension.
+
+It has verbose output mode for framing information. Here is sample output from {\ttfamily nghttp} client\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ nghttp -nv https://nghttp2.org
+[  0.190] Connected
+The negotiated protocol: h2
+[  0.212] recv SETTINGS frame <length=12, flags=0x00, stream_id=0>
+      (niv=2)
+      [SETTINGS_MAX_CONCURRENT_STREAMS(0x03):100]
+      [SETTINGS_INITIAL_WINDOW_SIZE(0x04):65535]
+[  0.212] send SETTINGS frame <length=12, flags=0x00, stream_id=0>
+      (niv=2)
+      [SETTINGS_MAX_CONCURRENT_STREAMS(0x03):100]
+      [SETTINGS_INITIAL_WINDOW_SIZE(0x04):65535]
+[  0.212] send SETTINGS frame <length=0, flags=0x01, stream_id=0>
+      ; ACK
+      (niv=0)
+[  0.212] send PRIORITY frame <length=5, flags=0x00, stream_id=3>
+      (dep_stream_id=0, weight=201, exclusive=0)
+[  0.212] send PRIORITY frame <length=5, flags=0x00, stream_id=5>
+      (dep_stream_id=0, weight=101, exclusive=0)
+[  0.212] send PRIORITY frame <length=5, flags=0x00, stream_id=7>
+      (dep_stream_id=0, weight=1, exclusive=0)
+[  0.212] send PRIORITY frame <length=5, flags=0x00, stream_id=9>
+      (dep_stream_id=7, weight=1, exclusive=0)
+[  0.212] send PRIORITY frame <length=5, flags=0x00, stream_id=11>
+      (dep_stream_id=3, weight=1, exclusive=0)
+[  0.212] send HEADERS frame <length=39, flags=0x25, stream_id=13>
+      ; END_STREAM | END_HEADERS | PRIORITY
+      (padlen=0, dep_stream_id=11, weight=16, exclusive=0)
+      ; Open new stream
+      :method: GET
+      :path: /
+      :scheme: https
+      :authority: nghttp2.org
+      accept: */*
+      accept-encoding: gzip, deflate
+      user-agent: nghttp2/1.0.1-DEV
+[  0.221] recv SETTINGS frame <length=0, flags=0x01, stream_id=0>
+      ; ACK
+      (niv=0)
+[  0.221] recv (stream_id=13) :method: GET
+[  0.221] recv (stream_id=13) :scheme: https
+[  0.221] recv (stream_id=13) :path: /stylesheets/screen.css
+[  0.221] recv (stream_id=13) :authority: nghttp2.org
+[  0.221] recv (stream_id=13) accept-encoding: gzip, deflate
+[  0.222] recv (stream_id=13) user-agent: nghttp2/1.0.1-DEV
+[  0.222] recv PUSH_PROMISE frame <length=50, flags=0x04, stream_id=13>
+      ; END_HEADERS
+      (padlen=0, promised_stream_id=2)
+[  0.222] recv (stream_id=13) :status: 200
+[  0.222] recv (stream_id=13) date: Thu, 21 May 2015 16:38:14 GMT
+[  0.222] recv (stream_id=13) content-type: text/html
+[  0.222] recv (stream_id=13) last-modified: Fri, 15 May 2015 15:38:06 GMT
+[  0.222] recv (stream_id=13) etag: W/"555612de-19f6"
+[  0.222] recv (stream_id=13) link: </stylesheets/screen.css>; rel=preload; as=stylesheet
+[  0.222] recv (stream_id=13) content-encoding: gzip
+[  0.222] recv (stream_id=13) server: nghttpx nghttp2/1.0.1-DEV
+[  0.222] recv (stream_id=13) via: 1.1 nghttpx
+[  0.222] recv (stream_id=13) strict-transport-security: max-age=31536000
+[  0.222] recv HEADERS frame <length=166, flags=0x04, stream_id=13>
+      ; END_HEADERS
+      (padlen=0)
+      ; First response header
+[  0.222] recv DATA frame <length=2601, flags=0x01, stream_id=13>
+      ; END_STREAM
+[  0.222] recv (stream_id=2) :status: 200
+[  0.222] recv (stream_id=2) date: Thu, 21 May 2015 16:38:14 GMT
+[  0.222] recv (stream_id=2) content-type: text/css
+[  0.222] recv (stream_id=2) last-modified: Fri, 15 May 2015 15:38:06 GMT
+[  0.222] recv (stream_id=2) etag: W/"555612de-9845"
+[  0.222] recv (stream_id=2) content-encoding: gzip
+[  0.222] recv (stream_id=2) server: nghttpx nghttp2/1.0.1-DEV
+[  0.222] recv (stream_id=2) via: 1.1 nghttpx
+[  0.222] recv (stream_id=2) strict-transport-security: max-age=31536000
+[  0.222] recv HEADERS frame <length=32, flags=0x04, stream_id=2>
+      ; END_HEADERS
+      (padlen=0)
+      ; First push response header
+[  0.228] recv DATA frame <length=8715, flags=0x01, stream_id=2>
+      ; END_STREAM
+[  0.228] send GOAWAY frame <length=8, flags=0x00, stream_id=0>
+      (last_stream_id=2, error_code=NO_ERROR(0x00), opaque_data(0)=[])
+\end{DoxyVerb}
+
+
+The HTTP Upgrade is performed like so\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ nghttp -nvu http://nghttp2.org
+[  0.011] Connected
+[  0.011] HTTP Upgrade request
+GET / HTTP/1.1
+Host: nghttp2.org
+Connection: Upgrade, HTTP2-Settings
+Upgrade: h2c
+HTTP2-Settings: AAMAAABkAAQAAP__
+Accept: */*
+User-Agent: nghttp2/1.0.1-DEV
+
+
+[  0.018] HTTP Upgrade response
+HTTP/1.1 101 Switching Protocols
+Connection: Upgrade
+Upgrade: h2c
+
+
+[  0.018] HTTP Upgrade success
+[  0.018] recv SETTINGS frame <length=12, flags=0x00, stream_id=0>
+      (niv=2)
+      [SETTINGS_MAX_CONCURRENT_STREAMS(0x03):100]
+      [SETTINGS_INITIAL_WINDOW_SIZE(0x04):65535]
+[  0.018] send SETTINGS frame <length=12, flags=0x00, stream_id=0>
+      (niv=2)
+      [SETTINGS_MAX_CONCURRENT_STREAMS(0x03):100]
+      [SETTINGS_INITIAL_WINDOW_SIZE(0x04):65535]
+[  0.018] send SETTINGS frame <length=0, flags=0x01, stream_id=0>
+      ; ACK
+      (niv=0)
+[  0.018] send PRIORITY frame <length=5, flags=0x00, stream_id=3>
+      (dep_stream_id=0, weight=201, exclusive=0)
+[  0.018] send PRIORITY frame <length=5, flags=0x00, stream_id=5>
+      (dep_stream_id=0, weight=101, exclusive=0)
+[  0.018] send PRIORITY frame <length=5, flags=0x00, stream_id=7>
+      (dep_stream_id=0, weight=1, exclusive=0)
+[  0.018] send PRIORITY frame <length=5, flags=0x00, stream_id=9>
+      (dep_stream_id=7, weight=1, exclusive=0)
+[  0.018] send PRIORITY frame <length=5, flags=0x00, stream_id=11>
+      (dep_stream_id=3, weight=1, exclusive=0)
+[  0.018] send PRIORITY frame <length=5, flags=0x00, stream_id=1>
+      (dep_stream_id=11, weight=16, exclusive=0)
+[  0.019] recv (stream_id=1) :method: GET
+[  0.019] recv (stream_id=1) :scheme: http
+[  0.019] recv (stream_id=1) :path: /stylesheets/screen.css
+[  0.019] recv (stream_id=1) host: nghttp2.org
+[  0.019] recv (stream_id=1) user-agent: nghttp2/1.0.1-DEV
+[  0.019] recv PUSH_PROMISE frame <length=49, flags=0x04, stream_id=1>
+      ; END_HEADERS
+      (padlen=0, promised_stream_id=2)
+[  0.019] recv (stream_id=1) :status: 200
+[  0.019] recv (stream_id=1) date: Thu, 21 May 2015 16:39:16 GMT
+[  0.019] recv (stream_id=1) content-type: text/html
+[  0.019] recv (stream_id=1) content-length: 6646
+[  0.019] recv (stream_id=1) last-modified: Fri, 15 May 2015 15:38:06 GMT
+[  0.019] recv (stream_id=1) etag: "555612de-19f6"
+[  0.019] recv (stream_id=1) link: </stylesheets/screen.css>; rel=preload; as=stylesheet
+[  0.019] recv (stream_id=1) accept-ranges: bytes
+[  0.019] recv (stream_id=1) server: nghttpx nghttp2/1.0.1-DEV
+[  0.019] recv (stream_id=1) via: 1.1 nghttpx
+[  0.019] recv HEADERS frame <length=157, flags=0x04, stream_id=1>
+      ; END_HEADERS
+      (padlen=0)
+      ; First response header
+[  0.019] recv DATA frame <length=6646, flags=0x01, stream_id=1>
+      ; END_STREAM
+[  0.019] recv (stream_id=2) :status: 200
+[  0.019] recv (stream_id=2) date: Thu, 21 May 2015 16:39:16 GMT
+[  0.019] recv (stream_id=2) content-type: text/css
+[  0.019] recv (stream_id=2) content-length: 38981
+[  0.019] recv (stream_id=2) last-modified: Fri, 15 May 2015 15:38:06 GMT
+[  0.019] recv (stream_id=2) etag: "555612de-9845"
+[  0.019] recv (stream_id=2) accept-ranges: bytes
+[  0.019] recv (stream_id=2) server: nghttpx nghttp2/1.0.1-DEV
+[  0.019] recv (stream_id=2) via: 1.1 nghttpx
+[  0.019] recv HEADERS frame <length=36, flags=0x04, stream_id=2>
+      ; END_HEADERS
+      (padlen=0)
+      ; First push response header
+[  0.026] recv DATA frame <length=16384, flags=0x00, stream_id=2>
+[  0.027] recv DATA frame <length=7952, flags=0x00, stream_id=2>
+[  0.027] send WINDOW_UPDATE frame <length=4, flags=0x00, stream_id=0>
+      (window_size_increment=33343)
+[  0.032] send WINDOW_UPDATE frame <length=4, flags=0x00, stream_id=2>
+      (window_size_increment=33707)
+[  0.032] recv DATA frame <length=14645, flags=0x01, stream_id=2>
+      ; END_STREAM
+[  0.032] recv SETTINGS frame <length=0, flags=0x01, stream_id=0>
+      ; ACK
+      (niv=0)
+[  0.032] send GOAWAY frame <length=8, flags=0x00, stream_id=0>
+      (last_stream_id=2, error_code=NO_ERROR(0x00), opaque_data(0)=[])
+\end{DoxyVerb}
+
+
+Using the {\ttfamily -\/s} option, {\ttfamily nghttp} prints out some timing information for requests, sorted by completion time\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ nghttp -nas https://nghttp2.org/
+***** Statistics *****
+
+Request timing:
+  responseEnd: the  time  when  last  byte of  response  was  received
+               relative to connectEnd
+ requestStart: the time  just before  first byte  of request  was sent
+               relative  to connectEnd.   If  '*' is  shown, this  was
+               pushed by server.
+      process: responseEnd - requestStart
+         code: HTTP status code
+         size: number  of  bytes  received as  response  body  without
+               inflation.
+          URI: request URI
+
+see http://www.w3.org/TR/resource-timing/#processing-model
+
+sorted by 'complete'
+
+id  responseEnd requestStart  process code size request path
+ 13    +37.19ms       +280us  36.91ms  200   2K /
+  2    +72.65ms *   +36.38ms  36.26ms  200   8K /stylesheets/screen.css
+ 17    +77.43ms     +38.67ms  38.75ms  200   3K /javascripts/octopress.js
+ 15    +78.12ms     +38.66ms  39.46ms  200   3K /javascripts/modernizr-2.0.js
+\end{DoxyVerb}
+
+
+Using the {\ttfamily -\/r} option, {\ttfamily nghttp} writes more detailed timing data to the given file in HAR format.
+
+nghttpd -\/ server ++++++++++++++++
+
+{\ttfamily nghttpd} is a multi-\/threaded static web server.
+
+By default, it uses SSL/\+TLS connection. Use {\ttfamily -\/-\/no-\/tls} option to disable it.
+
+{\ttfamily nghttpd} only accepts HTTP/2 connections via ALPN or direct HTTP/2 connections. No HTTP Upgrade is supported.
+
+The {\ttfamily -\/p} option allows users to configure server push.
+
+Just like {\ttfamily nghttp}, it has a verbose output mode for framing information. Here is sample output from {\ttfamily nghttpd}\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ nghttpd --no-tls -v 8080
+IPv4: listen 0.0.0.0:8080
+IPv6: listen :::8080
+[id=1] [  1.521] send SETTINGS frame <length=6, flags=0x00, stream_id=0>
+          (niv=1)
+          [SETTINGS_MAX_CONCURRENT_STREAMS(0x03):100]
+[id=1] [  1.521] recv SETTINGS frame <length=12, flags=0x00, stream_id=0>
+          (niv=2)
+          [SETTINGS_MAX_CONCURRENT_STREAMS(0x03):100]
+          [SETTINGS_INITIAL_WINDOW_SIZE(0x04):65535]
+[id=1] [  1.521] recv SETTINGS frame <length=0, flags=0x01, stream_id=0>
+          ; ACK
+          (niv=0)
+[id=1] [  1.521] recv PRIORITY frame <length=5, flags=0x00, stream_id=3>
+          (dep_stream_id=0, weight=201, exclusive=0)
+[id=1] [  1.521] recv PRIORITY frame <length=5, flags=0x00, stream_id=5>
+          (dep_stream_id=0, weight=101, exclusive=0)
+[id=1] [  1.521] recv PRIORITY frame <length=5, flags=0x00, stream_id=7>
+          (dep_stream_id=0, weight=1, exclusive=0)
+[id=1] [  1.521] recv PRIORITY frame <length=5, flags=0x00, stream_id=9>
+          (dep_stream_id=7, weight=1, exclusive=0)
+[id=1] [  1.521] recv PRIORITY frame <length=5, flags=0x00, stream_id=11>
+          (dep_stream_id=3, weight=1, exclusive=0)
+[id=1] [  1.521] recv (stream_id=13) :method: GET
+[id=1] [  1.521] recv (stream_id=13) :path: /
+[id=1] [  1.521] recv (stream_id=13) :scheme: http
+[id=1] [  1.521] recv (stream_id=13) :authority: localhost:8080
+[id=1] [  1.521] recv (stream_id=13) accept: */*
+[id=1] [  1.521] recv (stream_id=13) accept-encoding: gzip, deflate
+[id=1] [  1.521] recv (stream_id=13) user-agent: nghttp2/1.0.0-DEV
+[id=1] [  1.521] recv HEADERS frame <length=41, flags=0x25, stream_id=13>
+          ; END_STREAM | END_HEADERS | PRIORITY
+          (padlen=0, dep_stream_id=11, weight=16, exclusive=0)
+          ; Open new stream
+[id=1] [  1.521] send SETTINGS frame <length=0, flags=0x01, stream_id=0>
+          ; ACK
+          (niv=0)
+[id=1] [  1.521] send HEADERS frame <length=86, flags=0x04, stream_id=13>
+          ; END_HEADERS
+          (padlen=0)
+          ; First response header
+          :status: 200
+          server: nghttpd nghttp2/1.0.0-DEV
+          content-length: 10
+          cache-control: max-age=3600
+          date: Fri, 15 May 2015 14:49:04 GMT
+          last-modified: Tue, 30 Sep 2014 12:40:52 GMT
+[id=1] [  1.522] send DATA frame <length=10, flags=0x01, stream_id=13>
+          ; END_STREAM
+[id=1] [  1.522] stream_id=13 closed
+[id=1] [  1.522] recv GOAWAY frame <length=8, flags=0x00, stream_id=0>
+          (last_stream_id=0, error_code=NO_ERROR(0x00), opaque_data(0)=[])
+[id=1] [  1.522] closed
+\end{DoxyVerb}
+
+
+nghttpx -\/ proxy +++++++++++++++
+
+{\ttfamily nghttpx} is a multi-\/threaded reverse proxy for HTTP/3, HTTP/2, and HTTP/1.\+1, and powers \href{http://nghttp2.org}{\texttt{http\+://nghttp2.\+org}} and supports HTTP/2 server push.
+
+We reworked {\ttfamily nghttpx} command-\/line interface, and as a result, there are several incompatibles from 1.\+8.\+0 or earlier. This is necessary to extend its capability, and secure the further feature enhancements in the future release. Please read {\ttfamily Migration from nghttpx v1.\+8.\+0 or earlier \texorpdfstring{$<$}{<}\href{https://nghttp2.org/documentation/nghttpx-howto.html}{\texttt{https\+://nghttp2.\+org/documentation/nghttpx-\/howto.\+html}}\#migration-\/from-\/nghttpx-\/v1-\/8-\/0-\/or-\/earlier\texorpdfstring{$>$}{>}}\+\_\+ to know how to migrate from earlier releases.
+
+{\ttfamily nghttpx} implements {\ttfamily important performance-\/oriented features \texorpdfstring{$<$}{<}\href{https://istlsfastyet.com/}{\texttt{https\+://istlsfastyet.\+com/}}\#server-\/performance\texorpdfstring{$>$}{>}}\+\_\+ in TLS, such as session IDs, session tickets (with automatic key rotation), OCSP stapling, dynamic record sizing, ALPN, forward secrecy and HTTP/2. {\ttfamily nghttpx} also offers the functionality to share session cache and ticket keys among multiple {\ttfamily nghttpx} instances via memcached.
+
+{\ttfamily nghttpx} has 2 operation modes\+:
+
+================== ======================== ================ ============= Mode option Frontend Backend Note ================== ======================== ================ ============= default mode HTTP/3, HTTP/2, HTTP/1.\+1 HTTP/1.\+1, HTTP/2 Reverse proxy {\ttfamily -\/-\/http2-\/proxy} HTTP/3, HTTP/2, HTTP/1.\+1 HTTP/1.\+1, HTTP/2 Forward proxy ================== ======================== ================ =============
+
+The interesting mode at the moment is the default mode. It works like a reverse proxy and listens for HTTP/3, HTTP/2, and HTTP/1.\+1 and can be deployed as a SSL/\+TLS terminator for existing web server.
+
+In all modes, the frontend connections are encrypted by SSL/\+TLS by default. To disable encryption, use the {\ttfamily no-\/tls} keyword in {\ttfamily -\/-\/frontend} option. If encryption is disabled, incoming HTTP/1.\+1 connections can be upgraded to HTTP/2 through HTTP Upgrade. On the other hard, backend connections are not encrypted by default. To encrypt backend connections, use {\ttfamily tls} keyword in {\ttfamily -\/-\/backend} option.
+
+{\ttfamily nghttpx} supports a configuration file. See the {\ttfamily -\/-\/conf} option and sample configuration file {\ttfamily nghttpx.\+conf.\+sample}.
+
+In the default mode, {\ttfamily nghttpx} works as reverse proxy to the backend server\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}Client <-- (HTTP/3, HTTP/2, HTTP/1.1) --> nghttpx <-- (HTTP/1.1, HTTP/2) --> Web Server
+                                        [reverse proxy]
+\end{DoxyVerb}
+
+
+With the {\ttfamily -\/-\/http2-\/proxy} option, it works as forward proxy, and it is so called secure HTTP/2 proxy\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}Client <-- (HTTP/3, HTTP/2, HTTP/1.1) --> nghttpx <-- (HTTP/1.1) --> Proxy
+                                         [secure proxy]          (e.g., Squid, ATS)
+\end{DoxyVerb}
+
+
+The {\ttfamily Client} in the above example needs to be configured to use {\ttfamily nghttpx} as secure proxy.
+
+At the time of this writing, both Chrome and Firefox support secure HTTP/2 proxy. One way to configure Chrome to use a secure proxy is to create a proxy.\+pac script like this\+:
+
+.. code-\/block\+:: javascript \begin{DoxyVerb}function FindProxyForURL(url, host) {
+    return "HTTPS SERVERADDR:PORT";
+}
+\end{DoxyVerb}
+
+
+{\ttfamily SERVERADDR} and {\ttfamily PORT} is the hostname/address and port of the machine nghttpx is running on. Please note that Chrome requires a valid certificate for secure proxy.
+
+Then run Chrome with the following arguments\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ google-chrome --proxy-pac-url=file:///path/to/proxy.pac --use-npn
+\end{DoxyVerb}
+
+
+The backend HTTP/2 connections can be tunneled through an HTTP proxy. The proxy is specified using {\ttfamily -\/-\/backend-\/http-\/proxy-\/uri}. The following figure illustrates how nghttpx talks to the outside HTTP/2 proxy through an HTTP proxy\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}Client <-- (HTTP/3, HTTP/2, HTTP/1.1) --> nghttpx <-- (HTTP/2) --
+
+        --===================---> HTTP/2 Proxy
+          (HTTP proxy tunnel)     (e.g., nghttpx -s)
+\end{DoxyVerb}
+\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md589}{}\doxysubsection{\texorpdfstring{Benchmarking tool}{Benchmarking tool}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md589}
+The {\ttfamily h2load} program is a benchmarking tool for HTTP/3, HTTP/2, and HTTP/1.\+1. The UI of {\ttfamily h2load} is heavily inspired by {\ttfamily weighttp} (\href{https://github.com/lighttpd/weighttp}{\texttt{https\+://github.\+com/lighttpd/weighttp}}). The typical usage is as follows\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ h2load -n100000 -c100 -m100 https://localhost:8443/
+starting benchmark...
+spawning thread #0: 100 concurrent clients, 100000 total requests
+Protocol: TLSv1.2
+Cipher: ECDHE-RSA-AES128-GCM-SHA256
+Server Temp Key: ECDH P-256 256 bits
+progress: 10% done
+progress: 20% done
+progress: 30% done
+progress: 40% done
+progress: 50% done
+progress: 60% done
+progress: 70% done
+progress: 80% done
+progress: 90% done
+progress: 100% done
+
+finished in 771.26ms, 129658 req/s, 4.71MB/s
+requests: 100000 total, 100000 started, 100000 done, 100000 succeeded, 0 failed, 0 errored
+status codes: 100000 2xx, 0 3xx, 0 4xx, 0 5xx
+traffic: 3812300 bytes total, 1009900 bytes headers, 1000000 bytes data
+                     min         max         mean         sd        +/- sd
+time for request:    25.12ms    124.55ms     51.07ms     15.36ms    84.87%
+time for connect:   208.94ms    254.67ms    241.38ms      7.95ms    63.00%
+time to 1st byte:   209.11ms    254.80ms    241.51ms      7.94ms    63.00%
+\end{DoxyVerb}
+
+
+The above example issued total 100,000 requests, using 100 concurrent clients (in other words, 100 HTTP/2 sessions), and a maximum of 100 streams per client. With the {\ttfamily -\/t} option, {\ttfamily h2load} will use multiple native threads to avoid saturating a single core on client side.
+
+.. warning\+:\+:
+
+{\bfseries{Don\textquotesingle{}t use this tool against publicly available servers.}} That is considered a DOS attack. Please only use it against your private servers.
+
+If the experimental HTTP/3 is enabled, h2load can send requests to HTTP/3 server. To do this, specify {\ttfamily h3} to {\ttfamily -\/-\/alpn-\/list} option like so\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}$ h2load --alpn-list h3 https://127.0.0.1:4433
+\end{DoxyVerb}
+
+
+For nghttp2 v1.\+58 or earlier, use {\ttfamily -\/-\/npn-\/list} instead of {\ttfamily -\/-\/alpn-\/list}.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md590}{}\doxysubsection{\texorpdfstring{HPACK tools}{HPACK tools}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md590}
+The {\ttfamily src} directory contains the HPACK tools. The {\ttfamily deflatehd} program is a command-\/line header compression tool. The {\ttfamily inflatehd} program is a command-\/line header decompression tool. Both tools read input from stdin and write output to stdout. Errors are written to stderr. They take JSON as input and output. We (mostly) use the same JSON data format described at \href{https://github.com/http2jp/hpack-test-case}{\texttt{https\+://github.\+com/http2jp/hpack-\/test-\/case}}.
+
+deflatehd -\/ header compressor +++++++++++++++++++++++++++++
+
+The {\ttfamily deflatehd} program reads JSON data or HTTP/1-\/style header fields from stdin and outputs compressed header block in JSON.
+
+For the JSON input, the root JSON object must include a {\ttfamily cases} key. Its value has to include the sequence of input header set. They share the same compression context and are processed in the order they appear. Each item in the sequence is a JSON object and it must include a {\ttfamily headers} key. Its value is an array of JSON objects, which includes exactly one name/value pair.
+
+Example\+:
+
+.. code-\/block\+:: json \begin{DoxyVerb}{
+  "cases":
+  [
+    {
+      "headers": [
+        { ":method": "GET" },
+        { ":path": "/" }
+      ]
+    },
+    {
+      "headers": [
+        { ":method": "POST" },
+        { ":path": "/" }
+      ]
+    }
+  ]
+}
+\end{DoxyVerb}
+
+
+With the {\ttfamily -\/t} option, the program can accept more familiar HTTP/1 style header field blocks. Each header set is delimited by an empty line\+:
+
+Example\+:
+
+.. code-\/block\+:: text \begin{DoxyVerb}:method: GET
+:scheme: https
+:path: /
+
+:method: POST
+user-agent: nghttp2
+\end{DoxyVerb}
+
+
+The output is in JSON object. It should include a {\ttfamily cases} key and its value is an array of JSON objects, which has at least the following keys\+:
+
+seq The index of header set in the input.
+
+input\+\_\+length The sum of the length of the name/value pairs in the input.
+
+output\+\_\+length The length of the compressed header block.
+
+percentage\+\_\+of\+\_\+original\+\_\+size {\ttfamily output\+\_\+length} / {\ttfamily input\+\_\+length} \texorpdfstring{$\ast$}{*} 100
+
+wire The compressed header block as a hex string.
+
+headers The input header set.
+
+header\+\_\+table\+\_\+size The header table size adjusted before deflating the header set.
+
+Examples\+:
+
+.. code-\/block\+:: json \begin{DoxyVerb}{
+  "cases":
+  [
+    {
+      "seq": 0,
+      "input_length": 66,
+      "output_length": 20,
+      "percentage_of_original_size": 30.303030303030305,
+      "wire": "01881f3468e5891afcbf83868a3d856659c62e3f",
+      "headers": [
+        {
+          ":authority": "example.org"
+        },
+        {
+          ":method": "GET"
+        },
+        {
+          ":path": "/"
+        },
+        {
+          ":scheme": "https"
+        },
+        {
+          "user-agent": "nghttp2"
+        }
+      ],
+      "header_table_size": 4096
+    }
+    ,
+    {
+      "seq": 1,
+      "input_length": 74,
+      "output_length": 10,
+      "percentage_of_original_size": 13.513513513513514,
+      "wire": "88448504252dd5918485",
+      "headers": [
+        {
+          ":authority": "example.org"
+        },
+        {
+          ":method": "POST"
+        },
+        {
+          ":path": "/account"
+        },
+        {
+          ":scheme": "https"
+        },
+        {
+          "user-agent": "nghttp2"
+        }
+      ],
+      "header_table_size": 4096
+    }
+  ]
+}
+\end{DoxyVerb}
+
+
+The output can be used as the input for {\ttfamily inflatehd} and {\ttfamily deflatehd}.
+
+With the {\ttfamily -\/d} option, the extra {\ttfamily header\+\_\+table} key is added and its associated value includes the state of dynamic header table after the corresponding header set was processed. The value includes at least the following keys\+:
+
+entries The entry in the header table. If {\ttfamily referenced} is {\ttfamily true}, it is in the reference set. The {\ttfamily size} includes the overhead (32 bytes). The {\ttfamily index} corresponds to the index of header table. The {\ttfamily name} is the header field name and the {\ttfamily value} is the header field value.
+
+size The sum of the spaces entries occupied, this includes the entry overhead.
+
+max\+\_\+size The maximum header table size.
+
+deflate\+\_\+size The sum of the spaces entries occupied within {\ttfamily max\+\_\+deflate\+\_\+size}.
+
+max\+\_\+deflate\+\_\+size The maximum header table size the encoder uses. This can be smaller than {\ttfamily max\+\_\+size}. In this case, the encoder only uses up to first {\ttfamily max\+\_\+deflate\+\_\+size} buffer. Since the header table size is still {\ttfamily max\+\_\+size}, the encoder has to keep track of entries outside the {\ttfamily max\+\_\+deflate\+\_\+size} but inside the {\ttfamily max\+\_\+size} and make sure that they are no longer referenced.
+
+Example\+:
+
+.. code-\/block\+:: json \begin{DoxyVerb}{
+  "cases":
+  [
+    {
+      "seq": 0,
+      "input_length": 66,
+      "output_length": 20,
+      "percentage_of_original_size": 30.303030303030305,
+      "wire": "01881f3468e5891afcbf83868a3d856659c62e3f",
+      "headers": [
+        {
+          ":authority": "example.org"
+        },
+        {
+          ":method": "GET"
+        },
+        {
+          ":path": "/"
+        },
+        {
+          ":scheme": "https"
+        },
+        {
+          "user-agent": "nghttp2"
+        }
+      ],
+      "header_table_size": 4096,
+      "header_table": {
+        "entries": [
+          {
+            "index": 1,
+            "name": "user-agent",
+            "value": "nghttp2",
+            "referenced": true,
+            "size": 49
+          },
+          {
+            "index": 2,
+            "name": ":scheme",
+            "value": "https",
+            "referenced": true,
+            "size": 44
+          },
+          {
+            "index": 3,
+            "name": ":path",
+            "value": "/",
+            "referenced": true,
+            "size": 38
+          },
+          {
+            "index": 4,
+            "name": ":method",
+            "value": "GET",
+            "referenced": true,
+            "size": 42
+          },
+          {
+            "index": 5,
+            "name": ":authority",
+            "value": "example.org",
+            "referenced": true,
+            "size": 53
+          }
+        ],
+        "size": 226,
+        "max_size": 4096,
+        "deflate_size": 226,
+        "max_deflate_size": 4096
+      }
+    }
+    ,
+    {
+      "seq": 1,
+      "input_length": 74,
+      "output_length": 10,
+      "percentage_of_original_size": 13.513513513513514,
+      "wire": "88448504252dd5918485",
+      "headers": [
+        {
+          ":authority": "example.org"
+        },
+        {
+          ":method": "POST"
+        },
+        {
+          ":path": "/account"
+        },
+        {
+          ":scheme": "https"
+        },
+        {
+          "user-agent": "nghttp2"
+        }
+      ],
+      "header_table_size": 4096,
+      "header_table": {
+        "entries": [
+          {
+            "index": 1,
+            "name": ":method",
+            "value": "POST",
+            "referenced": true,
+            "size": 43
+          },
+          {
+            "index": 2,
+            "name": "user-agent",
+            "value": "nghttp2",
+            "referenced": true,
+            "size": 49
+          },
+          {
+            "index": 3,
+            "name": ":scheme",
+            "value": "https",
+            "referenced": true,
+            "size": 44
+          },
+          {
+            "index": 4,
+            "name": ":path",
+            "value": "/",
+            "referenced": false,
+            "size": 38
+          },
+          {
+            "index": 5,
+            "name": ":method",
+            "value": "GET",
+            "referenced": false,
+            "size": 42
+          },
+          {
+            "index": 6,
+            "name": ":authority",
+            "value": "example.org",
+            "referenced": true,
+            "size": 53
+          }
+        ],
+        "size": 269,
+        "max_size": 4096,
+        "deflate_size": 269,
+        "max_deflate_size": 4096
+      }
+    }
+  ]
+}
+\end{DoxyVerb}
+
+
+inflatehd -\/ header decompressor +++++++++++++++++++++++++++++++
+
+The {\ttfamily inflatehd} program reads JSON data from stdin and outputs decompressed name/value pairs in JSON.
+
+The root JSON object must include the {\ttfamily cases} key. Its value has to include the sequence of compressed header blocks. They share the same compression context and are processed in the order they appear. Each item in the sequence is a JSON object and it must have at least a {\ttfamily wire} key. Its value is a compressed header block as a hex string.
+
+Example\+:
+
+.. code-\/block\+:: json \begin{DoxyVerb}{
+  "cases":
+  [
+    { "wire": "8285" },
+    { "wire": "8583" }
+  ]
+}
+\end{DoxyVerb}
+
+
+The output is a JSON object. It should include a {\ttfamily cases} key and its value is an array of JSON objects, which has at least following keys\+:
+
+seq The index of the header set in the input.
+
+headers A JSON array that includes decompressed name/value pairs.
+
+wire The compressed header block as a hex string.
+
+header\+\_\+table\+\_\+size The header table size adjusted before inflating compressed header block.
+
+Example\+:
+
+.. code-\/block\+:: json \begin{DoxyVerb}{
+  "cases":
+  [
+    {
+      "seq": 0,
+      "wire": "01881f3468e5891afcbf83868a3d856659c62e3f",
+      "headers": [
+        {
+          ":authority": "example.org"
+        },
+        {
+          ":method": "GET"
+        },
+        {
+          ":path": "/"
+        },
+        {
+          ":scheme": "https"
+        },
+        {
+          "user-agent": "nghttp2"
+        }
+      ],
+      "header_table_size": 4096
+    }
+    ,
+    {
+      "seq": 1,
+      "wire": "88448504252dd5918485",
+      "headers": [
+        {
+          ":method": "POST"
+        },
+        {
+          ":path": "/account"
+        },
+        {
+          "user-agent": "nghttp2"
+        },
+        {
+          ":scheme": "https"
+        },
+        {
+          ":authority": "example.org"
+        }
+      ],
+      "header_table_size": 4096
+    }
+  ]
+}
+\end{DoxyVerb}
+
+
+The output can be used as the input for {\ttfamily deflatehd} and {\ttfamily inflatehd}.
+
+With the {\ttfamily -\/d} option, the extra {\ttfamily header\+\_\+table} key is added and its associated value includes the state of the dynamic header table after the corresponding header set was processed. The format is the same as {\ttfamily deflatehd}.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md591}{}\doxysubsection{\texorpdfstring{Contribution}{Contribution}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md591}
+\mbox{[}This text was composed based on 1.\+2. License section of curl/libcurl project.\mbox{]}
+
+When contributing with code, you agree to put your changes and new code under the same license nghttp2 is already using unless stated and agreed otherwise.
+
+When changing existing source code, do not alter the copyright of the original file(s). The copyright will still be owned by the original creator(s) or those who have been assigned copyright by the original author(s).
+
+By submitting a patch to the nghttp2 project, you (or your employer, as the case may be) agree to assign the copyright of your submission to us. .. the above really needs to be reworded to pass legal muster. We will credit you for your changes as far as possible, to give credit but also to keep a trace back to who made what changes. Please always provide us with your full real name when contributing!
+
+See {\ttfamily Contribution Guidelines \texorpdfstring{$<$}{<}\href{https://nghttp2.org/documentation/contribute.html}{\texttt{https\+://nghttp2.\+org/documentation/contribute.\+html}}\texorpdfstring{$>$}{>}}\+\_\+ for more details.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md592}{}\doxysubsection{\texorpdfstring{Versioning}{Versioning}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md592}
+In general, we follow {\ttfamily Semantic Versioning \texorpdfstring{$<$}{<}\href{http://semver.org/}{\texttt{http\+://semver.\+org/}}\texorpdfstring{$>$}{>}}\+\_\+.
+
+We may release PATCH releases between the regular releases, mainly for severe security bug fixes.
+
+We have no plan to break API compatibility changes involving soname bump, so MAJOR version will stay 1 for the foreseeable future.\hypertarget{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md593}{}\doxysubsection{\texorpdfstring{License}{License}}\label{dir_9daa05842a3b93b9b84970416d2aacb6_autotoc_md593}
+The MIT License 

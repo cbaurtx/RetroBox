@@ -1,0 +1,64 @@
+\doxysection{pcm5102a.\+h}
+\hypertarget{pcm5102a_8h_source}{}\label{pcm5102a_8h_source}\index{components/audioboard/pcm5102a/pcm5102a.h@{components/audioboard/pcm5102a/pcm5102a.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ ESPRESSIF\ MIT\ License}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2020\ <ESPRESSIF\ SYSTEMS\ (SHANGHAI)\ CO.,\ LTD>}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted\ for\ use\ on\ all\ ESPRESSIF\ SYSTEMS\ products,\ in\ which\ case,}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ it\ is\ free\ of\ charge,\ to\ any\ person\ obtaining\ a\ copy\ of\ this\ software\ and\ associated}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ documentation\ files\ (the\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,\ distribute,\ sublicense,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ to\ do\ so,\ subject\ to\ the\ following\ conditions:}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be\ included\ in\ all\ copies\ or}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,\ EXPRESS\ OR}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF\ MERCHANTABILITY,\ FITNESS}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ FOR\ A\ PARTICULAR\ PURPOSE\ AND\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ COPYRIGHT\ HOLDERS\ BE\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ IN\ AN\ ACTION\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ CONNECTION\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ \_PCM5102A\_H\_}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ \_PCM5102A\_H\_}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}audio\_hal.h"{}}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}esp\_err.h"{}}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00032\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#define\ VOLUME\_CONTROL\ 0}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00046\ esp\_err\_t\ \mbox{\hyperlink{pcm5102a_8c_a7ef7122f8b099629c2343392496d1867}{pcm5102a\_init}}(audio\_hal\_codec\_config\_t\ *codec\_cfg);}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00055\ esp\_err\_t\ \mbox{\hyperlink{pcm5102a_8c_ada27b7b0f5763e69fa8fee1ff853d94d}{pcm5102a\_deinit}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00067\ esp\_err\_t\ \mbox{\hyperlink{pcm5102a_8c_a3725f862323b37ffdd550add53bc93e2}{pcm5102a\_set\_volume}}(\textcolor{keywordtype}{int}\ vol);}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00078\ esp\_err\_t\ \mbox{\hyperlink{pcm5102a_8c_aaf98234f4864b20b28aa959944936596}{pcm5102a\_get\_volume}}(\textcolor{keywordtype}{int}\ *value);}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00089\ esp\_err\_t\ \mbox{\hyperlink{pcm5102a_8c_a6a5c032deca28b7629e11f8952da93ca}{pcm5102a\_set\_mute}}(\textcolor{keywordtype}{bool}\ enable);}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00100\ esp\_err\_t\ pcm5102a\_set\_mute\_fade(\textcolor{keywordtype}{int}\ value);}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00109\ esp\_err\_t\ \mbox{\hyperlink{pcm5102a_8c_a407649d80b9c82448f2acfb0d54ff1ce}{pcm5102a\_get\_mute}}(\textcolor{keywordtype}{int}\ *value);}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00123\ esp\_err\_t\ pcm5102a\_set\_damp\_mode(\textcolor{keywordtype}{int}\ value);}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00126\ \}}
+\DoxyCodeLine{00127\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

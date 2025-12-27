@@ -1,0 +1,147 @@
+\doxysection{main/web\+\_\+ui.c File Reference}
+\hypertarget{web__ui_8c}{}\label{web__ui_8c}\index{main/web\_ui.c@{main/web\_ui.c}}
+
+
+Module with Retrobox web interface.  
+
+
+{\ttfamily \#include "{}esp\+\_\+heap\+\_\+caps.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+http\+\_\+server.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+spiffs.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+vfs.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+{\ttfamily \#include $<$ctype.\+h$>$}\newline
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$dirent.\+h$>$}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+{\ttfamily \#include $<$sys/param.\+h$>$}\newline
+{\ttfamily \#include $<$sys/stat.\+h$>$}\newline
+{\ttfamily \#include $<$sys/unistd.\+h$>$}\newline
+{\ttfamily \#include "{}audio.\+h"{}}\newline
+{\ttfamily \#include "{}ir.\+h"{}}\newline
+{\ttfamily \#include "{}stations.\+h"{}}\newline
+{\ttfamily \#include "{}web\+\_\+icons.\+h"{}}\newline
+{\ttfamily \#include "{}http\+\_\+helpers.\+h"{}}\newline
+Include dependency graph for web\+\_\+ui.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{web__ui_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Data Structures}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structfile__server__data}{file\+\_\+server\+\_\+data}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{web__ui_8c_a79a7a3c2ce0ef324f45d7754b45ac728}\label{web__ui_8c_a79a7a3c2ce0ef324f45d7754b45ac728} 
+\#define {\bfseries MAX\+\_\+\+NUM\+\_\+\+IR\+\_\+\+CODES}~33
+\item 
+\Hypertarget{web__ui_8c_a649ad5274d988d17a275a3cead056746}\label{web__ui_8c_a649ad5274d988d17a275a3cead056746} 
+\#define {\bfseries MAX\+\_\+\+FILE\+\_\+\+SIZE}~(200 \texorpdfstring{$\ast$}{*} 1024)
+\item 
+\Hypertarget{web__ui_8c_aa585696b99bb42251d3e83241445bec7}\label{web__ui_8c_aa585696b99bb42251d3e83241445bec7} 
+\#define {\bfseries MAX\+\_\+\+FILE\+\_\+\+SIZE\+\_\+\+STR}~"{}200\+KB"{}
+\item 
+\Hypertarget{web__ui_8c_aeca034f67218340ecb2261a22c2f3dcd}\label{web__ui_8c_aeca034f67218340ecb2261a22c2f3dcd} 
+\#define {\bfseries BUFSIZE}~8192
+\item 
+\#define \mbox{\hyperlink{web__ui_8c_a3b0a278c8fbd714fb54b7ba86899c406}{IS\+\_\+\+FILE\+\_\+\+EXT}}(filename,  ext)
+\item 
+\Hypertarget{web__ui_8c_a84730f0beae2e082dfedc125b8fd6010}\label{web__ui_8c_a84730f0beae2e082dfedc125b8fd6010} 
+\#define {\bfseries FILE\+\_\+\+PATH\+\_\+\+MAX}~(ESP\+\_\+\+VFS\+\_\+\+PATH\+\_\+\+MAX + CONFIG\+\_\+\+SPIFFS\+\_\+\+OBJ\+\_\+\+NAME\+\_\+\+LEN)
+\item 
+\Hypertarget{web__ui_8c_a405080fccf231e47b71fde36a03916e4}\label{web__ui_8c_a405080fccf231e47b71fde36a03916e4} 
+\#define {\bfseries SCRATCH\+\_\+\+BUFSIZE}~8192
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{web__ui_8c_aa04850c7065e8c1fa1abe6c4ddb0f685}\label{web__ui_8c_aa04850c7065e8c1fa1abe6c4ddb0f685} 
+struct \mbox{\hyperlink{structfile__server__data}{file\+\_\+server\+\_\+data}} {\bfseries \+\_\+\+\_\+attribute\+\_\+\+\_\+} ((section("{}.dram1"{})))
+\item 
+\Hypertarget{web__ui_8c_ac4496f13b13638cb903be6693f4b8a18}\label{web__ui_8c_ac4496f13b13638cb903be6693f4b8a18} 
+esp\+\_\+err\+\_\+t {\bfseries svgz\+\_\+get\+\_\+handler} (httpd\+\_\+req\+\_\+t \texorpdfstring{$\ast$}{*}req)
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{web__ui_8c_aaf3b253ae11af0ffdf8ae0aacc00970a}{favicon\+\_\+get\+\_\+handler}} (httpd\+\_\+req\+\_\+t \texorpdfstring{$\ast$}{*}req)
+\item 
+\Hypertarget{web__ui_8c_a9dfdd121f07adaf0cae23d422f52ea72}\label{web__ui_8c_a9dfdd121f07adaf0cae23d422f52ea72} 
+esp\+\_\+err\+\_\+t {\bfseries start\+\_\+webserver} (const char \texorpdfstring{$\ast$}{*}base\+\_\+path)
+\item 
+void \mbox{\hyperlink{web__ui_8c_ab5fc6a16c65bf1fbcc9088f46c60320d}{web\+\_\+server\+\_\+task}} (void \texorpdfstring{$\ast$}{*}pv\+Parameter)
+\begin{DoxyCompactList}\small\item\em Task running the Retrobox web server. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{web__ui_8c_a007774596ea61e4ad4da84c7e545f61c}\label{web__ui_8c_a007774596ea61e4ad4da84c7e545f61c} 
+FILE \texorpdfstring{$\ast$}{*} {\bfseries web\+\_\+ir\+\_\+codes\+\_\+file}
+\item 
+\Hypertarget{web__ui_8c_ade11d6db40b7ccf580eaf2022d321b7f}\label{web__ui_8c_ade11d6db40b7ccf580eaf2022d321b7f} 
+char {\bfseries base\+\_\+path} \mbox{[}ESP\+\_\+\+VFS\+\_\+\+PATH\+\_\+\+MAX+1\mbox{]}
+\item 
+\Hypertarget{web__ui_8c_af43604437bb5542ae00eddeca192615e}\label{web__ui_8c_af43604437bb5542ae00eddeca192615e} 
+char {\bfseries scratch} \mbox{[}SCRATCH\+\_\+\+BUFSIZE\mbox{]}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Module with Retrobox web interface. 
+
+\begin{DoxyVersion}{Version}
+0.\+1 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+07.\+05.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+cbaurtx 
+\end{DoxyCopyright}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: MIT license}
+
+\end{DoxyParagraph}
+Module with Retrobox web interface, There are three web pages zo setuo internet streaming stations, to upload the station annoucements and setting up the codes of the IR remote control 
+
+\label{doc-define-members}
+\Hypertarget{web__ui_8c_doc-define-members}
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{web__ui_8c_a3b0a278c8fbd714fb54b7ba86899c406}\index{web\_ui.c@{web\_ui.c}!IS\_FILE\_EXT@{IS\_FILE\_EXT}}
+\index{IS\_FILE\_EXT@{IS\_FILE\_EXT}!web\_ui.c@{web\_ui.c}}
+\doxysubsubsection{\texorpdfstring{IS\_FILE\_EXT}{IS\_FILE\_EXT}}
+{\footnotesize\ttfamily \label{web__ui_8c_a3b0a278c8fbd714fb54b7ba86899c406} 
+\#define IS\+\_\+\+FILE\+\_\+\+EXT(\begin{DoxyParamCaption}\item[{}]{filename}{, }\item[{}]{ext}{}\end{DoxyParamCaption})}
+
+{\bfseries Value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ \ \ (strcasecmp(\&filename[strlen(filename)\ -\/\ \textcolor{keyword}{sizeof}(ext)\ +\ 1],\ ext)\ ==\ 0)}
+
+\end{DoxyCode}
+
+
+\label{doc-func-members}
+\Hypertarget{web__ui_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{web__ui_8c_aaf3b253ae11af0ffdf8ae0aacc00970a}\index{web\_ui.c@{web\_ui.c}!favicon\_get\_handler@{favicon\_get\_handler}}
+\index{favicon\_get\_handler@{favicon\_get\_handler}!web\_ui.c@{web\_ui.c}}
+\doxysubsubsection{\texorpdfstring{favicon\_get\_handler()}{favicon\_get\_handler()}}
+{\footnotesize\ttfamily \label{web__ui_8c_aaf3b253ae11af0ffdf8ae0aacc00970a} 
+esp\+\_\+err\+\_\+t favicon\+\_\+get\+\_\+handler (\begin{DoxyParamCaption}\item[{httpd\+\_\+req\+\_\+t \texorpdfstring{$\ast$}{*}}]{req}{}\end{DoxyParamCaption})}
+
+GET handler serving embedded icon, refer to COMPONENT\+\_\+\+EMBED\+\_\+\+FILES "{}favicon.\+ico"{} in file CMake\+Lists.\+txt \Hypertarget{web__ui_8c_ab5fc6a16c65bf1fbcc9088f46c60320d}\index{web\_ui.c@{web\_ui.c}!web\_server\_task@{web\_server\_task}}
+\index{web\_server\_task@{web\_server\_task}!web\_ui.c@{web\_ui.c}}
+\doxysubsubsection{\texorpdfstring{web\_server\_task()}{web\_server\_task()}}
+{\footnotesize\ttfamily \label{web__ui_8c_ab5fc6a16c65bf1fbcc9088f46c60320d} 
+void web\+\_\+server\+\_\+task (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{pv\+Parameter}{}\end{DoxyParamCaption})}
+
+
+
+Task running the Retrobox web server. 
+
+Call this function to setup and initialize the webserver task. 

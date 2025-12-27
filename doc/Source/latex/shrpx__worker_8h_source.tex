@@ -1,0 +1,481 @@
+\doxysection{shrpx\+\_\+worker.\+h}
+\hypertarget{shrpx__worker_8h_source}{}\label{shrpx__worker_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_worker.h@{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_worker.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2012\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ SHRPX\_WORKER\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ SHRPX\_WORKER\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}shrpx.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <mutex>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <random>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <unordered\_map>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <deque>}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <thread>}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ <queue>}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#ifndef\ NOTHREADS}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#\ \ include\ <future>}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ NOTHREADS}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ <openssl/ssl.h>}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ <openssl/err.h>}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ <ev.h>}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#include\ "{}shrpx\_config.h"{}}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#include\ "{}shrpx\_downstream\_connection\_pool.h"{}}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ "{}memchunk.h"{}}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#include\ "{}shrpx\_tls.h"{}}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#include\ "{}shrpx\_live\_check.h"{}}}
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#include\ "{}shrpx\_connect\_blocker.h"{}}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#include\ "{}shrpx\_dns\_tracker.h"{}}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#\ \ include\ "{}shrpx\_quic\_connection\_handler.h"{}}}
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\#\ \ include\ "{}shrpx\_quic.h"{}}}
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\#include\ "{}allocator.h"{}}}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{keyword}{using\ namespace\ }nghttp2;}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{keyword}{namespace\ }shrpx\ \{}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1Http2Session}{Http2Session}};}
+\DoxyCodeLine{00064\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1ConnectBlocker}{ConnectBlocker}};}
+\DoxyCodeLine{00065\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1MemcachedDispatcher}{MemcachedDispatcher}};}
+\DoxyCodeLine{00066\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1UpstreamAddr}{UpstreamAddr}};}
+\DoxyCodeLine{00067\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1ConnectionHandler}{ConnectionHandler}};}
+\DoxyCodeLine{00068\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00069\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1QUICListener}{QUICListener}};}
+\DoxyCodeLine{00070\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{preprocessor}{\#ifdef\ HAVE\_MRUBY}}
+\DoxyCodeLine{00073\ \textcolor{keyword}{namespace\ }mruby\ \{}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1mruby_1_1MRubyContext}{MRubyContext}};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \}\ \textcolor{comment}{//\ namespace\ mruby}}
+\DoxyCodeLine{00078\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_MRUBY}}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \textcolor{keyword}{namespace\ }tls\ \{}
+\DoxyCodeLine{00081\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{CertLookupTree}};}
+\DoxyCodeLine{00082\ \}\ \textcolor{comment}{//\ namespace\ tls}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WeightGroup}{WeightGroup}};}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}}\ \{}
+\DoxyCodeLine{00087\ \ \ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ addr;}
+\DoxyCodeLine{00088\ \ \ \textcolor{comment}{//\ backend\ address.\ \ If\ |host\_unix|\ is\ true,\ this\ is\ UNIX\ domain}}
+\DoxyCodeLine{00089\ \ \ \textcolor{comment}{//\ socket\ path.}}
+\DoxyCodeLine{00090\ \ \ \mbox{\hyperlink{classnghttp2_1_1StringRef}{StringRef}}\ host;}
+\DoxyCodeLine{00091\ \ \ \mbox{\hyperlink{classnghttp2_1_1StringRef}{StringRef}}\ hostport;}
+\DoxyCodeLine{00092\ \ \ \textcolor{comment}{//\ backend\ port.\ \ 0\ if\ |host\_unix|\ is\ true.}}
+\DoxyCodeLine{00093\ \ \ uint16\_t\ port;}
+\DoxyCodeLine{00094\ \ \ \textcolor{comment}{//\ true\ if\ |host|\ contains\ UNIX\ domain\ socket\ path.}}
+\DoxyCodeLine{00095\ \ \ \textcolor{keywordtype}{bool}\ host\_unix;}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \ \ \textcolor{comment}{//\ sni\ field\ to\ send\ remote\ server\ if\ TLS\ is\ enabled.}}
+\DoxyCodeLine{00098\ \ \ \mbox{\hyperlink{classnghttp2_1_1StringRef}{StringRef}}\ sni;}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ std::unique\_ptr<ConnectBlocker>\ connect\_blocker;}
+\DoxyCodeLine{00101\ \ \ std::unique\_ptr<LiveCheck>\ live\_check;}
+\DoxyCodeLine{00102\ \ \ \textcolor{comment}{//\ Connection\ pool\ for\ this\ particular\ address\ if\ session\ affinity}}
+\DoxyCodeLine{00103\ \ \ \textcolor{comment}{//\ is\ enabled}}
+\DoxyCodeLine{00104\ \ \ std::unique\_ptr<DownstreamConnectionPool>\ dconn\_pool;}
+\DoxyCodeLine{00105\ \ \ \textcolor{keywordtype}{size\_t}\ fall;}
+\DoxyCodeLine{00106\ \ \ \textcolor{keywordtype}{size\_t}\ rise;}
+\DoxyCodeLine{00107\ \ \ \textcolor{comment}{//\ Client\ side\ TLS\ session\ cache}}
+\DoxyCodeLine{00108\ \ \ \mbox{\hyperlink{structshrpx_1_1tls_1_1TLSSessionCache}{tls::TLSSessionCache}}\ tls\_session\_cache;}
+\DoxyCodeLine{00109\ \ \ \textcolor{comment}{//\ List\ of\ Http2Session\ which\ is\ not\ fully\ utilized\ (i.e.,\ the}}
+\DoxyCodeLine{00110\ \ \ \textcolor{comment}{//\ server\ advertised\ maximum\ concurrency\ is\ not\ reached).\ \ We\ will}}
+\DoxyCodeLine{00111\ \ \ \textcolor{comment}{//\ coalesce\ as\ much\ stream\ as\ possible\ in\ one\ Http2Session\ to\ fully}}
+\DoxyCodeLine{00112\ \ \ \textcolor{comment}{//\ utilize\ TCP\ connection.}}
+\DoxyCodeLine{00113\ \ \ \mbox{\hyperlink{structnghttp2_1_1DList}{DList<Http2Session>}}\ http2\_extra\_freelist;}
+\DoxyCodeLine{00114\ \ \ \mbox{\hyperlink{structshrpx_1_1WeightGroup}{WeightGroup}}\ *wg;}
+\DoxyCodeLine{00115\ \ \ \textcolor{comment}{//\ total\ number\ of\ streams\ created\ in\ HTTP/2\ connections\ for\ this}}
+\DoxyCodeLine{00116\ \ \ \textcolor{comment}{//\ address.}}
+\DoxyCodeLine{00117\ \ \ \textcolor{keywordtype}{size\_t}\ num\_dconn;}
+\DoxyCodeLine{00118\ \ \ \textcolor{comment}{//\ the\ sequence\ number\ of\ this\ address\ to\ randomize\ the\ order\ access}}
+\DoxyCodeLine{00119\ \ \ \textcolor{comment}{//\ threads.}}
+\DoxyCodeLine{00120\ \ \ \textcolor{keywordtype}{size\_t}\ seq;}
+\DoxyCodeLine{00121\ \ \ \textcolor{comment}{//\ Application\ protocol\ used\ in\ this\ backend}}
+\DoxyCodeLine{00122\ \ \ Proto\ proto;}
+\DoxyCodeLine{00123\ \ \ \textcolor{comment}{//\ cycle\ is\ used\ to\ prioritize\ this\ address.\ \ Lower\ value\ takes}}
+\DoxyCodeLine{00124\ \ \ \textcolor{comment}{//\ higher\ priority.}}
+\DoxyCodeLine{00125\ \ \ uint32\_t\ cycle;}
+\DoxyCodeLine{00126\ \ \ \textcolor{comment}{//\ penalty\ which\ is\ applied\ to\ the\ next\ cycle\ calculation.}}
+\DoxyCodeLine{00127\ \ \ uint32\_t\ pending\_penalty;}
+\DoxyCodeLine{00128\ \ \ \textcolor{comment}{//\ Weight\ of\ this\ address\ inside\ a\ weight\ group.\ \ Its\ range\ is\ [1,}}
+\DoxyCodeLine{00129\ \ \ \textcolor{comment}{//\ 256],\ inclusive.}}
+\DoxyCodeLine{00130\ \ \ uint32\_t\ weight;}
+\DoxyCodeLine{00131\ \ \ \textcolor{comment}{//\ name\ of\ group\ which\ this\ address\ belongs\ to.}}
+\DoxyCodeLine{00132\ \ \ \mbox{\hyperlink{classnghttp2_1_1StringRef}{StringRef}}\ group;}
+\DoxyCodeLine{00133\ \ \ \textcolor{comment}{//\ Weight\ of\ the\ weight\ group\ which\ this\ address\ belongs\ to.\ \ Its}}
+\DoxyCodeLine{00134\ \ \ \textcolor{comment}{//\ range\ is\ [1,\ 256],\ inclusive.}}
+\DoxyCodeLine{00135\ \ \ uint32\_t\ group\_weight;}
+\DoxyCodeLine{00136\ \ \ \textcolor{comment}{//\ affinity\ hash\ for\ this\ address.\ \ It\ is\ assigned\ when\ strict}}
+\DoxyCodeLine{00137\ \ \ \textcolor{comment}{//\ stickiness\ is\ enabled.}}
+\DoxyCodeLine{00138\ \ \ uint32\_t\ affinity\_hash;}
+\DoxyCodeLine{00139\ \ \ \textcolor{comment}{//\ true\ if\ TLS\ is\ used\ in\ this\ backend}}
+\DoxyCodeLine{00140\ \ \ \textcolor{keywordtype}{bool}\ tls;}
+\DoxyCodeLine{00141\ \ \ \textcolor{comment}{//\ true\ if\ dynamic\ DNS\ is\ enabled}}
+\DoxyCodeLine{00142\ \ \ \textcolor{keywordtype}{bool}\ dns;}
+\DoxyCodeLine{00143\ \ \ \textcolor{comment}{//\ true\ if\ :scheme\ pseudo\ header\ field\ should\ be\ upgraded\ to\ secure}}
+\DoxyCodeLine{00144\ \ \ \textcolor{comment}{//\ variant\ (e.g.,\ "{}https"{})\ when\ forwarding\ request\ to\ a\ backend}}
+\DoxyCodeLine{00145\ \ \ \textcolor{comment}{//\ connected\ by\ TLS\ connection.}}
+\DoxyCodeLine{00146\ \ \ \textcolor{keywordtype}{bool}\ upgrade\_scheme;}
+\DoxyCodeLine{00147\ \ \ \textcolor{comment}{//\ true\ if\ this\ address\ is\ queued.}}
+\DoxyCodeLine{00148\ \ \ \textcolor{keywordtype}{bool}\ queued;}
+\DoxyCodeLine{00149\ \};}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \textcolor{keyword}{constexpr}\ uint32\_t\ MAX\_DOWNSTREAM\_ADDR\_WEIGHT\ =\ 256;}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1DownstreamAddrEntry}{DownstreamAddrEntry}}\ \{}
+\DoxyCodeLine{00154\ \ \ \mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}}\ *addr;}
+\DoxyCodeLine{00155\ \ \ \textcolor{keywordtype}{size\_t}\ seq;}
+\DoxyCodeLine{00156\ \ \ uint32\_t\ cycle;}
+\DoxyCodeLine{00157\ \};}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1DownstreamAddrEntryGreater}{DownstreamAddrEntryGreater}}\ \{}
+\DoxyCodeLine{00160\ \ \ \textcolor{keywordtype}{bool}\ operator()(\textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1DownstreamAddrEntry}{DownstreamAddrEntry}}\ \&lhs,}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1DownstreamAddrEntry}{DownstreamAddrEntry}}\ \&rhs)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00162\ \ \ \ \ \textcolor{keyword}{auto}\ d\ =\ lhs.cycle\ -\/\ rhs.cycle;}
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{keywordflow}{if}\ (d\ ==\ 0)\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ rhs.seq\ <\ lhs.seq;}
+\DoxyCodeLine{00165\ \ \ \ \ \}}
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{keywordflow}{return}\ d\ <=\ 2\ *\ MAX\_DOWNSTREAM\_ADDR\_WEIGHT\ -\/\ 1;}
+\DoxyCodeLine{00167\ \ \ \}}
+\DoxyCodeLine{00168\ \};}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WeightGroup}{WeightGroup}}\ \{}
+\DoxyCodeLine{00171\ \ \ std::priority\_queue<DownstreamAddrEntry,\ std::vector<DownstreamAddrEntry>,}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structshrpx_1_1DownstreamAddrEntryGreater}{DownstreamAddrEntryGreater}}>}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ pq;}
+\DoxyCodeLine{00174\ \ \ \textcolor{keywordtype}{size\_t}\ seq;}
+\DoxyCodeLine{00175\ \ \ uint32\_t\ weight;}
+\DoxyCodeLine{00176\ \ \ uint32\_t\ cycle;}
+\DoxyCodeLine{00177\ \ \ uint32\_t\ pending\_penalty;}
+\DoxyCodeLine{00178\ \ \ \textcolor{comment}{//\ true\ if\ this\ object\ is\ queued.}}
+\DoxyCodeLine{00179\ \ \ \textcolor{keywordtype}{bool}\ queued;}
+\DoxyCodeLine{00180\ \};}
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WeightGroupEntry}{WeightGroupEntry}}\ \{}
+\DoxyCodeLine{00183\ \ \ \mbox{\hyperlink{structshrpx_1_1WeightGroup}{WeightGroup}}\ *wg;}
+\DoxyCodeLine{00184\ \ \ \textcolor{keywordtype}{size\_t}\ seq;}
+\DoxyCodeLine{00185\ \ \ uint32\_t\ cycle;}
+\DoxyCodeLine{00186\ \};}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WeightGroupEntryGreater}{WeightGroupEntryGreater}}\ \{}
+\DoxyCodeLine{00189\ \ \ \textcolor{keywordtype}{bool}\ operator()(\textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1WeightGroupEntry}{WeightGroupEntry}}\ \&lhs,}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1WeightGroupEntry}{WeightGroupEntry}}\ \&rhs)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keyword}{auto}\ d\ =\ lhs.cycle\ -\/\ rhs.cycle;}
+\DoxyCodeLine{00192\ \ \ \ \ \textcolor{keywordflow}{if}\ (d\ ==\ 0)\ \{}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ rhs.seq\ <\ lhs.seq;}
+\DoxyCodeLine{00194\ \ \ \ \ \}}
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordflow}{return}\ d\ <=\ 2\ *\ MAX\_DOWNSTREAM\_ADDR\_WEIGHT\ -\/\ 1;}
+\DoxyCodeLine{00196\ \ \ \}}
+\DoxyCodeLine{00197\ \};}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \textcolor{keyword}{struct\ }SharedDownstreamAddr\ \{}
+\DoxyCodeLine{00200\ \ \ SharedDownstreamAddr()}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ :\ balloc(1024,\ 1024),}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ affinity\{SessionAffinity::NONE\},}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ redirect\_if\_not\_tls\{\textcolor{keyword}{false}\},}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ dnf\{\textcolor{keyword}{false}\},}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ timeout\{\}\ \{\}}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ SharedDownstreamAddr(\textcolor{keyword}{const}\ SharedDownstreamAddr\ \&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00208\ \ \ SharedDownstreamAddr(SharedDownstreamAddr\ \&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00209\ \ \ SharedDownstreamAddr\ \&operator=(\textcolor{keyword}{const}\ SharedDownstreamAddr\ \&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00210\ \ \ SharedDownstreamAddr\ \&operator=(SharedDownstreamAddr\ \&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00212\ \ \ \mbox{\hyperlink{structnghttp2_1_1BlockAllocator}{BlockAllocator}}\ balloc;}
+\DoxyCodeLine{00213\ \ \ std::vector<DownstreamAddr>\ addrs;}
+\DoxyCodeLine{00214\ \ \ std::vector<WeightGroup>\ wgs;}
+\DoxyCodeLine{00215\ \ \ std::priority\_queue<WeightGroupEntry,\ std::vector<WeightGroupEntry>,}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structshrpx_1_1WeightGroupEntryGreater}{WeightGroupEntryGreater}}>}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ pq;}
+\DoxyCodeLine{00218\ \ \ \textcolor{comment}{//\ Bunch\ of\ session\ affinity\ hash.\ \ Only\ used\ if\ affinity\ ==}}
+\DoxyCodeLine{00219\ \ \ \textcolor{comment}{//\ SessionAffinity::IP.}}
+\DoxyCodeLine{00220\ \ \ std::vector<AffinityHash>\ affinity\_hash;}
+\DoxyCodeLine{00221\ \ \ \textcolor{comment}{//\ Maps\ affinity\ hash\ of\ each\ DownstreamAddr\ to\ its\ index\ in\ addrs.}}
+\DoxyCodeLine{00222\ \ \ \textcolor{comment}{//\ It\ is\ only\ assigned\ when\ strict\ stickiness\ is\ enabled.}}
+\DoxyCodeLine{00223\ \ \ std::unordered\_map<uint32\_t,\ size\_t>\ affinity\_hash\_map;}
+\DoxyCodeLine{00224\ \textcolor{preprocessor}{\#ifdef\ HAVE\_MRUBY}}
+\DoxyCodeLine{00225\ \ \ std::shared\_ptr<mruby::MRubyContext>\ mruby\_ctx;}
+\DoxyCodeLine{00226\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_MRUBY}}
+\DoxyCodeLine{00227\ \ \ \textcolor{comment}{//\ Configuration\ for\ session\ affinity}}
+\DoxyCodeLine{00228\ \ \ \mbox{\hyperlink{structshrpx_1_1AffinityConfig}{AffinityConfig}}\ affinity;}
+\DoxyCodeLine{00229\ \ \ \textcolor{comment}{//\ Session\ affinity}}
+\DoxyCodeLine{00230\ \ \ \textcolor{comment}{//\ true\ if\ this\ group\ requires\ that\ client\ connection\ must\ be\ TLS,}}
+\DoxyCodeLine{00231\ \ \ \textcolor{comment}{//\ and\ the\ request\ must\ be\ redirected\ to\ https\ URI.}}
+\DoxyCodeLine{00232\ \ \ \textcolor{keywordtype}{bool}\ redirect\_if\_not\_tls;}
+\DoxyCodeLine{00233\ \ \ \textcolor{comment}{//\ true\ if\ a\ request\ should\ not\ be\ forwarded\ to\ a\ backend.}}
+\DoxyCodeLine{00234\ \ \ \textcolor{keywordtype}{bool}\ dnf;}
+\DoxyCodeLine{00235\ \ \ \textcolor{comment}{//\ Timeouts\ for\ backend\ connection.}}
+\DoxyCodeLine{00236\ \ \ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00237\ \ \ \ \ ev\_tstamp\ read;}
+\DoxyCodeLine{00238\ \ \ \ \ ev\_tstamp\ write;}
+\DoxyCodeLine{00239\ \ \ \}\ timeout;}
+\DoxyCodeLine{00240\ \};}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ \textcolor{keyword}{struct\ }DownstreamAddrGroup\ \{}
+\DoxyCodeLine{00243\ \ \ DownstreamAddrGroup();}
+\DoxyCodeLine{00244\ \ \ \string~DownstreamAddrGroup();}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ \ \ DownstreamAddrGroup(\textcolor{keyword}{const}\ DownstreamAddrGroup\ \&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00247\ \ \ DownstreamAddrGroup(DownstreamAddrGroup\ \&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00248\ \ \ DownstreamAddrGroup\ \&operator=(\textcolor{keyword}{const}\ DownstreamAddrGroup\ \&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00249\ \ \ DownstreamAddrGroup\ \&operator=(DownstreamAddrGroup\ \&\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00251\ \ \ \mbox{\hyperlink{classnghttp2_1_1ImmutableString}{ImmutableString}}\ pattern;}
+\DoxyCodeLine{00252\ \ \ std::shared\_ptr<SharedDownstreamAddr>\ shared\_addr;}
+\DoxyCodeLine{00253\ \ \ \textcolor{comment}{//\ true\ if\ this\ group\ is\ no\ longer\ used\ for\ new\ request.\ \ If\ this\ is}}
+\DoxyCodeLine{00254\ \ \ \textcolor{comment}{//\ true,\ the\ connection\ made\ using\ one\ of\ address\ in\ shared\_addr}}
+\DoxyCodeLine{00255\ \ \ \textcolor{comment}{//\ must\ not\ be\ pooled.}}
+\DoxyCodeLine{00256\ \ \ \textcolor{keywordtype}{bool}\ retired;}
+\DoxyCodeLine{00257\ \};}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WorkerStat}{WorkerStat}}\ \{}
+\DoxyCodeLine{00260\ \ \ \textcolor{keywordtype}{size\_t}\ num\_connections;}
+\DoxyCodeLine{00261\ \ \ \textcolor{keywordtype}{size\_t}\ num\_close\_waits;}
+\DoxyCodeLine{00262\ \};}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00265\ \textcolor{keyword}{struct\ }QUICPacket\ \{}
+\DoxyCodeLine{00266\ \ \ QUICPacket(\textcolor{keywordtype}{size\_t}\ upstream\_addr\_index,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ \&remote\_addr,}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ \&local\_addr,\ \textcolor{keyword}{const}\ ngtcp2\_pkt\_info\ \&pi,}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ data)}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ :\ upstream\_addr\_index\{upstream\_addr\_index\},}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ remote\_addr\{remote\_addr\},}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ local\_addr\{local\_addr\},}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ pi\{pi\},}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ data\{std::begin(data),\ std::end(data)\}\ \{\}}
+\DoxyCodeLine{00274\ \ \ QUICPacket()\ :\ upstream\_addr\_index\{\},\ remote\_addr\{\},\ local\_addr\{\},\ pi\{\}\ \{\}}
+\DoxyCodeLine{00275\ \ \ \textcolor{keywordtype}{size\_t}\ upstream\_addr\_index;}
+\DoxyCodeLine{00276\ \ \ Address\ remote\_addr;}
+\DoxyCodeLine{00277\ \ \ Address\ local\_addr;}
+\DoxyCodeLine{00278\ \ \ ngtcp2\_pkt\_info\ pi;}
+\DoxyCodeLine{00279\ \ \ std::vector<uint8\_t>\ data;}
+\DoxyCodeLine{00280\ \};}
+\DoxyCodeLine{00281\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00283\ \textcolor{keyword}{enum\ class}\ WorkerEventType\ \{}
+\DoxyCodeLine{00284\ \ \ NEW\_CONNECTION\ =\ 0x01,}
+\DoxyCodeLine{00285\ \ \ REOPEN\_LOG\ =\ 0x02,}
+\DoxyCodeLine{00286\ \ \ GRACEFUL\_SHUTDOWN\ =\ 0x03,}
+\DoxyCodeLine{00287\ \ \ REPLACE\_DOWNSTREAM\ =\ 0x04,}
+\DoxyCodeLine{00288\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00289\ \ \ QUIC\_PKT\_FORWARD\ =\ 0x05,}
+\DoxyCodeLine{00290\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00291\ \};}
+\DoxyCodeLine{00292\ }
+\DoxyCodeLine{00293\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WorkerEvent}{WorkerEvent}}\ \{}
+\DoxyCodeLine{00294\ \ \ WorkerEventType\ type;}
+\DoxyCodeLine{00295\ \ \ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00296\ \ \ \ \ \mbox{\hyperlink{unionnghttp2_1_1sockaddr__union}{sockaddr\_union}}\ client\_addr;}
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ client\_addrlen;}
+\DoxyCodeLine{00298\ \ \ \ \ \textcolor{keywordtype}{int}\ client\_fd;}
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1UpstreamAddr}{UpstreamAddr}}\ *faddr;}
+\DoxyCodeLine{00300\ \ \ \};}
+\DoxyCodeLine{00301\ \ \ std::shared\_ptr<TicketKeys>\ ticket\_keys;}
+\DoxyCodeLine{00302\ \ \ std::shared\_ptr<DownstreamConfig>\ downstreamconf;}
+\DoxyCodeLine{00303\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00304\ \ \ std::unique\_ptr<QUICPacket>\ quic\_pkt;}
+\DoxyCodeLine{00305\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00306\ \};}
+\DoxyCodeLine{00307\ }
+\DoxyCodeLine{00308\ \textcolor{keyword}{class\ }Worker\ \{}
+\DoxyCodeLine{00309\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00310\ \ \ Worker(\textcolor{keyword}{struct}\ ev\_loop\ *loop,\ SSL\_CTX\ *sv\_ssl\_ctx,\ SSL\_CTX\ *cl\_ssl\_ctx,}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \ SSL\_CTX\ *tls\_session\_cache\_memcached\_ssl\_ctx,}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{tls::CertLookupTree}}\ *cert\_tree,}
+\DoxyCodeLine{00313\ \#ifdef\ ENABLE\_HTTP3}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ SSL\_CTX\ *quic\_sv\_ssl\_ctx,\ \mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{tls::CertLookupTree}}\ *quic\_cert\_tree,}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ wid,}
+\DoxyCodeLine{00316\ \#\ \ ifdef\ HAVE\_LIBBPF}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ index,}
+\DoxyCodeLine{00318\ \#\ \ endif\ \textcolor{comment}{//\ HAVE\_LIBBPF}}
+\DoxyCodeLine{00319\ \#endif\ \ \ \textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::shared\_ptr<TicketKeys>\ \&ticket\_keys,}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classshrpx_1_1ConnectionHandler}{ConnectionHandler}}\ *conn\_handler,}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ std::shared\_ptr<DownstreamConfig>\ downstreamconf);}
+\DoxyCodeLine{00323\ \ \ \string~Worker();}
+\DoxyCodeLine{00324\ \ \ \textcolor{keywordtype}{void}\ run\_async();}
+\DoxyCodeLine{00325\ \ \ \textcolor{keywordtype}{void}\ wait();}
+\DoxyCodeLine{00326\ \ \ \textcolor{keywordtype}{void}\ process\_events();}
+\DoxyCodeLine{00327\ \ \ \textcolor{keywordtype}{void}\ send(\mbox{\hyperlink{structshrpx_1_1WorkerEvent}{WorkerEvent}}\ event);}
+\DoxyCodeLine{00328\ }
+\DoxyCodeLine{00329\ \ \ \mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{tls::CertLookupTree}}\ *get\_cert\_lookup\_tree()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00330\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00331\ \ \ \mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{tls::CertLookupTree}}\ *get\_quic\_cert\_lookup\_tree()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00332\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00333\ }
+\DoxyCodeLine{00334\ \ \ \textcolor{comment}{//\ These\ 2\ functions\ make\ a\ lock\ m\_\ to\ get/set\ ticket\ keys}}
+\DoxyCodeLine{00335\ \ \ \textcolor{comment}{//\ atomically.}}
+\DoxyCodeLine{00336\ \ \ std::shared\_ptr<TicketKeys>\ get\_ticket\_keys();}
+\DoxyCodeLine{00337\ \ \ \textcolor{keywordtype}{void}\ set\_ticket\_keys(std::shared\_ptr<TicketKeys>\ ticket\_keys);}
+\DoxyCodeLine{00338\ }
+\DoxyCodeLine{00339\ \ \ \mbox{\hyperlink{structshrpx_1_1WorkerStat}{WorkerStat}}\ *get\_worker\_stat();}
+\DoxyCodeLine{00340\ \ \ \textcolor{keyword}{struct\ }ev\_loop\ *get\_loop()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00341\ \ \ SSL\_CTX\ *get\_sv\_ssl\_ctx()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00342\ \ \ SSL\_CTX\ *get\_cl\_ssl\_ctx()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00343\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00344\ \ \ SSL\_CTX\ *get\_quic\_sv\_ssl\_ctx()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00345\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00346\ }
+\DoxyCodeLine{00347\ \ \ \textcolor{keywordtype}{void}\ set\_graceful\_shutdown(\textcolor{keywordtype}{bool}\ f);}
+\DoxyCodeLine{00348\ \ \ \textcolor{keywordtype}{bool}\ get\_graceful\_shutdown()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00349\ }
+\DoxyCodeLine{00350\ \ \ MemchunkPool\ *get\_mcpool();}
+\DoxyCodeLine{00351\ \ \ \textcolor{keywordtype}{void}\ schedule\_clear\_mcpool();}
+\DoxyCodeLine{00352\ }
+\DoxyCodeLine{00353\ \ \ \mbox{\hyperlink{classshrpx_1_1MemcachedDispatcher}{MemcachedDispatcher}}\ *get\_session\_cache\_memcached\_dispatcher();}
+\DoxyCodeLine{00354\ }
+\DoxyCodeLine{00355\ \ \ std::mt19937\ \&get\_randgen();}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00357\ \textcolor{preprocessor}{\#ifdef\ HAVE\_MRUBY}}
+\DoxyCodeLine{00358\ \ \ \textcolor{keywordtype}{int}\ create\_mruby\_context();}
+\DoxyCodeLine{00359\ }
+\DoxyCodeLine{00360\ \ \ \mbox{\hyperlink{classshrpx_1_1mruby_1_1MRubyContext}{mruby::MRubyContext}}\ *get\_mruby\_context()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00361\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_MRUBY}}
+\DoxyCodeLine{00362\ }
+\DoxyCodeLine{00363\ \ \ std::vector<std::shared\_ptr<DownstreamAddrGroup>>\ \&}
+\DoxyCodeLine{00364\ \ \ get\_downstream\_addr\_groups();}
+\DoxyCodeLine{00365\ }
+\DoxyCodeLine{00366\ \ \ \mbox{\hyperlink{classshrpx_1_1ConnectBlocker}{ConnectBlocker}}\ *get\_connect\_blocker()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00368\ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1DownstreamConfig}{DownstreamConfig}}\ *get\_downstream\_config()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00369\ }
+\DoxyCodeLine{00370\ \ \ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{00371\ \ \ replace\_downstream\_config(std::shared\_ptr<DownstreamConfig>\ downstreamconf);}
+\DoxyCodeLine{00372\ }
+\DoxyCodeLine{00373\ \ \ \mbox{\hyperlink{classshrpx_1_1ConnectionHandler}{ConnectionHandler}}\ *get\_connection\_handler()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00374\ }
+\DoxyCodeLine{00375\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00376\ \ \ \mbox{\hyperlink{classshrpx_1_1QUICConnectionHandler}{QUICConnectionHandler}}\ *get\_quic\_connection\_handler();}
+\DoxyCodeLine{00377\ }
+\DoxyCodeLine{00378\ \ \ \textcolor{keywordtype}{int}\ setup\_quic\_server\_socket();}
+\DoxyCodeLine{00379\ }
+\DoxyCodeLine{00380\ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ \&get\_worker\_id()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00382\ \textcolor{preprocessor}{\#\ \ ifdef\ HAVE\_LIBBPF}}
+\DoxyCodeLine{00383\ \ \ \textcolor{keywordtype}{bool}\ should\_attach\_bpf()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00384\ }
+\DoxyCodeLine{00385\ \ \ \textcolor{keywordtype}{bool}\ should\_update\_bpf\_map()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00386\ }
+\DoxyCodeLine{00387\ \ \ uint32\_t\ compute\_sk\_index()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00388\ \textcolor{preprocessor}{\#\ \ endif\ }\textcolor{comment}{//\ HAVE\_LIBBPF}}
+\DoxyCodeLine{00389\ }
+\DoxyCodeLine{00390\ \ \ \textcolor{keywordtype}{int}\ create\_quic\_server\_socket(\mbox{\hyperlink{structshrpx_1_1UpstreamAddr}{UpstreamAddr}}\ \&addr);}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00392\ \ \ \textcolor{comment}{//\ Returns\ a\ pointer\ to\ UpstreamAddr\ which\ matches\ |local\_addr|.}}
+\DoxyCodeLine{00393\ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1UpstreamAddr}{UpstreamAddr}}\ *find\_quic\_upstream\_addr(\textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ \&local\_addr);}
+\DoxyCodeLine{00394\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00395\ }
+\DoxyCodeLine{00396\ \ \ \mbox{\hyperlink{classshrpx_1_1DNSTracker}{DNSTracker}}\ *get\_dns\_tracker();}
+\DoxyCodeLine{00397\ }
+\DoxyCodeLine{00398\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00399\ \textcolor{preprocessor}{\#ifndef\ NOTHREADS}}
+\DoxyCodeLine{00400\ \ \ std::future<void>\ fut\_;}
+\DoxyCodeLine{00401\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ NOTHREADS}}
+\DoxyCodeLine{00402\ \textcolor{preprocessor}{\#if\ defined(ENABLE\_HTTP3)\ \&\&\ defined(HAVE\_LIBBPF)}}
+\DoxyCodeLine{00403\ \ \ \textcolor{comment}{//\ Unique\ index\ of\ this\ worker.}}
+\DoxyCodeLine{00404\ \ \ \textcolor{keywordtype}{size\_t}\ index\_;}
+\DoxyCodeLine{00405\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3\ \&\&\ HAVE\_LIBBPF}}
+\DoxyCodeLine{00406\ \ \ std::mutex\ m\_;}
+\DoxyCodeLine{00407\ \ \ std::deque<WorkerEvent>\ q\_;}
+\DoxyCodeLine{00408\ \ \ std::mt19937\ randgen\_;}
+\DoxyCodeLine{00409\ \ \ ev\_async\ w\_;}
+\DoxyCodeLine{00410\ \ \ ev\_timer\ mcpool\_clear\_timer\_;}
+\DoxyCodeLine{00411\ \ \ ev\_timer\ proc\_wev\_timer\_;}
+\DoxyCodeLine{00412\ \ \ MemchunkPool\ mcpool\_;}
+\DoxyCodeLine{00413\ \ \ \mbox{\hyperlink{structshrpx_1_1WorkerStat}{WorkerStat}}\ worker\_stat\_;}
+\DoxyCodeLine{00414\ \ \ \mbox{\hyperlink{classshrpx_1_1DNSTracker}{DNSTracker}}\ dns\_tracker\_;}
+\DoxyCodeLine{00415\ }
+\DoxyCodeLine{00416\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00417\ \ \ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ worker\_id\_;}
+\DoxyCodeLine{00418\ \ \ std::vector<UpstreamAddr>\ quic\_upstream\_addrs\_;}
+\DoxyCodeLine{00419\ \ \ std::vector<std::unique\_ptr<QUICListener>>\ quic\_listeners\_;}
+\DoxyCodeLine{00420\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00421\ }
+\DoxyCodeLine{00422\ \ \ std::shared\_ptr<DownstreamConfig>\ downstreamconf\_;}
+\DoxyCodeLine{00423\ \ \ std::unique\_ptr<MemcachedDispatcher>\ session\_cache\_memcached\_dispatcher\_;}
+\DoxyCodeLine{00424\ \textcolor{preprocessor}{\#ifdef\ HAVE\_MRUBY}}
+\DoxyCodeLine{00425\ \ \ std::unique\_ptr<mruby::MRubyContext>\ mruby\_ctx\_;}
+\DoxyCodeLine{00426\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ HAVE\_MRUBY}}
+\DoxyCodeLine{00427\ \ \ \textcolor{keyword}{struct\ }ev\_loop\ *loop\_;}
+\DoxyCodeLine{00428\ }
+\DoxyCodeLine{00429\ \ \ \textcolor{comment}{//\ Following\ fields\ are\ shared\ across\ threads\ if}}
+\DoxyCodeLine{00430\ \ \ \textcolor{comment}{//\ get\_config()-\/>tls\_ctx\_per\_worker\ ==\ true.}}
+\DoxyCodeLine{00431\ \ \ SSL\_CTX\ *sv\_ssl\_ctx\_;}
+\DoxyCodeLine{00432\ \ \ SSL\_CTX\ *cl\_ssl\_ctx\_;}
+\DoxyCodeLine{00433\ \ \ \mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{tls::CertLookupTree}}\ *cert\_tree\_;}
+\DoxyCodeLine{00434\ \ \ \mbox{\hyperlink{classshrpx_1_1ConnectionHandler}{ConnectionHandler}}\ *conn\_handler\_;}
+\DoxyCodeLine{00435\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00436\ \ \ SSL\_CTX\ *quic\_sv\_ssl\_ctx\_;}
+\DoxyCodeLine{00437\ \ \ \mbox{\hyperlink{classshrpx_1_1tls_1_1CertLookupTree}{tls::CertLookupTree}}\ *quic\_cert\_tree\_;}
+\DoxyCodeLine{00438\ }
+\DoxyCodeLine{00439\ \ \ \mbox{\hyperlink{classshrpx_1_1QUICConnectionHandler}{QUICConnectionHandler}}\ quic\_conn\_handler\_;}
+\DoxyCodeLine{00440\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00441\ }
+\DoxyCodeLine{00442\ \textcolor{preprocessor}{\#ifdef\ HAVE\_ATOMIC\_STD\_SHARED\_PTR}}
+\DoxyCodeLine{00443\ \ \ std::atomic<std::shared\_ptr<TicketKeys>>\ ticket\_keys\_;}
+\DoxyCodeLine{00444\ \textcolor{preprocessor}{\#else\ \ }\textcolor{comment}{//\ !HAVE\_ATOMIC\_STD\_SHARED\_PTR}}
+\DoxyCodeLine{00445\ \ \ std::mutex\ ticket\_keys\_m\_;}
+\DoxyCodeLine{00446\ \ \ std::shared\_ptr<TicketKeys>\ ticket\_keys\_;}
+\DoxyCodeLine{00447\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ !HAVE\_ATOMIC\_STD\_SHARED\_PTR}}
+\DoxyCodeLine{00448\ \ \ std::vector<std::shared\_ptr<DownstreamAddrGroup>>\ downstream\_addr\_groups\_;}
+\DoxyCodeLine{00449\ \ \ \textcolor{comment}{//\ Worker\ level\ blocker\ for\ downstream\ connection.\ \ For\ example,}}
+\DoxyCodeLine{00450\ \ \ \textcolor{comment}{//\ this\ is\ used\ when\ file\ descriptor\ is\ exhausted.}}
+\DoxyCodeLine{00451\ \ \ std::unique\_ptr<ConnectBlocker>\ connect\_blocker\_;}
+\DoxyCodeLine{00452\ }
+\DoxyCodeLine{00453\ \ \ \textcolor{keywordtype}{bool}\ graceful\_shutdown\_;}
+\DoxyCodeLine{00454\ \};}
+\DoxyCodeLine{00455\ }
+\DoxyCodeLine{00456\ \textcolor{comment}{//\ Selects\ group\ based\ on\ request's\ |hostport|\ and\ |path|.\ \ |hostport|}}
+\DoxyCodeLine{00457\ \textcolor{comment}{//\ is\ the\ value\ taken\ from\ :authority\ or\ host\ header\ field,\ and\ may}}
+\DoxyCodeLine{00458\ \textcolor{comment}{//\ contain\ port.\ \ The\ |path|\ may\ contain\ query\ part.\ \ We\ require\ the}}
+\DoxyCodeLine{00459\ \textcolor{comment}{//\ catch-\/all\ pattern\ in\ place,\ so\ this\ function\ always\ selects\ one}}
+\DoxyCodeLine{00460\ \textcolor{comment}{//\ group.\ \ The\ catch-\/all\ group\ index\ is\ given\ in\ |catch\_all|.\ \ All}}
+\DoxyCodeLine{00461\ \textcolor{comment}{//\ patterns\ are\ given\ in\ |groups|.}}
+\DoxyCodeLine{00462\ \textcolor{keywordtype}{size\_t}\ match\_downstream\_addr\_group(}
+\DoxyCodeLine{00463\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1RouterConfig}{RouterConfig}}\ \&routerconfig,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classnghttp2_1_1StringRef}{StringRef}}\ \&hostport,}
+\DoxyCodeLine{00464\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classnghttp2_1_1StringRef}{StringRef}}\ \&path,}
+\DoxyCodeLine{00465\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::shared\_ptr<DownstreamAddrGroup>>\ \&groups,}
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ catch\_all,\ \mbox{\hyperlink{structnghttp2_1_1BlockAllocator}{BlockAllocator}}\ \&balloc);}
+\DoxyCodeLine{00467\ }
+\DoxyCodeLine{00468\ \textcolor{comment}{//\ Calls\ this\ function\ if\ connecting\ to\ backend\ failed.\ \ |raddr|\ is}}
+\DoxyCodeLine{00469\ \textcolor{comment}{//\ the\ actual\ address\ used\ to\ connect\ to\ backend,\ and\ it\ could\ be}}
+\DoxyCodeLine{00470\ \textcolor{comment}{//\ nullptr.\ \ This\ function\ may\ schedule\ live\ check.}}
+\DoxyCodeLine{00471\ \textcolor{keywordtype}{void}\ downstream\_failure(\mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}}\ *addr,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ *raddr);}
+\DoxyCodeLine{00472\ }
+\DoxyCodeLine{00473\ \}\ \textcolor{comment}{//\ namespace\ shrpx}}
+\DoxyCodeLine{00474\ }
+\DoxyCodeLine{00475\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ SHRPX\_WORKER\_H}}
+
+\end{DoxyCode}

@@ -1,0 +1,91 @@
+\doxysection{main/retrobox.c File Reference}
+\hypertarget{retrobox_8c}{}\label{retrobox_8c}\index{main/retrobox.c@{main/retrobox.c}}
+
+
+Retro\+Box internet audio client.  
+
+
+{\ttfamily \#include "{}audio.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+event\+\_\+iface.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+task.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+wifi.\+h"{}}\newline
+{\ttfamily \#include "{}flac\+\_\+decoder.\+h"{}}\newline
+{\ttfamily \#include "{}freertos/\+Free\+RTOS.\+h"{}}\newline
+{\ttfamily \#include "{}freertos/event\+\_\+groups.\+h"{}}\newline
+{\ttfamily \#include "{}freertos/task.\+h"{}}\newline
+{\ttfamily \#include "{}i2c\+\_\+rot\+\_\+btn.\+h"{}}\newline
+{\ttfamily \#include "{}ir.\+h"{}}\newline
+{\ttfamily \#include "{}web\+\_\+ui.\+h"{}}\newline
+{\ttfamily \#include "{}nvs\+\_\+flash.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+{\ttfamily \#include "{}board.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+peripherals.\+h"{}}\newline
+{\ttfamily \#include "{}net\+\_\+connect.\+h"{}}\newline
+{\ttfamily \#include "{}periph\+\_\+wifi.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+netif.\+h"{}}\newline
+{\ttfamily \#include "{}playlist.\+h"{}}\newline
+{\ttfamily \#include "{}stations.\+h"{}}\newline
+{\ttfamily \#include "{}storage.\+h"{}}\newline
+Include dependency graph for retrobox.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{retrobox_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{retrobox_8c_a45761e677618bc9c317bbd98591f20da}\label{retrobox_8c_a45761e677618bc9c317bbd98591f20da} 
+\#define {\bfseries WIFI\+\_\+\+CONNECT\+\_\+\+TIMEOUT}~10000 / port\+TICK\+\_\+\+PERIOD\+\_\+\+MS
+\item 
+\Hypertarget{retrobox_8c_a813de8870be50012f17b0eb53fc695eb}\label{retrobox_8c_a813de8870be50012f17b0eb53fc695eb} 
+\#define {\bfseries NO\+\_\+\+NETWORK}~"{}no\+\_\+network.\+mp3"{}
+\item 
+\Hypertarget{retrobox_8c_affd69ec9d4fdac759fa15db5bb6c36d1}\label{retrobox_8c_affd69ec9d4fdac759fa15db5bb6c36d1} 
+\#define {\bfseries STATION\+\_\+\+FILE\+\_\+\+NAME}~"{}/spiffs/stations"{}
+\item 
+\Hypertarget{retrobox_8c_a6b20d41d6252e9871430c242cb1a56e7}\label{retrobox_8c_a6b20d41d6252e9871430c242cb1a56e7} 
+\#define {\bfseries BUFFER\+\_\+\+SIZE}~16384
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{retrobox_8c_a62d6de192e931ce9bea2fdc54847ce6c}\label{retrobox_8c_a62d6de192e931ce9bea2fdc54847ce6c} 
+esp\+\_\+err\+\_\+t {\bfseries change\+\_\+station} (int station\+\_\+num, audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t evt)
+\item 
+\Hypertarget{retrobox_8c_abefc1b256595f00e687d6154da3c79ee}\label{retrobox_8c_abefc1b256595f00e687d6154da3c79ee} 
+esp\+\_\+err\+\_\+t {\bfseries announce\+\_\+station} (int station\+\_\+num, audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t evt)
+\item 
+\Hypertarget{retrobox_8c_ada7fc80a5a25ede37759304794633a28}\label{retrobox_8c_ada7fc80a5a25ede37759304794633a28} 
+esp\+\_\+err\+\_\+t {\bfseries announce\+\_\+error} (char \texorpdfstring{$\ast$}{*}err\+\_\+message, audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t evt)
+\item 
+\Hypertarget{retrobox_8c_a630544a7f0a2cc40d8a7fefab7e2fe70}\label{retrobox_8c_a630544a7f0a2cc40d8a7fefab7e2fe70} 
+void {\bfseries app\+\_\+main} (void)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Retro\+Box internet audio client. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+27.\+12.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+cbaurtx 
+\end{DoxyCopyright}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: Read LICENSE.md}
+
+\end{DoxyParagraph}
+Retro\+Box is an internet audio client. It can change station and set the audio volume (if supported by the codec). Also supports IR remote control. Uses the Espressif ADF audio framework. 

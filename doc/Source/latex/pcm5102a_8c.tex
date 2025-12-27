@@ -1,0 +1,255 @@
+\doxysection{components/audioboard/pcm5102a/pcm5102a.c File Reference}
+\hypertarget{pcm5102a_8c}{}\label{pcm5102a_8c}\index{components/audioboard/pcm5102a/pcm5102a.c@{components/audioboard/pcm5102a/pcm5102a.c}}
+
+
+Driver for PMC5102A codec.  
+
+
+{\ttfamily \#include "{}pcm5102a.\+h"{}}\newline
+{\ttfamily \#include "{}board.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+volume.\+h"{}}\newline
+Include dependency graph for pcm5102a.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{pcm5102a_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{pcm5102a_8c_a7f98d4187f464212de091df875fe6faf}{PCM5102\+A\+\_\+\+ASSERT}}(a,  format,  b, ...)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_a5f9bd82feb1b408e8b67a7f08583ada8}{pcm5102a\+\_\+ctrl}} (audio\+\_\+hal\+\_\+codec\+\_\+mode\+\_\+t mode, audio\+\_\+hal\+\_\+ctrl\+\_\+t ctrl\+\_\+state)
+\begin{DoxyCompactList}\small\item\em Control the PCM5102A codec. \end{DoxyCompactList}\item 
+\Hypertarget{pcm5102a_8c_a6fc6d44da5dae0c0a110bf994e39973c}\label{pcm5102a_8c_a6fc6d44da5dae0c0a110bf994e39973c} 
+esp\+\_\+err\+\_\+t {\bfseries pcm5102a\+\_\+config\+\_\+iface} (audio\+\_\+hal\+\_\+codec\+\_\+mode\+\_\+t mode, audio\+\_\+hal\+\_\+codec\+\_\+i2s\+\_\+iface\+\_\+t \texorpdfstring{$\ast$}{*}iface)
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_a7ef7122f8b099629c2343392496d1867}{pcm5102a\+\_\+init}} (audio\+\_\+hal\+\_\+codec\+\_\+config\+\_\+t \texorpdfstring{$\ast$}{*}codec\+\_\+cfg)
+\begin{DoxyCompactList}\small\item\em Initialize PCM5102A codec. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_a6a5c032deca28b7629e11f8952da93ca}{pcm5102a\+\_\+set\+\_\+mute}} (bool enable)
+\begin{DoxyCompactList}\small\item\em Set mute / unmute. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_a407649d80b9c82448f2acfb0d54ff1ce}{pcm5102a\+\_\+get\+\_\+mute}} (int \texorpdfstring{$\ast$}{*}value)
+\begin{DoxyCompactList}\small\item\em Get mute state. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_ada27b7b0f5763e69fa8fee1ff853d94d}{pcm5102a\+\_\+deinit}} (void)
+\begin{DoxyCompactList}\small\item\em Deinitialize PCM5102A codec. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_a3725f862323b37ffdd550add53bc93e2}{pcm5102a\+\_\+set\+\_\+volume}} (int volume)
+\begin{DoxyCompactList}\small\item\em Set volume. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{pcm5102a_8c_aaf98234f4864b20b28aa959944936596}{pcm5102a\+\_\+get\+\_\+volume}} (int \texorpdfstring{$\ast$}{*}volume)
+\begin{DoxyCompactList}\small\item\em Get volume. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+audio\+\_\+hal\+\_\+func\+\_\+t \mbox{\hyperlink{pcm5102a_8c_a613dabaeafce5583f0586edca4ba6c4c}{AUDIO\+\_\+\+CODEC\+\_\+\+PCM5102\+A\+\_\+\+DEFAULT\+\_\+\+HANDLE}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Driver for PMC5102A codec. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+21.\+04.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+cbaurtx 
+\end{DoxyCopyright}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: MIT License, read LICENSE.md}
+
+\end{DoxyParagraph}
+PCM5102A does not feature volume control, so calling volume functions has no effect. The PCM5102A has no contol registers, so the control function is needless. 
+
+\label{doc-define-members}
+\Hypertarget{pcm5102a_8c_doc-define-members}
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{pcm5102a_8c_a7f98d4187f464212de091df875fe6faf}\index{pcm5102a.c@{pcm5102a.c}!PCM5102A\_ASSERT@{PCM5102A\_ASSERT}}
+\index{PCM5102A\_ASSERT@{PCM5102A\_ASSERT}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{PCM5102A\_ASSERT}{PCM5102A\_ASSERT}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a7f98d4187f464212de091df875fe6faf} 
+\#define PCM5102\+A\+\_\+\+ASSERT(\begin{DoxyParamCaption}\item[{}]{a}{, }\item[{}]{format}{, }\item[{}]{b}{, }\item[{}]{}...{}\end{DoxyParamCaption})}
+
+{\bfseries Value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ ((a)\ !=\ 0)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ ESP\_LOGE(TAG,\ format,\ \#\#\_\_VA\_ARGS\_\_);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ b;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \}}
+
+\end{DoxyCode}
+
+
+\label{doc-func-members}
+\Hypertarget{pcm5102a_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{pcm5102a_8c_a5f9bd82feb1b408e8b67a7f08583ada8}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_ctrl@{pcm5102a\_ctrl}}
+\index{pcm5102a\_ctrl@{pcm5102a\_ctrl}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_ctrl()}{pcm5102a\_ctrl()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a5f9bd82feb1b408e8b67a7f08583ada8} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+ctrl (\begin{DoxyParamCaption}\item[{audio\+\_\+hal\+\_\+codec\+\_\+mode\+\_\+t}]{mode}{, }\item[{audio\+\_\+hal\+\_\+ctrl\+\_\+t}]{ctrl\+\_\+state}{}\end{DoxyParamCaption})}
+
+
+
+Control the PCM5102A codec. 
+
+This function has no effect. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{pcm5102a_8c_ada27b7b0f5763e69fa8fee1ff853d94d}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_deinit@{pcm5102a\_deinit}}
+\index{pcm5102a\_deinit@{pcm5102a\_deinit}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_deinit()}{pcm5102a\_deinit()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_ada27b7b0f5763e69fa8fee1ff853d94d} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+deinit (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+Deinitialize PCM5102A codec. 
+
+Deinitialize PCM5102A codec chip.
+
+This function has no effect. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{pcm5102a_8c_a407649d80b9c82448f2acfb0d54ff1ce}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_get\_mute@{pcm5102a\_get\_mute}}
+\index{pcm5102a\_get\_mute@{pcm5102a\_get\_mute}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_get\_mute()}{pcm5102a\_get\_mute()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a407649d80b9c82448f2acfb0d54ff1ce} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+get\+\_\+mute (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{value}{}\end{DoxyParamCaption})}
+
+
+
+Get mute state. 
+
+Get PCM5102A mute status.
+
+Get the state of the mute GPIO 
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{out}}  & {\em value} & muted / not muted \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{pcm5102a_8c_aaf98234f4864b20b28aa959944936596}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_get\_volume@{pcm5102a\_get\_volume}}
+\index{pcm5102a\_get\_volume@{pcm5102a\_get\_volume}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_get\_volume()}{pcm5102a\_get\_volume()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_aaf98234f4864b20b28aa959944936596} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+get\+\_\+volume (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{volume}{}\end{DoxyParamCaption})}
+
+
+
+Get volume. 
+
+Get voice volume.
+
+This function sets the param volume tp -\/1 (invald) param\mbox{[}in\mbox{]} volume \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{pcm5102a_8c_a7ef7122f8b099629c2343392496d1867}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_init@{pcm5102a\_init}}
+\index{pcm5102a\_init@{pcm5102a\_init}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_init()}{pcm5102a\_init()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a7ef7122f8b099629c2343392496d1867} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+init (\begin{DoxyParamCaption}\item[{audio\+\_\+hal\+\_\+codec\+\_\+config\+\_\+t \texorpdfstring{$\ast$}{*}}]{codec\+\_\+cfg}{}\end{DoxyParamCaption})}
+
+
+
+Initialize PCM5102A codec. 
+
+Initialize PCM5102A codec chip.
+
+Only the GPIO pin for the mute signal needs to be setuo 
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{in}}  & {\em codec\+\_\+cfg} & \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{pcm5102a_8c_a6a5c032deca28b7629e11f8952da93ca}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_set\_mute@{pcm5102a\_set\_mute}}
+\index{pcm5102a\_set\_mute@{pcm5102a\_set\_mute}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_set\_mute()}{pcm5102a\_set\_mute()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a6a5c032deca28b7629e11f8952da93ca} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+set\+\_\+mute (\begin{DoxyParamCaption}\item[{bool}]{enable}{}\end{DoxyParamCaption})}
+
+
+
+Set mute / unmute. 
+
+Set PCM5102A mute or not.
+
+Set the mute GPIO to mute / unmute the PCM5102A \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{pcm5102a_8c_a3725f862323b37ffdd550add53bc93e2}\index{pcm5102a.c@{pcm5102a.c}!pcm5102a\_set\_volume@{pcm5102a\_set\_volume}}
+\index{pcm5102a\_set\_volume@{pcm5102a\_set\_volume}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{pcm5102a\_set\_volume()}{pcm5102a\_set\_volume()}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a3725f862323b37ffdd550add53bc93e2} 
+esp\+\_\+err\+\_\+t pcm5102a\+\_\+set\+\_\+volume (\begin{DoxyParamCaption}\item[{int}]{volume}{}\end{DoxyParamCaption})}
+
+
+
+Set volume. 
+
+Set voice volume.
+
+This function has no effect as the PCM5102A has no volume control. param\mbox{[}in\mbox{]} volume \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+
+
+\label{doc-var-members}
+\Hypertarget{pcm5102a_8c_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{pcm5102a_8c_a613dabaeafce5583f0586edca4ba6c4c}\index{pcm5102a.c@{pcm5102a.c}!AUDIO\_CODEC\_PCM5102A\_DEFAULT\_HANDLE@{AUDIO\_CODEC\_PCM5102A\_DEFAULT\_HANDLE}}
+\index{AUDIO\_CODEC\_PCM5102A\_DEFAULT\_HANDLE@{AUDIO\_CODEC\_PCM5102A\_DEFAULT\_HANDLE}!pcm5102a.c@{pcm5102a.c}}
+\doxysubsubsection{\texorpdfstring{AUDIO\_CODEC\_PCM5102A\_DEFAULT\_HANDLE}{AUDIO\_CODEC\_PCM5102A\_DEFAULT\_HANDLE}}
+{\footnotesize\ttfamily \label{pcm5102a_8c_a613dabaeafce5583f0586edca4ba6c4c} 
+audio\+\_\+hal\+\_\+func\+\_\+t AUDIO\+\_\+\+CODEC\+\_\+\+PCM5102\+A\+\_\+\+DEFAULT\+\_\+\+HANDLE}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_initialize\ \ \ =\ \mbox{\hyperlink{pcm5102a_8c_a7ef7122f8b099629c2343392496d1867}{pcm5102a\_init}},}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_deinitialize\ =\ \mbox{\hyperlink{pcm5102a_8c_ada27b7b0f5763e69fa8fee1ff853d94d}{pcm5102a\_deinit}},}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_ctrl\ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{pcm5102a_8c_a5f9bd82feb1b408e8b67a7f08583ada8}{pcm5102a\_ctrl}},}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_config\_iface\ =\ pcm5102a\_config\_iface,}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_set\_mute\ \ \ \ \ =\ \mbox{\hyperlink{pcm5102a_8c_a6a5c032deca28b7629e11f8952da93ca}{pcm5102a\_set\_mute}},}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_set\_volume\ \ \ =\ \mbox{\hyperlink{pcm5102a_8c_a3725f862323b37ffdd550add53bc93e2}{pcm5102a\_set\_volume}},}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_get\_volume\ \ \ =\ \mbox{\hyperlink{pcm5102a_8c_aaf98234f4864b20b28aa959944936596}{pcm5102a\_get\_volume}},}
+\DoxyCodeLine{\ \ \ \ .audio\_codec\_enable\_pa\ \ \ \ =\ NULL,}
+\DoxyCodeLine{\ \ \ \ .audio\_hal\_lock\ \ \ \ \ \ \ \ \ \ \ =\ NULL,}
+\DoxyCodeLine{\ \ \ \ .handle\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ NULL,}
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}

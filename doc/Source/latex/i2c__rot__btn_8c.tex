@@ -1,0 +1,120 @@
+\doxysection{components/peripherals/i2c\+\_\+rot\+\_\+btn/i2c\+\_\+rot\+\_\+btn.c File Reference}
+\hypertarget{i2c__rot__btn_8c}{}\label{i2c__rot__btn_8c}\index{components/peripherals/i2c\_rot\_btn/i2c\_rot\_btn.c@{components/peripherals/i2c\_rot\_btn/i2c\_rot\_btn.c}}
+
+
+ESP32-\/\+S3 adf component of i2c\+\_\+rot\+\_\+btn.  
+
+
+{\ttfamily \#include $<$freertos/\+Free\+RTOS.\+h$>$}\newline
+{\ttfamily \#include $<$freertos/task.\+h$>$}\newline
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include "{}driver/adc.\+h"{}}\newline
+{\ttfamily \#include "{}driver/rtc\+\_\+io.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+adc/adc\+\_\+oneshot.\+h"{}}\newline
+{\ttfamily \#include "{}ulp\+\_\+adc.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+task.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}ulp\+\_\+main.\+h"{}}\newline
+{\ttfamily \#include "{}ulp\+\_\+riscv.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+element.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+event\+\_\+iface.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+pipeline.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+event.\+h"{}}\newline
+{\ttfamily \#include "{}i2c\+\_\+rot\+\_\+btn.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+Include dependency graph for i2c\+\_\+rot\+\_\+btn.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{i2c__rot__btn_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8c_a2ddf1d86151871f53cd5aa5a8a2489f5}\label{i2c__rot__btn_8c_a2ddf1d86151871f53cd5aa5a8a2489f5} 
+\#define {\bfseries MAX\+\_\+\+CNT\+\_\+\+SEQ}~5
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8c_a32af238a093d439d4266deb377143461}\label{i2c__rot__btn_8c_a32af238a093d439d4266deb377143461} 
+const uint8\+\_\+t ulp\+\_\+main\+\_\+bin\+\_\+start\mbox{[}$\,$\mbox{]} {\bfseries asm} ("{}\+\_\+binary\+\_\+ulp\+\_\+main\+\_\+bin\+\_\+start"{})
+\item 
+\Hypertarget{i2c__rot__btn_8c_ad99961b2909752c132bb4203d821cd33}\label{i2c__rot__btn_8c_ad99961b2909752c132bb4203d821cd33} 
+const uint8\+\_\+t ulp\+\_\+main\+\_\+bin\+\_\+end\mbox{[}$\,$\mbox{]} {\bfseries asm} ("{}\+\_\+binary\+\_\+ulp\+\_\+main\+\_\+bin\+\_\+end"{})
+\item 
+\Hypertarget{i2c__rot__btn_8c_a2345533e2899fcbdba87ec4303b9fb1f}\label{i2c__rot__btn_8c_a2345533e2899fcbdba87ec4303b9fb1f} 
+int {\bfseries clamp\+\_\+int} (int value, int min\+\_\+num, int max\+\_\+num)
+\item 
+\Hypertarget{i2c__rot__btn_8c_a7fa65cc38dedd16268ce7ce883d1ab16}\label{i2c__rot__btn_8c_a7fa65cc38dedd16268ce7ce883d1ab16} 
+void {\bfseries watch\+\_\+ulp} (void \texorpdfstring{$\ast$}{*}pv\+Parameter)
+\item 
+int \mbox{\hyperlink{i2c__rot__btn_8c_a5fafb4ce8dd68b9653644afd0bc793fc}{read\+\_\+pot0}} (void)
+\item 
+int \mbox{\hyperlink{i2c__rot__btn_8c_a6e0b79a39902eb56d303996344628aed}{read\+\_\+pot1}} (void)
+\item 
+\Hypertarget{i2c__rot__btn_8c_acbd4026aa981cc73859a0fc4fa300a97}\label{i2c__rot__btn_8c_acbd4026aa981cc73859a0fc4fa300a97} 
+void {\bfseries rot\+\_\+btn\+\_\+i2c\+\_\+init} (audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t rot\+\_\+btn\+\_\+evt)
+\item 
+\Hypertarget{i2c__rot__btn_8c_a1e4b6808163061756df28d503888b76b}\label{i2c__rot__btn_8c_a1e4b6808163061756df28d503888b76b} 
+void {\bfseries rot\+\_\+btn\+\_\+i2c\+\_\+destroy} (void)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8c_a0a8c1e9342380ad37b44c3bf10c76444}\label{i2c__rot__btn_8c_a0a8c1e9342380ad37b44c3bf10c76444} 
+int {\bfseries old\+\_\+seq} = 0
+\item 
+\Hypertarget{i2c__rot__btn_8c_a230941b29ce99ee90ce196a195e859de}\label{i2c__rot__btn_8c_a230941b29ce99ee90ce196a195e859de} 
+int {\bfseries cnt\+\_\+seq} = 0
+\item 
+\Hypertarget{i2c__rot__btn_8c_a0a7f46be89f4d460e816914ec398a081}\label{i2c__rot__btn_8c_a0a7f46be89f4d460e816914ec398a081} 
+int {\bfseries max\+\_\+cnt} = 0
+\item 
+\Hypertarget{i2c__rot__btn_8c_a7fd797e6162f75b55d1706a9ef8e3732}\label{i2c__rot__btn_8c_a7fd797e6162f75b55d1706a9ef8e3732} 
+int {\bfseries err\+\_\+seq} = -\/1
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+ESP32-\/\+S3 adf component of i2c\+\_\+rot\+\_\+btn. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+29.\+06.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of i2c\+\_\+rot\+\_\+btn.
+
+i2c\+\_\+rot\+\_\+btn is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+i2c\+\_\+rot\+\_\+btn is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 component to read a rotary encoder and 14 buttons. 
+
+\label{doc-func-members}
+\Hypertarget{i2c__rot__btn_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{i2c__rot__btn_8c_a5fafb4ce8dd68b9653644afd0bc793fc}\index{i2c\_rot\_btn.c@{i2c\_rot\_btn.c}!read\_pot0@{read\_pot0}}
+\index{read\_pot0@{read\_pot0}!i2c\_rot\_btn.c@{i2c\_rot\_btn.c}}
+\doxysubsubsection{\texorpdfstring{read\_pot0()}{read\_pot0()}}
+{\footnotesize\ttfamily \label{i2c__rot__btn_8c_a5fafb4ce8dd68b9653644afd0bc793fc} 
+int read\+\_\+pot0 (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+Read POT0 at start-\/up Must not be called once UlP programm was started \Hypertarget{i2c__rot__btn_8c_a6e0b79a39902eb56d303996344628aed}\index{i2c\_rot\_btn.c@{i2c\_rot\_btn.c}!read\_pot1@{read\_pot1}}
+\index{read\_pot1@{read\_pot1}!i2c\_rot\_btn.c@{i2c\_rot\_btn.c}}
+\doxysubsubsection{\texorpdfstring{read\_pot1()}{read\_pot1()}}
+{\footnotesize\ttfamily \label{i2c__rot__btn_8c_a6e0b79a39902eb56d303996344628aed} 
+int read\+\_\+pot1 (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+Read POT1 at start-\/up Must not be called once UlP programm was started 

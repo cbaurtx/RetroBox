@@ -1,0 +1,356 @@
+\doxysection{main/audio.c File Reference}
+\hypertarget{audio_8c}{}\label{audio_8c}\index{main/audio.c@{main/audio.c}}
+
+
+ESP32-\/\+S3 audio functions to play and control http and spiffs streams.  
+
+
+{\ttfamily \#include "{}audio.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+common.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+element.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+event\+\_\+iface.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+hal.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+pipeline.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+check.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}freertos/\+Free\+RTOS.\+h"{}}\newline
+{\ttfamily \#include "{}freertos/event\+\_\+groups.\+h"{}}\newline
+{\ttfamily \#include "{}freertos/task.\+h"{}}\newline
+{\ttfamily \#include "{}aac\+\_\+decoder.\+h"{}}\newline
+{\ttfamily \#include "{}flac\+\_\+decoder.\+h"{}}\newline
+{\ttfamily \#include "{}http\+\_\+stream.\+h"{}}\newline
+{\ttfamily \#include "{}i2s\+\_\+stream.\+h"{}}\newline
+{\ttfamily \#include "{}mp3\+\_\+decoder.\+h"{}}\newline
+{\ttfamily \#include "{}ogg\+\_\+decoder.\+h"{}}\newline
+{\ttfamily \#include "{}spiffs\+\_\+stream.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+{\ttfamily \#include "{}board.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+peripherals.\+h"{}}\newline
+{\ttfamily \#include "{}periph\+\_\+spiffs.\+h"{}}\newline
+{\ttfamily \#include "{}periph\+\_\+wifi.\+h"{}}\newline
+Include dependency graph for audio.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{audio_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_a384fd7b6973e5a2c8811e09316e901ff}{audio\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialize audio system. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_a262a976257eacb07a1bc7b5134c7fadf}{audio\+\_\+unlink}} (void)
+\begin{DoxyCompactList}\small\item\em unlink (breakup) the audio pipeline \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_adcbd162c0032aec0d48424ae7c186d0a}{audio\+\_\+relink}} (enum \mbox{\hyperlink{audio_8h_a5f40fc6d4f121ce53c5fbd81a2da5ec6}{link\+\_\+patterns}} pattern, audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t evt)
+\begin{DoxyCompactList}\small\item\em relink the audio pipeline \end{DoxyCompactList}\item 
+audio\+\_\+pipeline\+\_\+handle\+\_\+t \mbox{\hyperlink{audio_8c_a3eaf47217ea3dfea1db7ceb7a02ffe1f}{audio\+\_\+get\+\_\+pipeline}} (void)
+\begin{DoxyCompactList}\small\item\em get the audio handle for the pipeline \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_ae10f947930ca69512cb24e0d60cb18f9}{audio\+\_\+start}} (void)
+\begin{DoxyCompactList}\small\item\em start (run) the audio pipeline \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_afb57d3123745f454e0251d326b245110}{audio\+\_\+http\+\_\+restart}} (void)
+\begin{DoxyCompactList}\small\item\em restart the audio pipeline (with http stream) \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_a7a42c6a8ca116284256278bbce745dac}{audio\+\_\+set\+\_\+uri}} (char \texorpdfstring{$\ast$}{*}uri)
+\begin{DoxyCompactList}\small\item\em set the stream source uri (file path, http url) \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_afd3cc838ba9641b03b09493498d3bec1}{audio\+\_\+pause}} (void)
+\begin{DoxyCompactList}\small\item\em pause the audio pipeline \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_abd8e63ba3a7fbbacc4455eb53d364f6a}{audio\+\_\+stop}} (void)
+\begin{DoxyCompactList}\small\item\em stop the audio pipeline \end{DoxyCompactList}\item 
+\Hypertarget{audio_8c_a66c1e8b0b94cf790577e7a7c101a84a5}\label{audio_8c_a66c1e8b0b94cf790577e7a7c101a84a5} 
+esp\+\_\+err\+\_\+t {\bfseries audio\+\_\+toggle\+\_\+codec\+\_\+input} (void)
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_af97669e3472d93b64fe954af54f28728}{audio\+\_\+terminate}} (void)
+\begin{DoxyCompactList}\small\item\em destroy the audio pipeline \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_a0319842a2b089c94368fe23b900ab47d}{audio\+\_\+set\+\_\+vol}} (unsigned int volume)
+\begin{DoxyCompactList}\small\item\em Set the audio volume. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_aea325001b63a5ede37190028f03e6195}{audio\+\_\+get\+\_\+vol}} (int \texorpdfstring{$\ast$}{*}volume)
+\begin{DoxyCompactList}\small\item\em Get the audio volume. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_a261591a446c56da7b007828e34d004bb}{audio\+\_\+set\+\_\+mute}} (bool mute)
+\begin{DoxyCompactList}\small\item\em Mute the audio. \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_aaf36e9c0dc784362eb5a84065ab5b758}{audio\+\_\+toggle\+\_\+mute}} (void)
+\begin{DoxyCompactList}\small\item\em Toggle mute (mute / unmute). \end{DoxyCompactList}\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{audio_8c_a7e13723b5b51e22fe3f2adcd716d8b5e}{audio\+\_\+std\+\_\+sample\+\_\+rate}} (void)
+\begin{DoxyCompactList}\small\item\em Set codec sampling rate to 44100k\+Hz. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{audio_8c_aaab5c86ac4ef62bbb29cf384a847e757}{handle\+\_\+audio\+\_\+info\+\_\+event}} (void)
+\begin{DoxyCompactList}\small\item\em Handle audio event. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+ESP32-\/\+S3 audio functions to play and control http and spiffs streams. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+21.\+04.\+2025 
+\end{DoxyDate}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: MIT License, read LICENSE.md}
+
+\end{DoxyParagraph}
+Functions to initialze, change and destroy audio objects such as codec, audio pipeline, sources (none, http \& spiffs), i2s sink and decoders (mpr, aac, ogg, flac). "{}none"{} sources silence. 
+
+\label{doc-func-members}
+\Hypertarget{audio_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{audio_8c_a3eaf47217ea3dfea1db7ceb7a02ffe1f}\index{audio.c@{audio.c}!audio\_get\_pipeline@{audio\_get\_pipeline}}
+\index{audio\_get\_pipeline@{audio\_get\_pipeline}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_get\_pipeline()}{audio\_get\_pipeline()}}
+{\footnotesize\ttfamily \label{audio_8c_a3eaf47217ea3dfea1db7ceb7a02ffe1f} 
+audio\+\_\+pipeline\+\_\+handle\+\_\+t audio\+\_\+get\+\_\+pipeline (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+get the audio handle for the pipeline 
+
+\begin{DoxyReturn}{Returns}
+Handle to the audio pipeline 
+\end{DoxyReturn}
+\Hypertarget{audio_8c_aea325001b63a5ede37190028f03e6195}\index{audio.c@{audio.c}!audio\_get\_vol@{audio\_get\_vol}}
+\index{audio\_get\_vol@{audio\_get\_vol}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_get\_vol()}{audio\_get\_vol()}}
+{\footnotesize\ttfamily \label{audio_8c_aea325001b63a5ede37190028f03e6195} 
+esp\+\_\+err\+\_\+t audio\+\_\+get\+\_\+vol (\begin{DoxyParamCaption}\item[{int \texorpdfstring{$\ast$}{*}}]{volume}{}\end{DoxyParamCaption})}
+
+
+
+Get the audio volume. 
+
+Get the current audio volume setting \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_afb57d3123745f454e0251d326b245110}\index{audio.c@{audio.c}!audio\_http\_restart@{audio\_http\_restart}}
+\index{audio\_http\_restart@{audio\_http\_restart}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_http\_restart()}{audio\_http\_restart()}}
+{\footnotesize\ttfamily \label{audio_8c_afb57d3123745f454e0251d326b245110} 
+esp\+\_\+err\+\_\+t audio\+\_\+http\+\_\+restart (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+restart the audio pipeline (with http stream) 
+
+Stop the http stream reader (audio source), reset its state, reset the ringbuffer(so no void audio is played) and start (run) the stream reader Only works with http streams. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_a384fd7b6973e5a2c8811e09316e901ff}\index{audio.c@{audio.c}!audio\_init@{audio\_init}}
+\index{audio\_init@{audio\_init}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_init()}{audio\_init()}}
+{\footnotesize\ttfamily \label{audio_8c_a384fd7b6973e5a2c8811e09316e901ff} 
+esp\+\_\+err\+\_\+t audio\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+Initialize audio system. 
+
+Start codec, audio pipeline, create sources (none, http \& spiffs), i2s sink and decoders (mp3, aac, ogg, flac). "{}none"{} sources silence. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK
+\item ESP\+\_\+\+FAIL 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_afd3cc838ba9641b03b09493498d3bec1}\index{audio.c@{audio.c}!audio\_pause@{audio\_pause}}
+\index{audio\_pause@{audio\_pause}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_pause()}{audio\_pause()}}
+{\footnotesize\ttfamily \label{audio_8c_afd3cc838ba9641b03b09493498d3bec1} 
+esp\+\_\+err\+\_\+t audio\+\_\+pause (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+pause the audio pipeline 
+
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK
+\item ESP\+\_\+\+FAIL 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_adcbd162c0032aec0d48424ae7c186d0a}\index{audio.c@{audio.c}!audio\_relink@{audio\_relink}}
+\index{audio\_relink@{audio\_relink}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_relink()}{audio\_relink()}}
+{\footnotesize\ttfamily \label{audio_8c_adcbd162c0032aec0d48424ae7c186d0a} 
+esp\+\_\+err\+\_\+t audio\+\_\+relink (\begin{DoxyParamCaption}\item[{enum \mbox{\hyperlink{audio_8h_a5f40fc6d4f121ce53c5fbd81a2da5ec6}{link\+\_\+patterns}}}]{pattern}{, }\item[{audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t}]{evt}{}\end{DoxyParamCaption})}
+
+
+
+relink the audio pipeline 
+
+Reset the audio ring buffer, so void audio is not played. Relink the audio pipeline and set the audio event listener. If the relinking fails, even after multiple retries soft reset the ESP32 so we do not hang forever. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK
+\item ESP\+\_\+\+FAIL 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_a261591a446c56da7b007828e34d004bb}\index{audio.c@{audio.c}!audio\_set\_mute@{audio\_set\_mute}}
+\index{audio\_set\_mute@{audio\_set\_mute}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_set\_mute()}{audio\_set\_mute()}}
+{\footnotesize\ttfamily \label{audio_8c_a261591a446c56da7b007828e34d004bb} 
+esp\+\_\+err\+\_\+t audio\+\_\+set\+\_\+mute (\begin{DoxyParamCaption}\item[{bool}]{mute}{}\end{DoxyParamCaption})}
+
+
+
+Mute the audio. 
+
+Only works if the hardware supports muting. Otherwise do nothing \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_a7a42c6a8ca116284256278bbce745dac}\index{audio.c@{audio.c}!audio\_set\_uri@{audio\_set\_uri}}
+\index{audio\_set\_uri@{audio\_set\_uri}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_set\_uri()}{audio\_set\_uri()}}
+{\footnotesize\ttfamily \label{audio_8c_a7a42c6a8ca116284256278bbce745dac} 
+esp\+\_\+err\+\_\+t audio\+\_\+set\+\_\+uri (\begin{DoxyParamCaption}\item[{char \texorpdfstring{$\ast$}{*}}]{uri}{}\end{DoxyParamCaption})}
+
+
+
+set the stream source uri (file path, http url) 
+
+If the uri starts with "{}/spiffs/"{} then source is a file. In this case set the uri of the spiffs reader, otherwise set the uri of the http reader
+
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK
+\item ESP\+\_\+\+FAIL 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_a0319842a2b089c94368fe23b900ab47d}\index{audio.c@{audio.c}!audio\_set\_vol@{audio\_set\_vol}}
+\index{audio\_set\_vol@{audio\_set\_vol}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_set\_vol()}{audio\_set\_vol()}}
+{\footnotesize\ttfamily \label{audio_8c_a0319842a2b089c94368fe23b900ab47d} 
+esp\+\_\+err\+\_\+t audio\+\_\+set\+\_\+vol (\begin{DoxyParamCaption}\item[{unsigned int}]{volume}{}\end{DoxyParamCaption})}
+
+
+
+Set the audio volume. 
+
+Only works if the hardware supports setting the volume. Otherwise do nothing \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_ae10f947930ca69512cb24e0d60cb18f9}\index{audio.c@{audio.c}!audio\_start@{audio\_start}}
+\index{audio\_start@{audio\_start}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_start()}{audio\_start()}}
+{\footnotesize\ttfamily \label{audio_8c_ae10f947930ca69512cb24e0d60cb18f9} 
+esp\+\_\+err\+\_\+t audio\+\_\+start (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+start (run) the audio pipeline 
+
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK
+\item ESP\+\_\+\+FAIL 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_a7e13723b5b51e22fe3f2adcd716d8b5e}\index{audio.c@{audio.c}!audio\_std\_sample\_rate@{audio\_std\_sample\_rate}}
+\index{audio\_std\_sample\_rate@{audio\_std\_sample\_rate}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_std\_sample\_rate()}{audio\_std\_sample\_rate()}}
+{\footnotesize\ttfamily \label{audio_8c_a7e13723b5b51e22fe3f2adcd716d8b5e} 
+esp\+\_\+err\+\_\+t audio\+\_\+std\+\_\+sample\+\_\+rate (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+Set codec sampling rate to 44100k\+Hz. 
+
+Set the i2s clock of the codec to 44100k\+Hz. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_abd8e63ba3a7fbbacc4455eb53d364f6a}\index{audio.c@{audio.c}!audio\_stop@{audio\_stop}}
+\index{audio\_stop@{audio\_stop}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_stop()}{audio\_stop()}}
+{\footnotesize\ttfamily \label{audio_8c_abd8e63ba3a7fbbacc4455eb53d364f6a} 
+esp\+\_\+err\+\_\+t audio\+\_\+stop (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+stop the audio pipeline 
+
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_af97669e3472d93b64fe954af54f28728}\index{audio.c@{audio.c}!audio\_terminate@{audio\_terminate}}
+\index{audio\_terminate@{audio\_terminate}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_terminate()}{audio\_terminate()}}
+{\footnotesize\ttfamily \label{audio_8c_af97669e3472d93b64fe954af54f28728} 
+esp\+\_\+err\+\_\+t audio\+\_\+terminate (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+destroy the audio pipeline 
+
+Terminate the audio pipeline and release all resources \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_aaf36e9c0dc784362eb5a84065ab5b758}\index{audio.c@{audio.c}!audio\_toggle\_mute@{audio\_toggle\_mute}}
+\index{audio\_toggle\_mute@{audio\_toggle\_mute}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_toggle\_mute()}{audio\_toggle\_mute()}}
+{\footnotesize\ttfamily \label{audio_8c_aaf36e9c0dc784362eb5a84065ab5b758} 
+esp\+\_\+err\+\_\+t audio\+\_\+toggle\+\_\+mute (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+Toggle mute (mute / unmute). 
+
+Only works if the hardware supports muting. Otherwise do nothing \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_a262a976257eacb07a1bc7b5134c7fadf}\index{audio.c@{audio.c}!audio\_unlink@{audio\_unlink}}
+\index{audio\_unlink@{audio\_unlink}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{audio\_unlink()}{audio\_unlink()}}
+{\footnotesize\ttfamily \label{audio_8c_a262a976257eacb07a1bc7b5134c7fadf} 
+esp\+\_\+err\+\_\+t audio\+\_\+unlink (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+unlink (breakup) the audio pipeline 
+
+Safe the current volume and set the audio volume to 0. Pause the audio piepeline and break it up. \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK
+\item ESP\+\_\+\+FAIL 
+\end{DoxyItemize}
+\end{DoxyReturn}
+\Hypertarget{audio_8c_aaab5c86ac4ef62bbb29cf384a847e757}\index{audio.c@{audio.c}!handle\_audio\_info\_event@{handle\_audio\_info\_event}}
+\index{handle\_audio\_info\_event@{handle\_audio\_info\_event}!audio.c@{audio.c}}
+\doxysubsubsection{\texorpdfstring{handle\_audio\_info\_event()}{handle\_audio\_info\_event()}}
+{\footnotesize\ttfamily \label{audio_8c_aaab5c86ac4ef62bbb29cf384a847e757} 
+void handle\+\_\+audio\+\_\+info\+\_\+event (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+Handle audio event. 
+
+Called by the audio event handler, if it detects an audio information event. Used to set the codec i2s clock to the sampling rate of the stream (reported right after reading from the stream starts 

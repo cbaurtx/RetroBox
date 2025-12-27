@@ -1,0 +1,94 @@
+menu "Retrobox"
+    choice AUDIO_BOARD_CUSTOM
+        prompt "Retrobox board"
+        default ESP32S3_TAS5805M_BOARD
+        help
+            Select an audio board to use with the ESP-ADF
+
+    config ESP32S3_TAS5805M_BOARD
+        bool "esp32s3_tas5805m_board"
+
+    config ESP32S3_PCM5102AMUX_BOARD
+       bool "esp32s3_pcm5102a_mux_board"
+       help
+           ESP32S3 board with PCM5102A codec and I2S multiplexer
+
+    config ESP32S3_PCM5102A_BOARD
+        bool "esp32s3_pcm5102a_board"
+
+    endchoice
+
+    menu "Peripherals"
+        config POT_0
+        bool "Potiometer 0"
+        default n
+        help
+            Potiometer connected to ESP32S3 ADC. Used to tune station
+
+        config POT_1
+        bool "Potiometer 1"
+        default n
+        help
+            Potiometer connected to ESP32S3 ADC. Used volume control
+
+        config BUTTONS
+        bool "Push buttons"
+        default n
+        help
+            Push buttons connected via TCA9555 I2C port expander
+
+        config ROTARY_ENCODER
+        bool "Rotary encoder"
+        default n
+        help
+            Rotary encoder connected via TCA9555 I2C port expander (same
+            expander as the one for buttons)
+
+        config IR_REMOTE
+        bool "IR remote sensor"
+        default n
+        help
+            Infrared remote control
+
+        config DISPLAY
+        bool "LCD display"
+            default n
+            help
+                Graphics LCD  display
+
+        config TOUCH
+        bool "LCD touch sceen"
+            default n
+            help
+                Touch sensnor for graphics LCD  display
+
+        config ETHERNET
+        bool "Ethernet SPI"
+            default n
+            help
+                Ethernet SPI module
+    endmenu
+
+config FORCE_MONO
+    bool "force mono, no stereo"
+    default n
+    help
+        Force mono to outputs.
+
+config NUM_STATIONS
+    int "number of stations"
+      range 2 32
+      default 16
+    help
+      Retro Box can tune to this many stations
+
+config DEFAULT_VOLUME
+    int "Default volume [%]"
+    range 0 100
+    default 15
+    help
+        Default volume in % used afer start-up, if the codec has volume
+        control and the volume setting cannot be determined during start-up
+endmenu
+
+

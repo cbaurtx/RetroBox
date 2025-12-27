@@ -1,0 +1,34 @@
+\doxysection{board\+\_\+hal.\+h}
+\hypertarget{board__hal_8h_source}{}\label{board__hal_8h_source}\index{components/audioboard/esp32s3\_pcm5102a\_board/board\_hal.h@{components/audioboard/esp32s3\_pcm5102a\_board/board\_hal.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ BOARD\_HAL\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ BOARD\_HAL\_H}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00005\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}esp\_err.h"{}}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#ifdef\ CONFIG\_ESP32S3\_PCM5102AMUX\_BOARD}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#define\ HAS\_I2S\_MUX\ 1}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00015\ \ \ \ \ I2S\_INPUT\_FROM\_ESP32\ =\ 1,}
+\DoxyCodeLine{00016\ \ \ \ \ I2S\_INPUT\_FROM\_EXTERNAL\ =\ 0}
+\DoxyCodeLine{00017\ \}\ i2s\_input\_source\_t;}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ esp\_err\_t\ switch\_i2s\_input(int8\_t\ source);}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ esp\_err\_t\ toggle\_i2s\_input(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00025\ \}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

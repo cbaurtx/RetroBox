@@ -1,0 +1,310 @@
+\doxysection{components/peripherals/i2c\+\_\+rot\+\_\+btn/ulp/riscv\+\_\+main.c File Reference}
+\hypertarget{riscv__main_8c}{}\label{riscv__main_8c}\index{components/peripherals/i2c\_rot\_btn/ulp/riscv\_main.c@{components/peripherals/i2c\_rot\_btn/ulp/riscv\_main.c}}
+
+
+C riscv ULP code of i2c\+\_\+rot\+\_\+btn.  
+
+
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$stdint.\+h$>$}\newline
+{\ttfamily \#include "{}ulp\+\_\+riscv.\+h"{}}\newline
+{\ttfamily \#include "{}ulp\+\_\+riscv\+\_\+utils.\+h"{}}\newline
+{\ttfamily \#include "{}ulp\+\_\+riscv\+\_\+gpio.\+h"{}}\newline
+{\ttfamily \#include "{}ulp\+\_\+riscv\+\_\+adc\+\_\+ulp\+\_\+core.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+Include dependency graph for riscv\+\_\+main.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{riscv__main_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{riscv__main_8c_a950647415f1cd8dc5f2f53397832e018}\label{riscv__main_8c_a950647415f1cd8dc5f2f53397832e018} 
+\#define {\bfseries I2\+C\+\_\+\+BTN\+\_\+\+STATE\+\_\+\+IDLE}~0
+\item 
+\Hypertarget{riscv__main_8c_aa4a8aa0dcfaff491f4d3d2b88e60f9a4}\label{riscv__main_8c_aa4a8aa0dcfaff491f4d3d2b88e60f9a4} 
+\#define {\bfseries I2\+C\+\_\+\+ROT\+\_\+\+STATE\+\_\+\+UP}~1
+\item 
+\Hypertarget{riscv__main_8c_ac7ac8c5b077901f0b05e2c98f34f82d5}\label{riscv__main_8c_ac7ac8c5b077901f0b05e2c98f34f82d5} 
+\#define {\bfseries I2\+C\+\_\+\+ROT\+\_\+\+STATE\+\_\+\+DOWN}~2
+\item 
+\Hypertarget{riscv__main_8c_aa24814f22241f4b561070f84a42eb576}\label{riscv__main_8c_aa24814f22241f4b561070f84a42eb576} 
+\#define {\bfseries I2\+C\+\_\+\+BTN\+\_\+\+STATE\+\_\+\+PRESSED}~3
+\item 
+\Hypertarget{riscv__main_8c_a3025f48cd7d2fdd1d7b5062248526dac}\label{riscv__main_8c_a3025f48cd7d2fdd1d7b5062248526dac} 
+\#define {\bfseries I2\+C\+\_\+\+BTN\+\_\+\+STATE\+\_\+\+RELEASED}~4
+\item 
+\Hypertarget{riscv__main_8c_af6d989a1e83afa917fe69549cb5d5af4}\label{riscv__main_8c_af6d989a1e83afa917fe69549cb5d5af4} 
+\#define {\bfseries SDA\+\_\+\+HIGH}~(ulp\+\_\+riscv\+\_\+gpio\+\_\+output\+\_\+level(CONFIG\+\_\+\+I2\+C\+\_\+\+SDA\+\_\+\+RTCIO, 1))
+\item 
+\Hypertarget{riscv__main_8c_a5d7b190fc116fe89aa8a1636f325611d}\label{riscv__main_8c_a5d7b190fc116fe89aa8a1636f325611d} 
+\#define {\bfseries SDA\+\_\+\+LOW}~(ulp\+\_\+riscv\+\_\+gpio\+\_\+output\+\_\+level(CONFIG\+\_\+\+I2\+C\+\_\+\+SDA\+\_\+\+RTCIO, 0))
+\item 
+\#define \mbox{\hyperlink{riscv__main_8c_a938018b8ef15ef4ce948f21b527e3c33}{SCL\+\_\+\+SDA\+\_\+\+HIGH}}
+\item 
+\#define \mbox{\hyperlink{riscv__main_8c_ab73712a24034f6975601193ee416d2d9}{SCL\+\_\+\+SDA\+\_\+\+LOW}}
+\item 
+\Hypertarget{riscv__main_8c_afbf0bc00aaa46c2417e134b855fdae37}\label{riscv__main_8c_afbf0bc00aaa46c2417e134b855fdae37} 
+\#define {\bfseries SDA\+\_\+\+READ}~(ulp\+\_\+riscv\+\_\+gpio\+\_\+get\+\_\+level(CONFIG\+\_\+\+I2\+C\+\_\+\+SDA\+\_\+\+RTCIO))
+\item 
+\Hypertarget{riscv__main_8c_aeee36dcbc4b965bf77860744866b8012}\label{riscv__main_8c_aeee36dcbc4b965bf77860744866b8012} 
+\#define {\bfseries SCL\+\_\+\+HIGH}~(ulp\+\_\+riscv\+\_\+gpio\+\_\+output\+\_\+level(CONFIG\+\_\+\+I2\+C\+\_\+\+SCL\+\_\+\+RTCIO, 1))
+\item 
+\Hypertarget{riscv__main_8c_af8e4e8cc1d2250478522fd4846e39289}\label{riscv__main_8c_af8e4e8cc1d2250478522fd4846e39289} 
+\#define {\bfseries SCL\+\_\+\+LOW}~(ulp\+\_\+riscv\+\_\+gpio\+\_\+output\+\_\+level(CONFIG\+\_\+\+I2\+C\+\_\+\+SCL\+\_\+\+RTCIO, 0))
+\item 
+\Hypertarget{riscv__main_8c_a0cd6da830e25c9ce073251a137574fb7}\label{riscv__main_8c_a0cd6da830e25c9ce073251a137574fb7} 
+\#define {\bfseries SCL\+\_\+\+READ}~(ulp\+\_\+riscv\+\_\+gpio\+\_\+get\+\_\+level(CONFIG\+\_\+\+I2\+C\+\_\+\+SCL\+\_\+\+RTCIO))
+\item 
+\Hypertarget{riscv__main_8c_af94e27af2eaa1aba2befc1fafe97ab44}\label{riscv__main_8c_af94e27af2eaa1aba2befc1fafe97ab44} 
+\#define {\bfseries I2\+C\+\_\+\+NACK}~1
+\item 
+\Hypertarget{riscv__main_8c_ad4e158b4c0d408e5d99a514c0db0d77b}\label{riscv__main_8c_ad4e158b4c0d408e5d99a514c0db0d77b} 
+\#define {\bfseries I2\+C\+\_\+\+ACK}~0
+\item 
+\Hypertarget{riscv__main_8c_a57d0c95ccd7c129288743e9674a9e96d}\label{riscv__main_8c_a57d0c95ccd7c129288743e9674a9e96d} 
+\#define {\bfseries I2\+C\+\_\+\+OK}~0
+\item 
+\Hypertarget{riscv__main_8c_a7c4474bd5cbffa50e84065b3f1785e1e}\label{riscv__main_8c_a7c4474bd5cbffa50e84065b3f1785e1e} 
+\#define {\bfseries I2\+C\+\_\+\+ERR\+\_\+\+ACK}~1
+\item 
+\Hypertarget{riscv__main_8c_a37837c751d6a62f3b8c910cfe953f2a2}\label{riscv__main_8c_a37837c751d6a62f3b8c910cfe953f2a2} 
+\#define {\bfseries I2\+C\+\_\+\+ERR\+\_\+\+ARB\+\_\+\+CLAIM}~2
+\item 
+\Hypertarget{riscv__main_8c_a9a03ef1486bcd9edd69f580d35cbc165}\label{riscv__main_8c_a9a03ef1486bcd9edd69f580d35cbc165} 
+\#define {\bfseries I2\+C\+\_\+\+ERR\+\_\+\+ARB\+\_\+\+TX}~4
+\item 
+\Hypertarget{riscv__main_8c_a908083dea61222857b14de9cd5dfe7db}\label{riscv__main_8c_a908083dea61222857b14de9cd5dfe7db} 
+\#define {\bfseries INPUT\+\_\+\+PORT0}~0x00
+\item 
+\Hypertarget{riscv__main_8c_a37e14163836dad9ad30e04f346044ed2}\label{riscv__main_8c_a37e14163836dad9ad30e04f346044ed2} 
+\#define {\bfseries INPUT\+\_\+\+PORT1}~0x01
+\item 
+\Hypertarget{riscv__main_8c_a30ace9d3e60a68e462c80c93c6f35b94}\label{riscv__main_8c_a30ace9d3e60a68e462c80c93c6f35b94} 
+\#define {\bfseries OUTPUT\+\_\+\+PORT0}~0x02
+\item 
+\Hypertarget{riscv__main_8c_a19b6e63983c5fb5cb0224e22ff1c9f6b}\label{riscv__main_8c_a19b6e63983c5fb5cb0224e22ff1c9f6b} 
+\#define {\bfseries OUTPUT\+\_\+\+PORT1}~0x03
+\item 
+\Hypertarget{riscv__main_8c_aace9e29c0d2803649e6efdbf0be15184}\label{riscv__main_8c_aace9e29c0d2803649e6efdbf0be15184} 
+\#define {\bfseries INV\+\_\+\+PORT0}~0x04
+\item 
+\Hypertarget{riscv__main_8c_a851f7520306a2becb35585a79cd12ee2}\label{riscv__main_8c_a851f7520306a2becb35585a79cd12ee2} 
+\#define {\bfseries INV\+\_\+\+PORT1}~0x05
+\item 
+\Hypertarget{riscv__main_8c_ac1997a7cc7af8b310ce080b388aa3d73}\label{riscv__main_8c_ac1997a7cc7af8b310ce080b388aa3d73} 
+\#define {\bfseries CONF\+\_\+\+PORT0}~0x06
+\item 
+\Hypertarget{riscv__main_8c_a93fb805cf69935a864428c880d492844}\label{riscv__main_8c_a93fb805cf69935a864428c880d492844} 
+\#define {\bfseries CONF\+\_\+\+PORT1}~0x07
+\item 
+\#define \mbox{\hyperlink{riscv__main_8c_afb2dba7ed1c4097e673093bfe91dce10}{DELAY}}(wait\+\_\+us)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{riscv__main_8c_a9ac1aef8eeb931de1a0ee8e57865bd13}{i2c\+\_\+claim}} (void)
+\item 
+void \mbox{\hyperlink{riscv__main_8c_af104fa2713ad2cfe4f993bdd2ec22c46}{i2c\+\_\+start}} (void)
+\item 
+void \mbox{\hyperlink{riscv__main_8c_a59441171802470d8d7077b40320feef0}{i2c\+\_\+restart}} (void)
+\item 
+void \mbox{\hyperlink{riscv__main_8c_ad35d4e4f52ca74b503d5e5e1e0a3f5f3}{i2c\+\_\+stop}} (void)
+\item 
+int \mbox{\hyperlink{riscv__main_8c_aad178f96a515a11d77e27ac86baa87e6}{i2c\+\_\+tx\+\_\+8}} (uint8\+\_\+t dat)
+\item 
+int \mbox{\hyperlink{riscv__main_8c_a50cd20bbbd499874c700a0994a2e22f6}{i2c\+\_\+rx\+\_\+8}} (uint8\+\_\+t nack)
+\item 
+void \mbox{\hyperlink{riscv__main_8c_a7ea6e1d47ecc47a023ac1b3244f9510e}{i2c\+\_\+write\+\_\+slave\+\_\+register}} (uint8\+\_\+t slave\+\_\+address, uint8\+\_\+t reg\+\_\+address, uint8\+\_\+t data)
+\item 
+int \mbox{\hyperlink{riscv__main_8c_a436f1caa3a30d78b4669432b48a47ef1}{i2c\+\_\+read\+\_\+slave\+\_\+register}} (uint8\+\_\+t slave\+\_\+address, uint8\+\_\+t reg\+\_\+address)
+\item 
+int \mbox{\hyperlink{riscv__main_8c_a5c9e6e9890f76a1a347d70bc810f5a53}{i2c\+\_\+read\+\_\+2\+\_\+slave\+\_\+registers}} (uint8\+\_\+t slave\+\_\+address, uint8\+\_\+t reg\+\_\+address)
+\item 
+\Hypertarget{riscv__main_8c_a840291bc02cba5474a4cb46a9b9566fe}\label{riscv__main_8c_a840291bc02cba5474a4cb46a9b9566fe} 
+int {\bfseries main} (void)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{riscv__main_8c_a8736bf1f38de933631adbd89a229c761}\label{riscv__main_8c_a8736bf1f38de933631adbd89a229c761} 
+volatile uint32\+\_\+t {\bfseries i2c\+\_\+err} = I2\+C\+\_\+\+OK
+\item 
+\Hypertarget{riscv__main_8c_ac83f9de1d30893bd7db2ef2309093f9b}\label{riscv__main_8c_ac83f9de1d30893bd7db2ef2309093f9b} 
+volatile uint32\+\_\+t {\bfseries count\+\_\+m} = 0x00800000
+\item 
+\Hypertarget{riscv__main_8c_a4a2f4ef08727e2ad005e0978cfad7735}\label{riscv__main_8c_a4a2f4ef08727e2ad005e0978cfad7735} 
+volatile uint32\+\_\+t {\bfseries btn\+\_\+data} = 0
+\item 
+\Hypertarget{riscv__main_8c_af0de9e120576b833037069f4f16a13d5}\label{riscv__main_8c_af0de9e120576b833037069f4f16a13d5} 
+volatile uint32\+\_\+t {\bfseries evt} = 0
+\item 
+\Hypertarget{riscv__main_8c_aacef219ca615b8f1ab287aeac8aded79}\label{riscv__main_8c_aacef219ca615b8f1ab287aeac8aded79} 
+volatile uint32\+\_\+t {\bfseries seq} = 0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+C riscv ULP code of i2c\+\_\+rot\+\_\+btn. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+29.\+06.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of i2c\+\_\+rot\+\_\+btn.
+
+i2c\+\_\+rot\+\_\+btn is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+i2c\+\_\+rot\+\_\+btn is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 riscv ULP program to read a rotary encoder and 14 buttons. 
+
+\label{doc-define-members}
+\Hypertarget{riscv__main_8c_doc-define-members}
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{riscv__main_8c_afb2dba7ed1c4097e673093bfe91dce10}\index{riscv\_main.c@{riscv\_main.c}!DELAY@{DELAY}}
+\index{DELAY@{DELAY}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{DELAY}{DELAY}}
+{\footnotesize\ttfamily \label{riscv__main_8c_afb2dba7ed1c4097e673093bfe91dce10} 
+\#define DELAY(\begin{DoxyParamCaption}\item[{}]{wait\+\_\+us}{}\end{DoxyParamCaption})}
+
+{\bfseries Value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{ulp\_riscv\_delay\_cycles((wait\_us)*ULP\_RISCV\_CYCLES\_PER\_US)}
+
+\end{DoxyCode}
+\Hypertarget{riscv__main_8c_a938018b8ef15ef4ce948f21b527e3c33}\index{riscv\_main.c@{riscv\_main.c}!SCL\_SDA\_HIGH@{SCL\_SDA\_HIGH}}
+\index{SCL\_SDA\_HIGH@{SCL\_SDA\_HIGH}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{SCL\_SDA\_HIGH}{SCL\_SDA\_HIGH}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a938018b8ef15ef4ce948f21b527e3c33} 
+\#define SCL\+\_\+\+SDA\+\_\+\+HIGH}
+
+{\bfseries Value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ (REG\_SET\_FIELD(RTC\_GPIO\_OUT\_W1TS\_REG,\ RTC\_GPIO\_OUT\_DATA\_W1TS,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (1UL\ <<\ CONFIG\_I2C\_SDA\_RTCIO)\ |\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (1UL\ <<\ CONFIG\_I2C\_SCL\_RTCIO)))}
+
+\end{DoxyCode}
+\Hypertarget{riscv__main_8c_ab73712a24034f6975601193ee416d2d9}\index{riscv\_main.c@{riscv\_main.c}!SCL\_SDA\_LOW@{SCL\_SDA\_LOW}}
+\index{SCL\_SDA\_LOW@{SCL\_SDA\_LOW}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{SCL\_SDA\_LOW}{SCL\_SDA\_LOW}}
+{\footnotesize\ttfamily \label{riscv__main_8c_ab73712a24034f6975601193ee416d2d9} 
+\#define SCL\+\_\+\+SDA\+\_\+\+LOW}
+
+{\bfseries Value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ (REG\_SET\_FIELD(RTC\_GPIO\_OUT\_W1TC\_REG,\ RTC\_GPIO\_OUT\_DATA\_W1TS,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (1UL\ <<\ CONFIG\_I2C\_SDA\_RTCIO)\ |\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (1UL\ <<\ CONFIG\_I2C\_SCL\_RTCIO)))}
+
+\end{DoxyCode}
+
+
+\label{doc-func-members}
+\Hypertarget{riscv__main_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{riscv__main_8c_a9ac1aef8eeb931de1a0ee8e57865bd13}\index{riscv\_main.c@{riscv\_main.c}!i2c\_claim@{i2c\_claim}}
+\index{i2c\_claim@{i2c\_claim}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_claim()}{i2c\_claim()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a9ac1aef8eeb931de1a0ee8e57865bd13} 
+void i2c\+\_\+claim (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+Claim I2C bus, set error if bus cannot be claimed within timeout SDA and SCL are both high on return \Hypertarget{riscv__main_8c_a5c9e6e9890f76a1a347d70bc810f5a53}\index{riscv\_main.c@{riscv\_main.c}!i2c\_read\_2\_slave\_registers@{i2c\_read\_2\_slave\_registers}}
+\index{i2c\_read\_2\_slave\_registers@{i2c\_read\_2\_slave\_registers}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_read\_2\_slave\_registers()}{i2c\_read\_2\_slave\_registers()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a5c9e6e9890f76a1a347d70bc810f5a53} 
+int i2c\+\_\+read\+\_\+2\+\_\+slave\+\_\+registers (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{slave\+\_\+address}{, }\item[{uint8\+\_\+t}]{reg\+\_\+address}{}\end{DoxyParamCaption})}
+
+Read from two registers with sequentail register address of the I2C slave 
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{in}}  & {\em slave\+\_\+address} & slave address of I2C slave \\
+\hline
+\mbox{\texttt{in}}  & {\em reg\+\_\+address} & slave device first register to wirte to \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+\+: data read from the registers with addresses reg\+\_\+address and reg\+\_\+address + 1 
+\end{DoxyReturn}
+\Hypertarget{riscv__main_8c_a436f1caa3a30d78b4669432b48a47ef1}\index{riscv\_main.c@{riscv\_main.c}!i2c\_read\_slave\_register@{i2c\_read\_slave\_register}}
+\index{i2c\_read\_slave\_register@{i2c\_read\_slave\_register}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_read\_slave\_register()}{i2c\_read\_slave\_register()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a436f1caa3a30d78b4669432b48a47ef1} 
+int i2c\+\_\+read\+\_\+slave\+\_\+register (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{slave\+\_\+address}{, }\item[{uint8\+\_\+t}]{reg\+\_\+address}{}\end{DoxyParamCaption})}
+
+Read from a register of the I2C slave 
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{in}}  & {\em slave\+\_\+address} & slave address of I2C slave \\
+\hline
+\mbox{\texttt{in}}  & {\em reg\+\_\+address} & slave device register to wirte to \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+\+: data read from the register with address reg\+\_\+address 
+\end{DoxyReturn}
+\Hypertarget{riscv__main_8c_a59441171802470d8d7077b40320feef0}\index{riscv\_main.c@{riscv\_main.c}!i2c\_restart@{i2c\_restart}}
+\index{i2c\_restart@{i2c\_restart}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_restart()}{i2c\_restart()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a59441171802470d8d7077b40320feef0} 
+void i2c\+\_\+restart (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+I2C RESTART condition SDA and SCL low on return \Hypertarget{riscv__main_8c_a50cd20bbbd499874c700a0994a2e22f6}\index{riscv\_main.c@{riscv\_main.c}!i2c\_rx\_8@{i2c\_rx\_8}}
+\index{i2c\_rx\_8@{i2c\_rx\_8}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_rx\_8()}{i2c\_rx\_8()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a50cd20bbbd499874c700a0994a2e22f6} 
+int i2c\+\_\+rx\+\_\+8 (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{nack}{}\end{DoxyParamCaption})}
+
+Read 8 bits from slave and transmit ack / nack, SDA and SCL low on return 
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{in}}  & {\em ack} & / nack \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+8 bit of data read from I2C bus 
+\end{DoxyReturn}
+\Hypertarget{riscv__main_8c_af104fa2713ad2cfe4f993bdd2ec22c46}\index{riscv\_main.c@{riscv\_main.c}!i2c\_start@{i2c\_start}}
+\index{i2c\_start@{i2c\_start}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_start()}{i2c\_start()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_af104fa2713ad2cfe4f993bdd2ec22c46} 
+void i2c\+\_\+start (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+I2C START condition, SCL and SDA must be already high when calling this SDA and SCL low on return \Hypertarget{riscv__main_8c_ad35d4e4f52ca74b503d5e5e1e0a3f5f3}\index{riscv\_main.c@{riscv\_main.c}!i2c\_stop@{i2c\_stop}}
+\index{i2c\_stop@{i2c\_stop}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_stop()}{i2c\_stop()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_ad35d4e4f52ca74b503d5e5e1e0a3f5f3} 
+void i2c\+\_\+stop (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+I2C STOP condition, SDA and SCL must be low already SDA and SCL high on return \Hypertarget{riscv__main_8c_aad178f96a515a11d77e27ac86baa87e6}\index{riscv\_main.c@{riscv\_main.c}!i2c\_tx\_8@{i2c\_tx\_8}}
+\index{i2c\_tx\_8@{i2c\_tx\_8}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_tx\_8()}{i2c\_tx\_8()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_aad178f96a515a11d77e27ac86baa87e6} 
+int i2c\+\_\+tx\+\_\+8 (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{dat}{}\end{DoxyParamCaption})}
+
+Transmit 8 bit data to slave and read ack/nack; SCL must be already low SDA and SCL low on return \Hypertarget{riscv__main_8c_a7ea6e1d47ecc47a023ac1b3244f9510e}\index{riscv\_main.c@{riscv\_main.c}!i2c\_write\_slave\_register@{i2c\_write\_slave\_register}}
+\index{i2c\_write\_slave\_register@{i2c\_write\_slave\_register}!riscv\_main.c@{riscv\_main.c}}
+\doxysubsubsection{\texorpdfstring{i2c\_write\_slave\_register()}{i2c\_write\_slave\_register()}}
+{\footnotesize\ttfamily \label{riscv__main_8c_a7ea6e1d47ecc47a023ac1b3244f9510e} 
+void i2c\+\_\+write\+\_\+slave\+\_\+register (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{slave\+\_\+address}{, }\item[{uint8\+\_\+t}]{reg\+\_\+address}{, }\item[{uint8\+\_\+t}]{data}{}\end{DoxyParamCaption})}
+
+Write to a register of the I2C slave 
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{in}}  & {\em slave\+\_\+address} & slave address of I2C slave \\
+\hline
+\mbox{\texttt{in}}  & {\em reg\+\_\+address} & slave device register to wirte to \\
+\hline
+\mbox{\texttt{in}}  & {\em data} & data to be written to the register with address reg\+\_\+address \\
+\hline
+\end{DoxyParams}

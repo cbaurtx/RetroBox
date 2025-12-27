@@ -1,0 +1,56 @@
+\doxysection{main/include/web\+\_\+ui.h File Reference}
+\hypertarget{web__ui_8h}{}\label{web__ui_8h}\index{main/include/web\_ui.h@{main/include/web\_ui.h}}
+
+
+Module with Retrobox web interface.  
+
+
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=193pt]{web__ui_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{web__ui_8h_ab5fc6a16c65bf1fbcc9088f46c60320d}{web\+\_\+server\+\_\+task}} (void \texorpdfstring{$\ast$}{*}pv\+Parameter)
+\begin{DoxyCompactList}\small\item\em Task running the Retrobox web server. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Module with Retrobox web interface. 
+
+\begin{DoxyVersion}{Version}
+0.\+1 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+07.\+05.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+cbaurtx 
+\end{DoxyCopyright}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: MIT license}
+
+\end{DoxyParagraph}
+Module with Retrobox web interface, There are three web pages zo setuo internet streaming stations, to upload the station annoucements and setting up the codes of the IR remote control. The web server task runs at low priority not to compromize playing the audio stream. 
+
+\label{doc-func-members}
+\Hypertarget{web__ui_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{web__ui_8h_ab5fc6a16c65bf1fbcc9088f46c60320d}\index{web\_ui.h@{web\_ui.h}!web\_server\_task@{web\_server\_task}}
+\index{web\_server\_task@{web\_server\_task}!web\_ui.h@{web\_ui.h}}
+\doxysubsubsection{\texorpdfstring{web\_server\_task()}{web\_server\_task()}}
+{\footnotesize\ttfamily \label{web__ui_8h_ab5fc6a16c65bf1fbcc9088f46c60320d} 
+void web\+\_\+server\+\_\+task (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{pv\+Parameter}{}\end{DoxyParamCaption})}
+
+
+
+Task running the Retrobox web server. 
+
+Call this function to setup and initialize the webserver task. 

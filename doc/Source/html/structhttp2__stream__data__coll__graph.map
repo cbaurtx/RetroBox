@@ -1,0 +1,6 @@
+<map id="http2_stream_data" name="http2_stream_data">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,113,135,140"/>
+<area shape="poly" id="edge2_Node000001_Node000001" title=" " alt="" coords="151,116,161,127,153,136,135,140,135,135,151,132,156,127,149,121"/>
+<area shape="rect" id="Node000002" href="$structhttp__parser__url.html" title=" " alt="" coords="16,5,124,32"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,46,73,113,67,112,68,49"/>
+</map>

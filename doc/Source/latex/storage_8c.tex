@@ -1,0 +1,80 @@
+\doxysection{main/storage.c File Reference}
+\hypertarget{storage_8c}{}\label{storage_8c}\index{main/storage.c@{main/storage.c}}
+
+
+Include file of \doxylink{storage_8c}{storage.\+c}.  
+
+
+{\ttfamily \#include "{}storage.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+peripherals.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+spiffs.\+h"{}}\newline
+{\ttfamily \#include "{}periph\+\_\+spiffs.\+h"{}}\newline
+{\ttfamily \#include "{}nvs\+\_\+flash.\+h"{}}\newline
+{\ttfamily \#include "{}sys/stat.\+h"{}}\newline
+{\ttfamily \#include $<$dirent.\+h$>$}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+Include dependency graph for storage.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{storage_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{storage_8c_ab03b911dd4296933c03792401419e762}{nvs\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em function to initialize NVS. Separate from other net-\/connect functions as NVS might be used by non Wi\+Fi modules as well. \end{DoxyCompactList}\item 
+\Hypertarget{storage_8c_a42d3a2161fbc6563491c5c586e0d36d2}\label{storage_8c_a42d3a2161fbc6563491c5c586e0d36d2} 
+void {\bfseries storage\+\_\+init} (esp\+\_\+periph\+\_\+handle\+\_\+t set)
+\item 
+\Hypertarget{storage_8c_adbdeef32cfeb5513ae16b4c3a9a76dd3}\label{storage_8c_adbdeef32cfeb5513ae16b4c3a9a76dd3} 
+int {\bfseries file\+\_\+exists} (char \texorpdfstring{$\ast$}{*}path)
+\item 
+\Hypertarget{storage_8c_a74b25b410b0bcf21ac0f4c0fbb11e9e2}\label{storage_8c_a74b25b410b0bcf21ac0f4c0fbb11e9e2} 
+int {\bfseries storage\+\_\+list} (void)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Include file of \doxylink{storage_8c}{storage.\+c}. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+05.\+10.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of retrobox.
+
+retrobox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+retrobox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 audio function to play http and spiffs streams. 
+
+\label{doc-func-members}
+\Hypertarget{storage_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{storage_8c_ab03b911dd4296933c03792401419e762}\index{storage.c@{storage.c}!nvs\_init@{nvs\_init}}
+\index{nvs\_init@{nvs\_init}!storage.c@{storage.c}}
+\doxysubsubsection{\texorpdfstring{nvs\_init()}{nvs\_init()}}
+{\footnotesize\ttfamily \label{storage_8c_ab03b911dd4296933c03792401419e762} 
+esp\+\_\+err\+\_\+t nvs\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+function to initialize NVS. Separate from other net-\/connect functions as NVS might be used by non Wi\+Fi modules as well. 
+
+\begin{DoxyReturn}{Returns}
+ESP\+\_\+\+OK (success) of ESP\+\_\+\+FAIL (no success) 
+\end{DoxyReturn}

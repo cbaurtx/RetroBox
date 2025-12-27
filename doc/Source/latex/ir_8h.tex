@@ -1,0 +1,158 @@
+\doxysection{components/peripherals/ir/ir.h File Reference}
+\hypertarget{ir_8h}{}\label{ir_8h}\index{components/peripherals/ir/ir.h@{components/peripherals/ir/ir.h}}
+
+
+Include file of \doxylink{ir_8c}{ir.\+c}.  
+
+
+{\ttfamily \#include $<$esp\+\_\+err.\+h$>$}\newline
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include $<$stddef.\+h$>$}\newline
+{\ttfamily \#include "{}audio\+\_\+common.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+event\+\_\+iface.\+h"{}}\newline
+Include dependency graph for ir.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{ir_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{ir_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{ir_8h_ac33ac1c91ca70e1d091b34797ee284ff}\label{ir_8h_ac33ac1c91ca70e1d091b34797ee284ff} 
+\#define {\bfseries IR\+\_\+\+CODES\+\_\+\+FILE\+\_\+\+NAME}~"{}/spiffs/ir"{}
+\item 
+\Hypertarget{ir_8h_aed6e68c85c349967e15ee4b9f383ad3a}\label{ir_8h_aed6e68c85c349967e15ee4b9f383ad3a} 
+\#define {\bfseries IR\+\_\+\+FRAME\+\_\+\+REPEAT}~2
+\item 
+\Hypertarget{ir_8h_ad82be40a459be563b85bb1541ff2ac17}\label{ir_8h_ad82be40a459be563b85bb1541ff2ac17} 
+\#define {\bfseries IR\+\_\+\+FRAME\+\_\+\+NORMAL}~1
+\item 
+\Hypertarget{ir_8h_ab767d1123f5c0dda51349dc64cf10620}\label{ir_8h_ab767d1123f5c0dda51349dc64cf10620} 
+\#define {\bfseries IR\+\_\+\+FRAME\+\_\+\+UNKNOWN}~-\/1
+\item 
+\Hypertarget{ir_8h_a34d47771f3eec5329d0e58e38515e899}\label{ir_8h_a34d47771f3eec5329d0e58e38515e899} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+PWR}~0x00
+\item 
+\Hypertarget{ir_8h_a40665d631b8c5fdf1f0ebe417169fa25}\label{ir_8h_a40665d631b8c5fdf1f0ebe417169fa25} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+NEXT}~0x10
+\item 
+\Hypertarget{ir_8h_af6bb1ca61be995e6839b5ecf3b0df441}\label{ir_8h_af6bb1ca61be995e6839b5ecf3b0df441} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+PREVIOUS}~0x20
+\item 
+\Hypertarget{ir_8h_a69ba81212749ad09836b60dc3aed75f9}\label{ir_8h_a69ba81212749ad09836b60dc3aed75f9} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+MUTE}~0x43
+\item 
+\Hypertarget{ir_8h_aeb39c1d60ab7583f9f659de3c1623340}\label{ir_8h_aeb39c1d60ab7583f9f659de3c1623340} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+TOGGLE\+\_\+\+I2\+S\+\_\+\+SOURCE}~0x44
+\item 
+\Hypertarget{ir_8h_a3521d54431c7ee3d5f10bf81dfd81fa6}\label{ir_8h_a3521d54431c7ee3d5f10bf81dfd81fa6} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+VOL\+\_\+\+UP}~0x01
+\item 
+\Hypertarget{ir_8h_a1861cad2da971ea6ecef70a86477c43f}\label{ir_8h_a1861cad2da971ea6ecef70a86477c43f} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+VOL\+\_\+\+DOWN}~0x02
+\item 
+\Hypertarget{ir_8h_a00a6076d13e1a0af47e0ba5cb04a8974}\label{ir_8h_a00a6076d13e1a0af47e0ba5cb04a8974} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+0}~0x100
+\item 
+\Hypertarget{ir_8h_a37ef8da0e1b198a6f299824ad98c181f}\label{ir_8h_a37ef8da0e1b198a6f299824ad98c181f} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+1}~0x101
+\item 
+\Hypertarget{ir_8h_a686c397b93b33b8c71cf9de916576831}\label{ir_8h_a686c397b93b33b8c71cf9de916576831} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+2}~0x102
+\item 
+\Hypertarget{ir_8h_abac712746ac8213dd8a738df183b3afe}\label{ir_8h_abac712746ac8213dd8a738df183b3afe} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+3}~0x103
+\item 
+\Hypertarget{ir_8h_a8cdeecb736beb695985f733b524ec33f}\label{ir_8h_a8cdeecb736beb695985f733b524ec33f} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+4}~0x104
+\item 
+\Hypertarget{ir_8h_a325e2d0052a4315ee3333cc0513f6ac4}\label{ir_8h_a325e2d0052a4315ee3333cc0513f6ac4} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+5}~0x105
+\item 
+\Hypertarget{ir_8h_aeeaf48776da668a24475c4f7c14b464b}\label{ir_8h_aeeaf48776da668a24475c4f7c14b464b} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+6}~0x106
+\item 
+\Hypertarget{ir_8h_ac6f3d4e8fda8c1716ae9708afb3dc37a}\label{ir_8h_ac6f3d4e8fda8c1716ae9708afb3dc37a} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+7}~0x107
+\item 
+\Hypertarget{ir_8h_a4a19870fff954cc511e3c0125c63513a}\label{ir_8h_a4a19870fff954cc511e3c0125c63513a} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+8}~0x108
+\item 
+\Hypertarget{ir_8h_a19bb52c331acdd297bf9fc5e9f4a58bd}\label{ir_8h_a19bb52c331acdd297bf9fc5e9f4a58bd} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+9}~0x109
+\item 
+\Hypertarget{ir_8h_ae916e44974577a8ed1a18b40a9abe0f4}\label{ir_8h_ae916e44974577a8ed1a18b40a9abe0f4} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+CH\+\_\+10P}~0x10A
+\item 
+\Hypertarget{ir_8h_a40975a7456cb3226d016de8ec992e20e}\label{ir_8h_a40975a7456cb3226d016de8ec992e20e} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+LFT\+\_\+\+ARROW}~0x00
+\item 
+\Hypertarget{ir_8h_a28b9da1205a295bf9baa9aca03b0a296}\label{ir_8h_a28b9da1205a295bf9baa9aca03b0a296} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+RGHT\+\_\+\+ARROW}~0x00
+\item 
+\Hypertarget{ir_8h_a8d83a63a9142c7b7934aebb6039c55cb}\label{ir_8h_a8d83a63a9142c7b7934aebb6039c55cb} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+UP\+\_\+\+ARROW}~0x00
+\item 
+\Hypertarget{ir_8h_a49fc24b8f1f5c630e4aea0e3c70acd88}\label{ir_8h_a49fc24b8f1f5c630e4aea0e3c70acd88} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+DOWN\+\_\+\+ARROW}~0x00
+\item 
+\Hypertarget{ir_8h_a6751b88c2b2e1659ac4b03ef00ea3dc1}\label{ir_8h_a6751b88c2b2e1659ac4b03ef00ea3dc1} 
+\#define {\bfseries IR\+\_\+\+BTN\+\_\+\+ID\+\_\+\+OK}~0x00
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{ir_8h_a5a3505d2c063419448c744e830eff8c9}\label{ir_8h_a5a3505d2c063419448c744e830eff8c9} 
+enum {\bfseries ir\+\_\+audio\+\_\+event\+\_\+t} \{ {\bfseries AUDIO\+\_\+\+EVENT\+\_\+\+IR\+\_\+\+RMT} = 0x100014
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{ir_8h_a42f5f1750acce320ccc7872daaa2c32c}\label{ir_8h_a42f5f1750acce320ccc7872daaa2c32c} 
+esp\+\_\+err\+\_\+t {\bfseries ir\+\_\+init} (audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t ir\+\_\+evt)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{ir_8h_a2692b3056ae58791f77e3d1fd54278dc}\label{ir_8h_a2692b3056ae58791f77e3d1fd54278dc} 
+const uint16\+\_\+t {\bfseries ir\+\_\+evt\+\_\+codes} \mbox{[}$\,$\mbox{]}
+\item 
+\Hypertarget{ir_8h_a9d869bc87e50e1cddb3cb39a66bd3b3b}\label{ir_8h_a9d869bc87e50e1cddb3cb39a66bd3b3b} 
+const size\+\_\+t {\bfseries ir\+\_\+evt\+\_\+codes\+\_\+len}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Include file of \doxylink{ir_8c}{ir.\+c}. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+21.\+04.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of retrobox.
+
+retrobox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+retrobox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 ir remote control functions. 

@@ -1,0 +1,44 @@
+\doxysection{stations.\+h}
+\hypertarget{stations_8h_source}{}\label{stations_8h_source}\index{main/include/stations.h@{main/include/stations.h}}
+\mbox{\hyperlink{stations_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#ifndef\ STATIONS\_H}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#define\ STATIONS\_H}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <esp\_err.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{audio_8h}{audio.h}}"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#define\ STATION\_FILE\_NAME\ "{}/spiffs/stations"{}}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{keywordtype}{int}\ clamp(\textcolor{keywordtype}{int}\ value,\ \textcolor{keywordtype}{int}\ min\_num,\ \textcolor{keywordtype}{int}\ max\_num);}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{int}\ num\_stations(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ esp\_err\_t\ get\_station(\mbox{\hyperlink{structstream__t}{stream\_t}}\ *station,\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ num);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ esp\_err\_t\ scan\_get\_start(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ esp\_err\_t\ scan\_get\_finish(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ esp\_err\_t\ get\_next\_station(\mbox{\hyperlink{structstream__t}{stream\_t}}\ *station);}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ esp\_err\_t\ scan\_set\_start(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ esp\_err\_t\ scan\_set\_finish(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ esp\_err\_t\ set\_next\_station(\mbox{\hyperlink{structstream__t}{stream\_t}}\ *station);}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ esp\_err\_t\ set\_default\_channel\ (uint8\_t\ channel);}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ esp\_err\_t\ set\_default\_volume\ (uint8\_t\ volume);}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ esp\_err\_t\ get\_default\_channel\ (uint8\_t\ *channel);}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ esp\_err\_t\ get\_default\_volume\ (uint8\_t\ *volume);}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

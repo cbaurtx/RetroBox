@@ -1,0 +1,61 @@
+{
+  "last_sch_text_sim_command": ".AC dec 1000 10 500k\n;.TRAN 1m 1",
+  "tabs": [
+    {
+      "analysis": "AC",
+      "commands": [
+        ".AC dec 1000 10 500k\n;.TRAN 1m 1",
+        ".kicad adjustpaths",
+        ".save all",
+        ".probe alli",
+        ".probe allp"
+      ],
+      "dottedSecondary": false,
+      "margins": {
+        "bottom": 45,
+        "left": 70,
+        "right": 70,
+        "top": 30
+      },
+      "measurements": [
+        {
+          "expr": "MIN vdb(/OUT)",
+          "format": "3~dB"
+        },
+        {
+          "expr": "MAX vdb(/OUT)",
+          "format": "3~dB"
+        }
+      ],
+      "showGrid": true,
+      "traces": [
+        {
+          "color": "rgb(228, 26, 28)",
+          "signal": "V(/IN) (gain)",
+          "trace_type": 521
+        },
+        {
+          "color": "rgb(55, 126, 184)",
+          "cursor1": {
+            "position": 655.8213316130452,
+            "x_format": "3~Hz",
+            "y_format": "3~dB"
+          },
+          "cursor2": {
+            "position": 14919.948700507995,
+            "x_format": "3~Hz",
+            "y_format": "3~dB"
+          },
+          "cursorD": {
+            "x_format": "3~Hz",
+            "y_format": "3~dB"
+          },
+          "signal": "V(/OUT) (gain)",
+          "trace_type": 521
+        }
+      ]
+    }
+  ],
+  "user_defined_signals": [],
+  "version": 6
+}

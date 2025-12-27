@@ -1,0 +1,94 @@
+\doxysection{sf\+\_\+value Struct Reference}
+\hypertarget{structsf__value}{}\label{structsf__value}\index{sf\_value@{sf\_value}}
+
+
+{\ttfamily \#include $<$sfparse.\+h$>$}
+
+
+
+Collaboration diagram for sf\+\_\+value\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=206pt]{structsf__value__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Data Fields}
+\begin{DoxyCompactItemize}
+\item 
+sf\+\_\+type \mbox{\hyperlink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}}
+\item 
+uint32\+\_\+t \mbox{\hyperlink{structsf__value_a880bad17ced0abf4e5f178cd222ff9cb}{flags}}
+\item 
+\begin{tabbing}
+xx\=xx\=xx\=xx\=xx\=xx\=xx\=xx\=xx\=\kill
+union \{\\
+\>int \mbox{\hyperlink{structsf__value_a3b71082d42547585a51d281e623978d2}{boolean}}\\
+\>int64\_t \mbox{\hyperlink{structsf__value_a4a0e229e711393cfcc97048a018ef1c0}{integer}}\\
+\>\mbox{\hyperlink{structsf__decimal}{sf\_decimal}} \mbox{\hyperlink{structsf__value_a4f669e24612b524b46e61af9e9532bff}{decimal}}\\
+\>\mbox{\hyperlink{structsf__vec}{sf\_vec}} \mbox{\hyperlink{structsf__value_a6fb8e4b2d59b3beaca4babf119f3359f}{vec}}\\
+\}; \\
+
+\end{tabbing}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\+:type\+:{\ttfamily \doxylink{structsf__value}{sf\+\_\+value}} stores a Structured Field item. For Inner List, only type is set to \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+INNER\+\_\+\+LIST}. In order to read the items contained in an inner list, call {\ttfamily sf\+\_\+parser\+\_\+inner\+\_\+list}. 
+
+\label{doc-variable-members}
+\Hypertarget{structsf__value_doc-variable-members}
+\doxysubsection{Field Documentation}
+\Hypertarget{structsf__value_a202bef0127c0c38f9ab3dfa4b0e955c2}\doxysubsubsection{\texorpdfstring{[union]}{[union]}}
+{\footnotesize\ttfamily \label{structsf__value_a202bef0127c0c38f9ab3dfa4b0e955c2} 
+union  \{ ... \}  \mbox{\hyperlink{structsf__value}{sf\+\_\+value}}}
+
+@anonunion\+\_\+start
+
+@sf\+\_\+value\+\_\+value \Hypertarget{structsf__value_a3b71082d42547585a51d281e623978d2}\index{sf\_value@{sf\_value}!boolean@{boolean}}
+\index{boolean@{boolean}!sf\_value@{sf\_value}}
+\doxysubsubsection{\texorpdfstring{boolean}{boolean}}
+{\footnotesize\ttfamily \label{structsf__value_a3b71082d42547585a51d281e623978d2} 
+int sf\+\_\+value\+::boolean}
+
+\+:member\+:{\ttfamily \doxylink{structsf__value_a3b71082d42547585a51d281e623978d2}{boolean}} contains boolean value if \+:member\+:{\ttfamily \doxylink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}} == \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+BOOLEAN}. 1 indicates true, and 0 indicates false. \Hypertarget{structsf__value_a4f669e24612b524b46e61af9e9532bff}\index{sf\_value@{sf\_value}!decimal@{decimal}}
+\index{decimal@{decimal}!sf\_value@{sf\_value}}
+\doxysubsubsection{\texorpdfstring{decimal}{decimal}}
+{\footnotesize\ttfamily \label{structsf__value_a4f669e24612b524b46e61af9e9532bff} 
+\mbox{\hyperlink{structsf__decimal}{sf\+\_\+decimal}} sf\+\_\+value\+::decimal}
+
+\+:member\+:{\ttfamily \doxylink{structsf__value_a4f669e24612b524b46e61af9e9532bff}{decimal}} contains decimal value if \+:member\+:{\ttfamily \doxylink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}} == \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+DECIMAL}. \Hypertarget{structsf__value_a880bad17ced0abf4e5f178cd222ff9cb}\index{sf\_value@{sf\_value}!flags@{flags}}
+\index{flags@{flags}!sf\_value@{sf\_value}}
+\doxysubsubsection{\texorpdfstring{flags}{flags}}
+{\footnotesize\ttfamily \label{structsf__value_a880bad17ced0abf4e5f178cd222ff9cb} 
+uint32\+\_\+t sf\+\_\+value\+::flags}
+
+\+:member\+:{\ttfamily \doxylink{structsf__value_a880bad17ced0abf4e5f178cd222ff9cb}{flags}} is bitwise OR of one or more of \+:macro\+:{\ttfamily SF\+\_\+\+VALUE\+\_\+\+FLAG\+\_\+\texorpdfstring{$\ast$}{*} \texorpdfstring{$<$}{<}SF\+\_\+\+VALUE\+\_\+\+FLAG\+\_\+\+NONE\texorpdfstring{$>$}{>}}. \Hypertarget{structsf__value_a4a0e229e711393cfcc97048a018ef1c0}\index{sf\_value@{sf\_value}!integer@{integer}}
+\index{integer@{integer}!sf\_value@{sf\_value}}
+\doxysubsubsection{\texorpdfstring{integer}{integer}}
+{\footnotesize\ttfamily \label{structsf__value_a4a0e229e711393cfcc97048a018ef1c0} 
+int64\+\_\+t sf\+\_\+value\+::integer}
+
+\+:member\+:{\ttfamily \doxylink{structsf__value_a4a0e229e711393cfcc97048a018ef1c0}{integer}} contains integer value if \+:member\+:{\ttfamily \doxylink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}} is either \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+INTEGER} or \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+DATE}. \Hypertarget{structsf__value_a77efca24902583f4fac42305ca47ae11}\index{sf\_value@{sf\_value}!type@{type}}
+\index{type@{type}!sf\_value@{sf\_value}}
+\doxysubsubsection{\texorpdfstring{type}{type}}
+{\footnotesize\ttfamily \label{structsf__value_a77efca24902583f4fac42305ca47ae11} 
+sf\+\_\+type sf\+\_\+value\+::type}
+
+\+:member\+:{\ttfamily \doxylink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}} is the type of the value contained in this particular object. \Hypertarget{structsf__value_a6fb8e4b2d59b3beaca4babf119f3359f}\index{sf\_value@{sf\_value}!vec@{vec}}
+\index{vec@{vec}!sf\_value@{sf\_value}}
+\doxysubsubsection{\texorpdfstring{vec}{vec}}
+{\footnotesize\ttfamily \label{structsf__value_a6fb8e4b2d59b3beaca4babf119f3359f} 
+\mbox{\hyperlink{structsf__vec}{sf\+\_\+vec}} sf\+\_\+value\+::vec}
+
+\+:member\+:{\ttfamily \doxylink{structsf__value_a6fb8e4b2d59b3beaca4babf119f3359f}{vec}} contains sequence of bytes if \+:member\+:{\ttfamily \doxylink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}} is either \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+STRING}, \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+TOKEN}, or \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+BYTESEQ}.
+
+For \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+STRING}, this field contains one or more escaped characters if \+:member\+:{\ttfamily \doxylink{structsf__value_a880bad17ced0abf4e5f178cd222ff9cb}{flags}} has \+:macro\+:{\ttfamily SF\+\_\+\+VALUE\+\_\+\+FLAG\+\_\+\+ESCAPED\+\_\+\+STRING} set. To unescape the string, use {\ttfamily sf\+\_\+unescape}.
+
+For \+:enum\+:{\ttfamily sf\+\_\+type.\+SF\+\_\+\+TYPE\+\_\+\+BYTESEQ}, this field contains base64 encoded string. To decode this byte string, use {\ttfamily sf\+\_\+base64decode}.
+
+If \+:member\+:{\ttfamily vec.\+len \texorpdfstring{$<$}{<}\doxylink{structsf__vec_a9e8350606e14567a7f5ce8a21739ba45}{sf\+\_\+vec.\+len}\texorpdfstring{$>$}{>}} == 0, \+:member\+:{\ttfamily vec.\+base \texorpdfstring{$<$}{<}\doxylink{structsf__vec_a8a3ed39817a251ddc7f049d3d1909c97}{sf\+\_\+vec.\+base}\texorpdfstring{$>$}{>}} is guaranteed to be NULL. 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+managed\+\_\+components/espressif\+\_\+\+\_\+nghttp/nghttp2/lib/sfparse.\+h\end{DoxyCompactItemize}

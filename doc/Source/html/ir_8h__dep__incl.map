@@ -1,0 +1,9 @@
+<map id="components/peripherals/ir/ir.h" name="components/peripherals/ir/ir.h">
+<area shape="rect" id="Node000001" title="Include file of ir.c." alt="" coords="165,5,325,48"/>
+<area shape="rect" id="Node000002" href="$ir_8c.html" title="LICENSE This file is part of retrobox." alt="" coords="5,96,165,139"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="197,55,123,98,121,93,192,57"/>
+<area shape="rect" id="Node000003" href="$retrobox_8c.html" title="RetroBox internet audio client." alt="" coords="189,104,301,131"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="247,62,247,105,243,102,243,65"/>
+<area shape="rect" id="Node000004" href="$web__ui_8c.html" title="Module with Retrobox web interface." alt="" coords="324,104,430,131"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="289,54,361,103,355,103,288,60"/>
+</map>

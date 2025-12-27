@@ -1,0 +1,176 @@
+\doxysection{shrpx\+\_\+quic.\+h}
+\hypertarget{shrpx__quic_8h_source}{}\label{shrpx__quic_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_quic.h@{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_quic.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2021\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ SHRPX\_QUIC\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ SHRPX\_QUIC\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}shrpx.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <optional>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <span>}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ <openssl/evp.h>}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ <ngtcp2/ngtcp2.h>}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#include\ "{}network.h"{}}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{using\ namespace\ }nghttp2;}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{keyword}{namespace\ }std\ \{}
+\DoxyCodeLine{00045\ \textcolor{keyword}{template}\ <>\ \textcolor{keyword}{struct\ }hash<ngtcp2\_cid>\ \{}
+\DoxyCodeLine{00046\ \ \ std::size\_t\ operator()(\textcolor{keyword}{const}\ ngtcp2\_cid\ \&cid)\ \textcolor{keyword}{const}\ \textcolor{keyword}{noexcept}\ \{}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{comment}{//\ FNV-\/1a\ 64bits\ variant}}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keyword}{constexpr}\ uint64\_t\ basis\ =\ 0xCBF29CE484222325ULL;}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *p\ =\ cid.data,\ *end\ =\ cid.data\ +\ cid.datalen;}
+\DoxyCodeLine{00050\ \ \ \ \ uint64\_t\ h\ =\ basis;}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{for}\ (;\ p\ !=\ end;)\ \{}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ h\ \string^=\ *p++;}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ h\ *=\ basis;}
+\DoxyCodeLine{00055\ \ \ \ \ \}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{size\_t}\textcolor{keyword}{>}(h);}
+\DoxyCodeLine{00058\ \ \ \}}
+\DoxyCodeLine{00059\ \};}
+\DoxyCodeLine{00060\ \}\ \textcolor{comment}{//\ namespace\ std}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{keywordtype}{bool}\ operator==(\textcolor{keyword}{const}\ ngtcp2\_cid\ \&lhs,\ \textcolor{keyword}{const}\ ngtcp2\_cid\ \&rhs);}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{keyword}{namespace\ }shrpx\ \{}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{keyword}{struct\ }UpstreamAddr;}
+\DoxyCodeLine{00067\ \textcolor{keyword}{struct\ }QUICKeyingMaterials;}
+\DoxyCodeLine{00068\ \textcolor{keyword}{struct\ }QUICKeyingMaterial;}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_CID\_WORKER\_ID\_OFFSET\ =\ 1;}
+\DoxyCodeLine{00071\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_SERVER\_IDLEN\ =\ 4;}
+\DoxyCodeLine{00072\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_SOCK\_IDLEN\ =\ 4;}
+\DoxyCodeLine{00073\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_WORKER\_IDLEN\ =}
+\DoxyCodeLine{00074\ \ \ \ \ SHRPX\_QUIC\_SERVER\_IDLEN\ +\ SHRPX\_QUIC\_SOCK\_IDLEN;}
+\DoxyCodeLine{00075\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_CLIENT\_IDLEN\ =\ 8;}
+\DoxyCodeLine{00076\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_DECRYPTED\_DCIDLEN\ =}
+\DoxyCodeLine{00077\ \ \ \ \ SHRPX\_QUIC\_WORKER\_IDLEN\ +\ SHRPX\_QUIC\_CLIENT\_IDLEN;}
+\DoxyCodeLine{00078\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_SCIDLEN\ =}
+\DoxyCodeLine{00079\ \ \ \ \ SHRPX\_QUIC\_CID\_WORKER\_ID\_OFFSET\ +\ SHRPX\_QUIC\_DECRYPTED\_DCIDLEN;}
+\DoxyCodeLine{00080\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_CID\_ENCRYPTION\_KEYLEN\ =\ 16;}
+\DoxyCodeLine{00081\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_CONN\_CLOSE\_PKTLEN\ =\ 256;}
+\DoxyCodeLine{00082\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_STATELESS\_RESET\_BURST\ =\ 100;}
+\DoxyCodeLine{00083\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_SECRET\_RESERVEDLEN\ =\ 4;}
+\DoxyCodeLine{00084\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_SECRETLEN\ =\ 32;}
+\DoxyCodeLine{00085\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{size\_t}\ SHRPX\_QUIC\_SALTLEN\ =\ 32;}
+\DoxyCodeLine{00086\ \textcolor{keyword}{constexpr}\ uint8\_t\ SHRPX\_QUIC\_DCID\_KM\_ID\_MASK\ =\ 0xe0;}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ \{}
+\DoxyCodeLine{00089\ \ \ \textcolor{keyword}{union\ }\{}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ uint32\_t\ server;}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ uint16\_t\ worker\_process;}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ uint16\_t\ thread;}
+\DoxyCodeLine{00094\ \ \ \ \ \};}
+\DoxyCodeLine{00095\ \ \ \ \ uint64\_t\ worker;}
+\DoxyCodeLine{00096\ \ \ \};}
+\DoxyCodeLine{00097\ \};}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ \textcolor{keyword}{static\_assert}(\textcolor{keyword}{sizeof}(\mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}})\ ==\ SHRPX\_QUIC\_WORKER\_IDLEN,}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}WorkerID\ length\ assertion\ failure"{}});}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ operator==(\textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ \&lhd,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ \&rhd)\ \{}
+\DoxyCodeLine{00103\ \ \ \textcolor{keywordflow}{return}\ lhd.worker\ ==\ rhd.worker;}
+\DoxyCodeLine{00104\ \}}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ operator!=(\textcolor{keyword}{const}\ WorkerID\ \&lhd,\ \textcolor{keyword}{const}\ WorkerID\ \&rhd)\ \{}
+\DoxyCodeLine{00107\ \ \ \textcolor{keywordflow}{return}\ lhd.worker\ !=\ rhd.worker;}
+\DoxyCodeLine{00108\ \}}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1ConnectionID}{ConnectionID}}\ \{}
+\DoxyCodeLine{00111\ \ \ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ worker;}
+\DoxyCodeLine{00112\ \ \ uint64\_t\ client;}
+\DoxyCodeLine{00113\ \};}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ ngtcp2\_tstamp\ quic\_timestamp();}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \textcolor{keywordtype}{int}\ quic\_send\_packet(\textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1UpstreamAddr}{UpstreamAddr}}\ *faddr,\ \textcolor{keyword}{const}\ sockaddr\ *remote\_sa,}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ remote\_salen,\ \textcolor{keyword}{const}\ sockaddr\ *local\_sa,}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ local\_salen,\ \textcolor{keyword}{const}\ ngtcp2\_pkt\_info\ \&pi,}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ data,\ \textcolor{keywordtype}{size\_t}\ gso\_size);}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \textcolor{keywordtype}{int}\ generate\_quic\_retry\_connection\_id(ngtcp2\_cid\ \&cid,\ uint32\_t\ server\_id,}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ km\_id,\ EVP\_CIPHER\_CTX\ *ctx);}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \textcolor{keywordtype}{int}\ generate\_quic\_connection\_id(ngtcp2\_cid\ \&cid,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1WorkerID}{WorkerID}}\ \&wid,}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ km\_id,\ EVP\_CIPHER\_CTX\ *ctx);}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \textcolor{keywordtype}{int}\ encrypt\_quic\_connection\_id(uint8\_t\ *dest,\ \textcolor{keyword}{const}\ uint8\_t\ *src,}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ EVP\_CIPHER\_CTX\ *ctx);}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \textcolor{keywordtype}{int}\ decrypt\_quic\_connection\_id(\mbox{\hyperlink{structshrpx_1_1ConnectionID}{ConnectionID}}\ \&dest,\ \textcolor{keyword}{const}\ uint8\_t\ *src,}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ EVP\_CIPHER\_CTX\ *ctx);}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \textcolor{keywordtype}{int}\ generate\_quic\_hashed\_connection\_id(ngtcp2\_cid\ \&dest,}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ \&remote\_addr,}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ \&local\_addr,}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ ngtcp2\_cid\ \&cid);}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ \textcolor{keywordtype}{int}\ generate\_quic\_stateless\_reset\_token(uint8\_t\ *token,\ \textcolor{keyword}{const}\ ngtcp2\_cid\ \&cid,}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *secret,}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ secretlen);}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ std::optional<std::span<const\ uint8\_t>>}
+\DoxyCodeLine{00144\ generate\_retry\_token(std::span<uint8\_t>\ token,\ uint32\_t\ version,}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ sockaddr\ *sa,\ socklen\_t\ salen,}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ ngtcp2\_cid\ \&retry\_scid,\ \textcolor{keyword}{const}\ ngtcp2\_cid\ \&odcid,}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ secret);}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \textcolor{keywordtype}{int}\ verify\_retry\_token(ngtcp2\_cid\ \&odcid,\ std::span<const\ uint8\_t>\ token,}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ version,\ \textcolor{keyword}{const}\ ngtcp2\_cid\ \&dcid,}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ sockaddr\ *sa,\ socklen\_t\ salen,}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ secret);}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ std::optional<std::span<const\ uint8\_t>>}
+\DoxyCodeLine{00155\ generate\_token(std::span<uint8\_t>\ token,\ \textcolor{keyword}{const}\ sockaddr\ *sa,\ \textcolor{keywordtype}{size\_t}\ salen,}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ secret,\ uint8\_t\ km\_id);}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \textcolor{keywordtype}{int}\ verify\_token(std::span<const\ uint8\_t>\ token,\ \textcolor{keyword}{const}\ sockaddr\ *sa,}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ socklen\_t\ salen,\ std::span<const\ uint8\_t>\ secret);}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \textcolor{keywordtype}{int}\ generate\_quic\_connection\_id\_encryption\_key(std::span<uint8\_t>\ key,}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ secret,}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::span<const\ uint8\_t>\ salt);}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \textcolor{keyword}{const}\ QUICKeyingMaterial\ *}
+\DoxyCodeLine{00166\ select\_quic\_keying\_material(\textcolor{keyword}{const}\ QUICKeyingMaterials\ \&qkms,\ uint8\_t\ km\_id);}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \}\ \textcolor{comment}{//\ namespace\ shrpx}}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ SHRPX\_QUIC\_H}}
+
+\end{DoxyCode}

@@ -1,0 +1,124 @@
+\doxysection{sfparse.\+h}
+\hypertarget{sfparse_8h_source}{}\label{sfparse_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/lib/sfparse.h@{managed\_components/espressif\_\_nghttp/nghttp2/lib/sfparse.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ sfparse}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2023\ sfparse\ contributors}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2019\ nghttp3\ contributors}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2015\ nghttp2\ contributors}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#ifndef\ SFPARSE\_H}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#define\ SFPARSE\_H}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{comment}{/*\ Define\ WIN32\ when\ build\ target\ is\ Win32\ API\ (borrowed\ from}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ \ \ libcurl)\ */}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#if\ (defined(\_WIN32)\ ||\ defined(\_\_WIN32\_\_))\ \&\&\ !defined(WIN32)}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#\ \ define\ WIN32}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00037\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#if\ defined(\_MSC\_VER)\ \&\&\ (\_MSC\_VER\ <\ 1800)}}
+\DoxyCodeLine{00041\ \textcolor{comment}{/*\ MSVC\ <\ 2013\ does\ not\ have\ inttypes.h\ because\ it\ is\ not\ C99}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ compliant.\ \ See\ compiler\ macros\ and\ version\ number\ in}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ https://sourceforge.net/p/predef/wiki/Compilers/\ */}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#\ \ include\ <stdint.h>}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#else\ }\textcolor{comment}{/*\ !defined(\_MSC\_VER)\ ||\ (\_MSC\_VER\ >=\ 1800)\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#\ \ include\ <inttypes.h>}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ !defined(\_MSC\_VER)\ ||\ (\_MSC\_VER\ >=\ 1800)\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ <sys/types.h>}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#include\ <stddef.h>}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00056\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ sf\_type\ \{}
+\DoxyCodeLine{00060\ \ \ SF\_TYPE\_BOOLEAN,}
+\DoxyCodeLine{00064\ \ \ SF\_TYPE\_INTEGER,}
+\DoxyCodeLine{00068\ \ \ SF\_TYPE\_DECIMAL,}
+\DoxyCodeLine{00072\ \ \ SF\_TYPE\_STRING,}
+\DoxyCodeLine{00076\ \ \ SF\_TYPE\_TOKEN,}
+\DoxyCodeLine{00080\ \ \ SF\_TYPE\_BYTESEQ,}
+\DoxyCodeLine{00084\ \ \ SF\_TYPE\_INNER\_LIST,}
+\DoxyCodeLine{00088\ \ \ SF\_TYPE\_DATE}
+\DoxyCodeLine{00089\ \}\ sf\_type;}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00097\ \textcolor{preprocessor}{\#define\ SF\_ERR\_PARSE\_ERROR\ -\/1}}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00106\ \textcolor{preprocessor}{\#define\ SF\_ERR\_EOF\ -\/2}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00113\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structsf__vec}{sf\_vec}}\ \{}
+\DoxyCodeLine{00117\ \ \ uint8\_t\ *\mbox{\hyperlink{structsf__vec_a8a3ed39817a251ddc7f049d3d1909c97}{base}};}
+\DoxyCodeLine{00121\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structsf__vec_a9e8350606e14567a7f5ce8a21739ba45}{len}};}
+\DoxyCodeLine{00122\ \}\ \mbox{\hyperlink{structsf__vec}{sf\_vec}};}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00129\ \textcolor{preprocessor}{\#define\ SF\_VALUE\_FLAG\_NONE\ 0x0u}}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00137\ \textcolor{preprocessor}{\#define\ SF\_VALUE\_FLAG\_ESCAPED\_STRING\ 0x1u}}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00144\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structsf__decimal}{sf\_decimal}}\ \{}
+\DoxyCodeLine{00148\ \ \ int64\_t\ \mbox{\hyperlink{structsf__decimal_a40997151b2642d0861fbe2b906ca78ae}{numer}};}
+\DoxyCodeLine{00152\ \ \ int64\_t\ \mbox{\hyperlink{structsf__decimal_a50e872516dfb775c890a0ffc881454e3}{denom}};}
+\DoxyCodeLine{00153\ \}\ \mbox{\hyperlink{structsf__decimal}{sf\_decimal}};}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00163\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structsf__value}{sf\_value}}\ \{}
+\DoxyCodeLine{00168\ \ \ sf\_type\ \mbox{\hyperlink{structsf__value_a77efca24902583f4fac42305ca47ae11}{type}};}
+\DoxyCodeLine{00173\ \ \ uint32\_t\ \mbox{\hyperlink{structsf__value_a880bad17ced0abf4e5f178cd222ff9cb}{flags}};}
+\DoxyCodeLine{00179\ \ \ \textcolor{keyword}{union\ }\{}
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structsf__value_a3b71082d42547585a51d281e623978d2}{boolean}};}
+\DoxyCodeLine{00191\ \ \ \ \ int64\_t\ \mbox{\hyperlink{structsf__value_a4a0e229e711393cfcc97048a018ef1c0}{integer}};}
+\DoxyCodeLine{00196\ \ \ \ \ \mbox{\hyperlink{structsf__decimal}{sf\_decimal}}\ \mbox{\hyperlink{structsf__value_a4f669e24612b524b46e61af9e9532bff}{decimal}};}
+\DoxyCodeLine{00215\ \ \ \ \ \mbox{\hyperlink{structsf__vec}{sf\_vec}}\ \mbox{\hyperlink{structsf__value_a6fb8e4b2d59b3beaca4babf119f3359f}{vec}};}
+\DoxyCodeLine{00219\ \ \ \};}
+\DoxyCodeLine{00220\ \}\ \mbox{\hyperlink{structsf__value}{sf\_value}};}
+\DoxyCodeLine{00221\ }
+\DoxyCodeLine{00228\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ \{}
+\DoxyCodeLine{00229\ \ \ \textcolor{comment}{/*\ all\ fields\ are\ private\ */}}
+\DoxyCodeLine{00230\ \ \ \textcolor{keyword}{const}\ uint8\_t\ *pos;}
+\DoxyCodeLine{00231\ \ \ \textcolor{keyword}{const}\ uint8\_t\ *end;}
+\DoxyCodeLine{00232\ \ \ uint32\_t\ state;}
+\DoxyCodeLine{00233\ \}\ \mbox{\hyperlink{structsf__parser}{sf\_parser}};}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00241\ \textcolor{keywordtype}{void}\ sf\_parser\_init(\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ *sfp,\ \textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ datalen);}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00259\ \textcolor{keywordtype}{int}\ sf\_parser\_param(\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ *sfp,\ \mbox{\hyperlink{structsf__vec}{sf\_vec}}\ *dest\_key,\ \mbox{\hyperlink{structsf__value}{sf\_value}}\ *dest\_value);}
+\DoxyCodeLine{00260\ }
+\DoxyCodeLine{00286\ \textcolor{keywordtype}{int}\ sf\_parser\_dict(\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ *sfp,\ \mbox{\hyperlink{structsf__vec}{sf\_vec}}\ *dest\_key,\ \mbox{\hyperlink{structsf__value}{sf\_value}}\ *dest\_value);}
+\DoxyCodeLine{00287\ }
+\DoxyCodeLine{00309\ \textcolor{keywordtype}{int}\ sf\_parser\_list(\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ *sfp,\ \mbox{\hyperlink{structsf__value}{sf\_value}}\ *dest);}
+\DoxyCodeLine{00310\ }
+\DoxyCodeLine{00335\ \textcolor{keywordtype}{int}\ sf\_parser\_item(\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ *sfp,\ \mbox{\hyperlink{structsf__value}{sf\_value}}\ *dest);}
+\DoxyCodeLine{00336\ }
+\DoxyCodeLine{00361\ \textcolor{keywordtype}{int}\ sf\_parser\_inner\_list(\mbox{\hyperlink{structsf__parser}{sf\_parser}}\ *sfp,\ \mbox{\hyperlink{structsf__value}{sf\_value}}\ *dest);}
+\DoxyCodeLine{00362\ }
+\DoxyCodeLine{00382\ \textcolor{keywordtype}{void}\ sf\_unescape(\mbox{\hyperlink{structsf__vec}{sf\_vec}}\ *dest,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structsf__vec}{sf\_vec}}\ *src);}
+\DoxyCodeLine{00383\ }
+\DoxyCodeLine{00403\ \textcolor{keywordtype}{void}\ sf\_base64decode(\mbox{\hyperlink{structsf__vec}{sf\_vec}}\ *dest,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structsf__vec}{sf\_vec}}\ *src);}
+\DoxyCodeLine{00404\ }
+\DoxyCodeLine{00405\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00406\ \}}
+\DoxyCodeLine{00407\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00408\ }
+\DoxyCodeLine{00409\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ SFPARSE\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

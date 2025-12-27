@@ -1,0 +1,17 @@
+<map id="tools/createIRcodes4.c" name="tools/createIRcodes4.c">
+<area shape="rect" id="Node000001" title="header listing of straming URLs (later to be replaced by NVS)" alt="" coords="131,5,287,32"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,80,66,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="177,35,81,76,78,71,180,30"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="89,80,152,107"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="192,35,150,72,146,68,195,31"/>
+<area shape="rect" id="Node000004" href="$string_8h.html" title=" " alt="" coords="177,80,241,107"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="210,30,211,65,206,63,208,35"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="265,80,339,107"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="225,30,277,70,272,71,225,35"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="363,80,428,107"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="241,30,351,73,346,75,241,35"/>
+<area shape="rect" id="Node000005" href="$common_8h.html" title=" " alt="" coords="168,155,250,181"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="210,105,211,140,206,138,207,109"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="164,229,254,256"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="211,180,211,215,207,212,207,184"/>
+</map>

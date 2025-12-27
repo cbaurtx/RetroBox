@@ -1,0 +1,17 @@
+***************************************************************************
+* Transformer
+***************************************************************************
+*
+*                         Primary In (PA)
+*                         | Primary Out (PB)
+*                         | | Secondary In (SA)
+*                         | | | Secondary Out (SB)
+*                         | | | |         Primary Inductance
+*                         | | | |         |     Secondary Inductance
+*                         | | | |         |     |     Coupling Coefficient
+*                         | | | |         |     |     |
+.SUBCKT Transformer 1 2 3 4 params: Lp=1m Ls=1m k=1
+L1 1 2 {Lp}
+L2 3 4 {Ls}
+K L1 L2 {k}
+.ENDS Transformer

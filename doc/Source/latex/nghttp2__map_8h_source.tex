@@ -1,0 +1,144 @@
+\doxysection{nghttp2\+\_\+map.\+h}
+\hypertarget{nghttp2__map_8h_source}{}\label{nghttp2__map_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/lib/nghttp2\_map.h@{managed\_components/espressif\_\_nghttp/nghttp2/lib/nghttp2\_map.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2017\ ngtcp2\ contributors}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2012\ nghttp2\ contributors}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_MAP\_H}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#define\ NGHTTP2\_MAP\_H}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#ifdef\ HAVE\_CONFIG\_H}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#\ \ include\ <config.h>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ HAVE\_CONFIG\_H\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <nghttp2/nghttp2.h>}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ "{}nghttp2\_mem.h"{}}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{/*\ Implementation\ of\ unordered\ map\ */}}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{keyword}{typedef}\ int32\_t\ nghttp2\_map\_key\_type;}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__map__bucket}{nghttp2\_map\_bucket}}\ \{}
+\DoxyCodeLine{00042\ \ \ uint32\_t\ hash;}
+\DoxyCodeLine{00043\ \ \ nghttp2\_map\_key\_type\ key;}
+\DoxyCodeLine{00044\ \ \ \textcolor{keywordtype}{void}\ *data;}
+\DoxyCodeLine{00045\ \}\ \mbox{\hyperlink{structnghttp2__map__bucket}{nghttp2\_map\_bucket}};}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ \{}
+\DoxyCodeLine{00048\ \ \ \mbox{\hyperlink{structnghttp2__map__bucket}{nghttp2\_map\_bucket}}\ *table;}
+\DoxyCodeLine{00049\ \ \ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem;}
+\DoxyCodeLine{00050\ \ \ \textcolor{keywordtype}{size\_t}\ size;}
+\DoxyCodeLine{00051\ \ \ uint32\_t\ tablelen;}
+\DoxyCodeLine{00052\ \ \ uint32\_t\ tablelenbits;}
+\DoxyCodeLine{00053\ \}\ \mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}};}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ *\ Initializes\ the\ map\ |map|.}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00058\ \textcolor{keywordtype}{void}\ nghttp2\_map\_init(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map,\ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ *\ Deallocates\ any\ resources\ allocated\ for\ |map|.\ The\ stored\ entries}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ *\ are\ not\ freed\ by\ this\ function.\ Use\ nghttp2\_map\_each\_free()\ to\ free}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ *\ each\ entries.}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00065\ \textcolor{keywordtype}{void}\ nghttp2\_map\_free(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map);}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ *\ Deallocates\ each\ entries\ using\ |func|\ function\ and\ any\ resources}}
+\DoxyCodeLine{00069\ \textcolor{comment}{\ *\ allocated\ for\ |map|.\ The\ |func|\ function\ is\ responsible\ for\ freeing}}
+\DoxyCodeLine{00070\ \textcolor{comment}{\ *\ given\ the\ |data|\ object.\ The\ |ptr|\ will\ be\ passed\ to\ the\ |func|\ as}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ *\ send\ argument.\ The\ return\ value\ of\ the\ |func|\ will\ be\ ignored.}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00073\ \textcolor{keywordtype}{void}\ nghttp2\_map\_each\_free(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map,\ \textcolor{keywordtype}{int}\ (*func)(\textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{void}\ *ptr),}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *ptr);}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00077\ \textcolor{comment}{\ *\ Inserts\ the\ new\ |data|\ with\ the\ |key|\ to\ the\ map\ |map|.}}
+\DoxyCodeLine{00078\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00079\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00082\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_INVALID\_ARGUMENT}}
+\DoxyCodeLine{00083\ \textcolor{comment}{\ *\ \ \ \ \ The\ item\ associated\ by\ |key|\ already\ exists.}}
+\DoxyCodeLine{00084\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00085\ \textcolor{comment}{\ *\ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00086\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00087\ \textcolor{keywordtype}{int}\ nghttp2\_map\_insert(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map,\ nghttp2\_map\_key\_type\ key,\ \textcolor{keywordtype}{void}\ *data);}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00090\ \textcolor{comment}{\ *\ Returns\ the\ data\ associated\ by\ the\ key\ |key|.\ \ If\ there\ is\ no\ such}}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ *\ data,\ this\ function\ returns\ NULL.}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00093\ \textcolor{keywordtype}{void}\ *nghttp2\_map\_find(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map,\ nghttp2\_map\_key\_type\ key);}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00096\ \textcolor{comment}{\ *\ Removes\ the\ data\ associated\ by\ the\ key\ |key|\ from\ the\ |map|.\ \ The}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ *\ removed\ data\ is\ not\ freed\ by\ this\ function.}}
+\DoxyCodeLine{00098\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00099\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00100\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00101\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00102\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_INVALID\_ARGUMENT}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ *\ \ \ \ \ The\ data\ associated\ by\ |key|\ does\ not\ exist.}}
+\DoxyCodeLine{00104\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00105\ \textcolor{keywordtype}{int}\ nghttp2\_map\_remove(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map,\ nghttp2\_map\_key\_type\ key);}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00108\ \textcolor{comment}{\ *\ Removes\ all\ entries\ from\ |map|.}}
+\DoxyCodeLine{00109\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00110\ \textcolor{keywordtype}{void}\ nghttp2\_map\_clear(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map);}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ *\ Returns\ the\ number\ of\ items\ stored\ in\ the\ map\ |map|.}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00115\ \textcolor{keywordtype}{size\_t}\ nghttp2\_map\_size(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map);}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00118\ \textcolor{comment}{\ *\ Applies\ the\ function\ |func|\ to\ each\ data\ in\ the\ |map|\ with\ the}}
+\DoxyCodeLine{00119\ \textcolor{comment}{\ *\ optional\ user\ supplied\ pointer\ |ptr|.}}
+\DoxyCodeLine{00120\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00121\ \textcolor{comment}{\ *\ If\ the\ |func|\ returns\ 0,\ this\ function\ calls\ the\ |func|\ with\ the}}
+\DoxyCodeLine{00122\ \textcolor{comment}{\ *\ next\ data.\ \ If\ the\ |func|\ returns\ nonzero,\ it\ will\ not\ call\ the}}
+\DoxyCodeLine{00123\ \textcolor{comment}{\ *\ |func|\ for\ further\ entries\ and\ return\ the\ return\ value\ of\ the}}
+\DoxyCodeLine{00124\ \textcolor{comment}{\ *\ |func|\ immediately.\ \ Thus,\ this\ function\ returns\ 0\ if\ all\ the}}
+\DoxyCodeLine{00125\ \textcolor{comment}{\ *\ invocations\ of\ the\ |func|\ return\ 0,\ or\ nonzero\ value\ which\ the\ last}}
+\DoxyCodeLine{00126\ \textcolor{comment}{\ *\ invocation\ of\ |func|\ returns.}}
+\DoxyCodeLine{00127\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00128\ \textcolor{comment}{\ *\ Don't\ use\ this\ function\ to\ free\ each\ data.\ Use}}
+\DoxyCodeLine{00129\ \textcolor{comment}{\ *\ nghttp2\_map\_each\_free()\ instead.}}
+\DoxyCodeLine{00130\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00131\ \textcolor{keywordtype}{int}\ nghttp2\_map\_each(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map,\ \textcolor{keywordtype}{int}\ (*func)(\textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{void}\ *ptr),}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *ptr);}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \textcolor{preprocessor}{\#ifndef\ WIN32}}
+\DoxyCodeLine{00135\ \textcolor{keywordtype}{void}\ nghttp2\_map\_print\_distance(\mbox{\hyperlink{structnghttp2__map}{nghttp2\_map}}\ *map);}
+\DoxyCodeLine{00136\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ !WIN32\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_MAP\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

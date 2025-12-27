@@ -1,0 +1,130 @@
+menu "Connect to Internet"
+    config WAIT_BEFORE_CONNECT
+        int "Wait before connecting (sec)"
+        range 0 20
+        default 1
+        help
+            Wait before connecting. Use this if power is unstable during poweron
+
+    config ETH_CONNECT_TIMEOUT_MS
+        int "Timeout when connecting to Ethernet"
+        range 1000 20000
+        default 5000
+        help
+            Timeout for connecting to Ethernet
+
+    config STA_CONNECT_MAX_RETRY
+        int "Maximum connection retries (STA)"
+        range 1 20
+        default 5
+        help
+            Maximum number of retries,when connecting WiFi in station mode
+
+    config ESP_SOFTAP_IP_ADDRESS
+        string "SoftAP Static IP Address"
+        default "192.168.1.1"  # Default IP address in string format
+        help
+            Set the static IP address for the SoftAP interface.
+            Format: "xxx.xxx.xxx.xxx" (IPv4 address as a string).
+
+    config ESP_SOFTAP_NETMASK
+        string "SoftAP Subnet Mask"
+        default "255.255.255.0"  # Default subnet mask in string format
+        help
+            Set the subnet mask for the SoftAP network.
+            Format: "xxx.xxx.xxx.xxx" (Subnet mask as a string).
+
+    config ESP_SOFTAP_GATEWAY
+        string "SoftAP Gateway Address"
+        default "192.168.1.1"  # Default gateway in string format
+        help
+            Set the gateway IP address for the SoftAP interface.
+            Format: "xxx.xxx.xxx.xxx" (Gateway IP as a string).
+
+    config ESP_WIFI_AP_SSID
+        string "WiFi access point SSID"
+        default "myssid"
+        help
+            SSID (network name) of the ESP WiFi access point.
+
+    config ESP_WIFI_AP_PASSWORD
+        string "WiFi access point password"
+        default "mypassword"
+        help
+            WiFi password of the ESP WiFi access point. An empty password
+            changes WiFi access mode to open
+
+    config ESP_WIFI_CHANNEL
+        int "WiFi channel"
+        range 1 13
+        default 6
+        help
+            Channel for WiFi. For some countries channels 12 and 13 are not available
+
+   choice ESP_WIFI_SAE_MODE
+        prompt "WPA3 SAE mode selection"
+        default ESP_WPA3_SAE_PWE_BOTH
+        help
+            Select mode for SAE as Hunt and Peck, H2E or both.
+        config ESP_WPA3_SAE_PWE_HUNT_AND_PECK
+            bool "HUNT AND PECK"
+        config ESP_WPA3_SAE_PWE_HASH_TO_ELEMENT
+            bool "H2E"
+        config ESP_WPA3_SAE_PWE_BOTH
+            bool "BOTH"
+    endchoice
+
+    config ESP_WIFI_PW_ID
+        string "PASSWORD IDENTIFIER"
+        depends on  ESP_WPA3_SAE_PWE_HASH_TO_ELEMENT|| ESP_WPA3_SAE_PWE_BOTH
+        default ""
+        help
+            password identifier for SAE H2E
+
+    config HC_CREDENTIALS
+        bool "Hard coded WiFi credentials"
+        default "n"
+        help
+          Use hardcoded credentials to connect to WiFi in station mode.
+          For debugging and development, to force connecting failure
+
+    config ESP_MAXIMUM_RETRY
+        int "Maximum retry"
+        default 5
+        help
+            Set the Maximum retry to avoid station reconnecting to the AP unlimited when the AP is really inexistent.
+
+    choice ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD
+        prompt "WiFi Scan auth mode threshold"
+        default ESP_WIFI_AUTH_WPA2_PSK
+        help
+            The weakest authmode to accept in the scan mode.
+            This value defaults to ESP_WIFI_AUTH_WPA2_PSK incase password is present and ESP_WIFI_AUTH_OPEN is used.
+            Please select ESP_WIFI_AUTH_WEP/ESP_WIFI_AUTH_WPA_PSK incase AP is operating in WEP/WPA mode.
+
+        config ESP_WIFI_AUTH_OPEN
+            bool "OPEN"
+        config ESP_WIFI_AUTH_WEP
+            bool "WEP"
+        config ESP_WIFI_AUTH_WPA_PSK
+            bool "WPA PSK"
+        config ESP_WIFI_AUTH_WPA2_PSK
+            bool "WPA2 PSK"
+        config ESP_WIFI_AUTH_WPA_WPA2_PSK
+            bool "WPA/WPA2 PSK"
+        config ESP_WIFI_AUTH_WPA3_PSK
+            bool "WPA3 PSK"
+        config ESP_WIFI_AUTH_WPA2_WPA3_PSK
+            bool "WPA2/WPA3 PSK"
+        config ESP_WIFI_AUTH_WAPI_PSK
+            bool "WAPI PSK"
+    endchoice
+
+    config ESP_MAX_STA_CONN
+        int "Maximum WiFi connections"
+        default 4
+        help
+            Set the maximum number of stations to connect to this access point.
+
+
+endmenu

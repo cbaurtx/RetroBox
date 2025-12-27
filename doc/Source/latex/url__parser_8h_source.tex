@@ -1,0 +1,100 @@
+\doxysection{url\+\_\+parser.\+h}
+\hypertarget{url__parser_8h_source}{}\label{url__parser_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/third-\/party/url-\/parser/url\_parser.h@{managed\_components/espressif\_\_nghttp/nghttp2/third-\/party/url-\/parser/url\_parser.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*\ Copyright\ Joyent,\ Inc.\ and\ other\ Node\ contributors.\ All\ rights\ reserved.}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining\ a\ copy}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ of\ this\ software\ and\ associated\ documentation\ files\ (the\ "{}Software"{}),\ to}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ deal\ in\ the\ Software\ without\ restriction,\ including\ without\ limitation\ the}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,\ distribute,\ sublicense,\ and/or}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ sell\ copies\ of\ the\ Software,\ and\ to\ permit\ persons\ to\ whom\ the\ Software\ is}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ furnished\ to\ do\ so,\ subject\ to\ the\ following\ conditions:}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be\ included\ in}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,\ EXPRESS\ OR}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF\ MERCHANTABILITY,}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#ifndef\ url\_parser\_h}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#define\ url\_parser\_h}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00024\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{comment}{/*\ Also\ update\ SONAME\ in\ the\ Makefile\ whenever\ you\ change\ these.\ */}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#define\ HTTP\_PARSER\_VERSION\_MAJOR\ 2}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#define\ HTTP\_PARSER\_VERSION\_MINOR\ 9}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#define\ HTTP\_PARSER\_VERSION\_PATCH\ 1}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <stddef.h>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#if\ defined(\_WIN32)\ \&\&\ !defined(\_\_MINGW32\_\_)\ \&\&\ \(\backslash\)}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\ \ (!defined(\_MSC\_VER)\ ||\ \_MSC\_VER<1600)\ \&\&\ !defined(\_\_WINE\_\_)}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <BaseTsd.h>}}
+\DoxyCodeLine{00036\ \textcolor{keyword}{typedef}\ \_\_int8\ int8\_t;}
+\DoxyCodeLine{00037\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \_\_int8\ uint8\_t;}
+\DoxyCodeLine{00038\ \textcolor{keyword}{typedef}\ \_\_int16\ int16\_t;}
+\DoxyCodeLine{00039\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \_\_int16\ uint16\_t;}
+\DoxyCodeLine{00040\ \textcolor{keyword}{typedef}\ \_\_int32\ int32\_t;}
+\DoxyCodeLine{00041\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \_\_int32\ uint32\_t;}
+\DoxyCodeLine{00042\ \textcolor{keyword}{typedef}\ \_\_int64\ int64\_t;}
+\DoxyCodeLine{00043\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \_\_int64\ uint64\_t;}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{comment}{/*\ Compile\ with\ -\/DHTTP\_PARSER\_STRICT=0\ to\ make\ less\ checks,\ but\ run}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ *\ faster}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#ifndef\ HTTP\_PARSER\_STRICT}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#\ define\ HTTP\_PARSER\_STRICT\ 1}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{keyword}{enum}\ http\_parser\_url\_fields}
+\DoxyCodeLine{00056\ \ \ \{\ UF\_SCHEMA\ \ \ \ \ \ \ \ \ \ \ =\ 0}
+\DoxyCodeLine{00057\ \ \ ,\ UF\_HOST\ \ \ \ \ \ \ \ \ \ \ \ \ =\ 1}
+\DoxyCodeLine{00058\ \ \ ,\ UF\_PORT\ \ \ \ \ \ \ \ \ \ \ \ \ =\ 2}
+\DoxyCodeLine{00059\ \ \ ,\ UF\_PATH\ \ \ \ \ \ \ \ \ \ \ \ \ =\ 3}
+\DoxyCodeLine{00060\ \ \ ,\ UF\_QUERY\ \ \ \ \ \ \ \ \ \ \ \ =\ 4}
+\DoxyCodeLine{00061\ \ \ ,\ UF\_FRAGMENT\ \ \ \ \ \ \ \ \ =\ 5}
+\DoxyCodeLine{00062\ \ \ ,\ UF\_USERINFO\ \ \ \ \ \ \ \ \ =\ 6}
+\DoxyCodeLine{00063\ \ \ ,\ UF\_MAX\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 7}
+\DoxyCodeLine{00064\ \ \ \};}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{comment}{/*\ Result\ structure\ for\ http\_parser\_parse\_url().}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00069\ \textcolor{comment}{\ *\ Callers\ should\ index\ into\ field\_data[]\ with\ UF\_*\ values\ iff\ field\_set}}
+\DoxyCodeLine{00070\ \textcolor{comment}{\ *\ has\ the\ relevant\ (1\ <<\ UF\_*)\ bit\ set.\ As\ a\ courtesy\ to\ clients\ (and}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ *\ because\ we\ probably\ have\ padding\ left\ over),\ we\ convert\ any\ port\ to}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ *\ a\ uint16\_t.}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00074\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structhttp__parser__url}{http\_parser\_url}}\ \{}
+\DoxyCodeLine{00075\ \ \ uint16\_t\ field\_set;\ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Bitmask\ of\ (1\ <<\ UF\_*)\ values\ */}}
+\DoxyCodeLine{00076\ \ \ uint16\_t\ port;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Converted\ UF\_PORT\ string\ */}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \ \ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00079\ \ \ \ \ uint16\_t\ off;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Offset\ into\ buffer\ in\ which\ field\ starts\ */}}
+\DoxyCodeLine{00080\ \ \ \ \ uint16\_t\ len;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{/*\ Length\ of\ run\ in\ buffer\ */}}
+\DoxyCodeLine{00081\ \ \ \}\ field\_data[UF\_MAX];}
+\DoxyCodeLine{00082\ \};}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{comment}{/*\ Initialize\ all\ http\_parser\_url\ members\ to\ 0\ */}}
+\DoxyCodeLine{00085\ \textcolor{keywordtype}{void}\ http\_parser\_url\_init(\textcolor{keyword}{struct}\ \mbox{\hyperlink{structhttp__parser__url}{http\_parser\_url}}\ *u);}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{comment}{/*\ Parse\ a\ URL;\ return\ nonzero\ on\ failure\ */}}
+\DoxyCodeLine{00088\ \textcolor{keywordtype}{int}\ http\_parser\_parse\_url(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *buf,\ \textcolor{keywordtype}{size\_t}\ buflen,}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ is\_connect,}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}\ \mbox{\hyperlink{structhttp__parser__url}{http\_parser\_url}}\ *u);}
+\DoxyCodeLine{00091\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00092\ \}}
+\DoxyCodeLine{00093\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00094\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

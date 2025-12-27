@@ -1,0 +1,19 @@
+# ESP-IDF build output
+Source/build/
+Source/sdkconfig.old
+
+# Datasheet
+doc/Electronics/Datasheet
+
+
+# VS Code / Espressif IDE
+.vscode/
+.settings/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/

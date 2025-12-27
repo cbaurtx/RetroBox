@@ -1,0 +1,4 @@
+#!/bin/bash
+cp sdkconfig.TAS5805m_board sdkconfig
+echo "Switched to TAS5805"
+

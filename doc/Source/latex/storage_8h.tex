@@ -1,0 +1,79 @@
+\doxysection{main/include/storage.h File Reference}
+\hypertarget{storage_8h}{}\label{storage_8h}\index{main/include/storage.h@{main/include/storage.h}}
+
+
+Include file of \doxylink{storage_8c}{storage.\+c}.  
+
+
+{\ttfamily \#include "{}esp\+\_\+peripherals.\+h"{}}\newline
+Include dependency graph for storage.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=194pt]{storage_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=262pt]{storage_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{storage_8h_ab03b911dd4296933c03792401419e762}{nvs\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em function to initialize NVS. Separate from other net-\/connect functions as NVS might be used by non Wi\+Fi modules as well. \end{DoxyCompactList}\item 
+\Hypertarget{storage_8h_a42d3a2161fbc6563491c5c586e0d36d2}\label{storage_8h_a42d3a2161fbc6563491c5c586e0d36d2} 
+void {\bfseries storage\+\_\+init} (esp\+\_\+periph\+\_\+handle\+\_\+t set)
+\item 
+\Hypertarget{storage_8h_adbdeef32cfeb5513ae16b4c3a9a76dd3}\label{storage_8h_adbdeef32cfeb5513ae16b4c3a9a76dd3} 
+int {\bfseries file\+\_\+exists} (char \texorpdfstring{$\ast$}{*}path)
+\item 
+\Hypertarget{storage_8h_a74b25b410b0bcf21ac0f4c0fbb11e9e2}\label{storage_8h_a74b25b410b0bcf21ac0f4c0fbb11e9e2} 
+int {\bfseries storage\+\_\+list} (void)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Include file of \doxylink{storage_8c}{storage.\+c}. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+05.\+10.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of retrobox.
+
+retrobox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+retrobox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 audio function to play http and spiffs streams. 
+
+\label{doc-func-members}
+\Hypertarget{storage_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{storage_8h_ab03b911dd4296933c03792401419e762}\index{storage.h@{storage.h}!nvs\_init@{nvs\_init}}
+\index{nvs\_init@{nvs\_init}!storage.h@{storage.h}}
+\doxysubsubsection{\texorpdfstring{nvs\_init()}{nvs\_init()}}
+{\footnotesize\ttfamily \label{storage_8h_ab03b911dd4296933c03792401419e762} 
+esp\+\_\+err\+\_\+t nvs\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+function to initialize NVS. Separate from other net-\/connect functions as NVS might be used by non Wi\+Fi modules as well. 
+
+\begin{DoxyReturn}{Returns}
+ESP\+\_\+\+OK (success) of ESP\+\_\+\+FAIL (no success) 
+\end{DoxyReturn}

@@ -1,0 +1,145 @@
+\doxysection{components/peripherals/ir/ir.c File Reference}
+\hypertarget{ir_8c}{}\label{ir_8c}\index{components/peripherals/ir/ir.c@{components/peripherals/ir/ir.c}}
+
+
+LICENSE This file is part of retrobox.  
+
+
+{\ttfamily \#include $<$stddef.\+h$>$}\newline
+{\ttfamily \#include $<$freertos/\+Free\+RTOS.\+h$>$}\newline
+{\ttfamily \#include $<$freertos/task.\+h$>$}\newline
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+task.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+element.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+event\+\_\+iface.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+pipeline.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+event.\+h"{}}\newline
+{\ttfamily \#include "{}driver/rmt\+\_\+rx.\+h"{}}\newline
+{\ttfamily \#include "{}ir.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+Include dependency graph for ir.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{ir_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{ir_8c_abc4b7f0ba5a020050de4567bf9012767}\label{ir_8c_abc4b7f0ba5a020050de4567bf9012767} 
+\#define {\bfseries IR\+\_\+\+RESOLUTION\+\_\+\+HZ}~1000000
+\item 
+\Hypertarget{ir_8c_a2b46c29d9030b570d5af8a899f6a375b}\label{ir_8c_a2b46c29d9030b570d5af8a899f6a375b} 
+\#define {\bfseries IR\+\_\+\+NEC\+\_\+\+DECODE\+\_\+\+MARGIN}~200
+\item 
+\Hypertarget{ir_8c_a70a891ca52317b0a2a2a78cf70baf9d3}\label{ir_8c_a70a891ca52317b0a2a2a78cf70baf9d3} 
+\#define {\bfseries NEC\+\_\+\+LEADING\+\_\+\+CODE\+\_\+\+DURATION\+\_\+0}~9000
+\begin{DoxyCompactList}\small\item\em NEC timing spec. \end{DoxyCompactList}\item 
+\Hypertarget{ir_8c_a43f99acf84337f4ccd27ede77bfe4e41}\label{ir_8c_a43f99acf84337f4ccd27ede77bfe4e41} 
+\#define {\bfseries NEC\+\_\+\+LEADING\+\_\+\+CODE\+\_\+\+DURATION\+\_\+1}~4500
+\item 
+\Hypertarget{ir_8c_a429c7b5171ea627361bb35bc8a647b95}\label{ir_8c_a429c7b5171ea627361bb35bc8a647b95} 
+\#define {\bfseries NEC\+\_\+\+PAYLOAD\+\_\+\+ZERO\+\_\+\+DURATION\+\_\+0}~560
+\item 
+\Hypertarget{ir_8c_a2407685d230ce9907c8ef624a1cc2f37}\label{ir_8c_a2407685d230ce9907c8ef624a1cc2f37} 
+\#define {\bfseries NEC\+\_\+\+PAYLOAD\+\_\+\+ZERO\+\_\+\+DURATION\+\_\+1}~560
+\item 
+\Hypertarget{ir_8c_ad1e5b12d06649a5d6482a0cec3869362}\label{ir_8c_ad1e5b12d06649a5d6482a0cec3869362} 
+\#define {\bfseries NEC\+\_\+\+PAYLOAD\+\_\+\+ONE\+\_\+\+DURATION\+\_\+0}~560
+\item 
+\Hypertarget{ir_8c_a660e9deed37658d5fc4d60efcf963f99}\label{ir_8c_a660e9deed37658d5fc4d60efcf963f99} 
+\#define {\bfseries NEC\+\_\+\+PAYLOAD\+\_\+\+ONE\+\_\+\+DURATION\+\_\+1}~1690
+\item 
+\Hypertarget{ir_8c_a9c08e785a23bc38fb0a7ea3b01be086c}\label{ir_8c_a9c08e785a23bc38fb0a7ea3b01be086c} 
+\#define {\bfseries NEC\+\_\+\+REPEAT\+\_\+\+CODE\+\_\+\+DURATION\+\_\+0}~9000
+\item 
+\Hypertarget{ir_8c_a33ac80ed9869702015d73cfa4374bca2}\label{ir_8c_a33ac80ed9869702015d73cfa4374bca2} 
+\#define {\bfseries NEC\+\_\+\+REPEAT\+\_\+\+CODE\+\_\+\+DURATION\+\_\+1}~2250
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{ir_8c_a2e8bdc287e8f5d87e46433c68848a6bd}\label{ir_8c_a2e8bdc287e8f5d87e46433c68848a6bd} 
+esp\+\_\+err\+\_\+t {\bfseries ir\+\_\+code\+\_\+to\+\_\+event} (uint16\+\_\+t address, uint16\+\_\+t cmd, uint16\+\_\+t \texorpdfstring{$\ast$}{*}evt\+\_\+data)
+\item 
+\Hypertarget{ir_8c_af1d276b46d1f78efd3cd18571d59dcbb}\label{ir_8c_af1d276b46d1f78efd3cd18571d59dcbb} 
+void {\bfseries ir\+\_\+decode} (void \texorpdfstring{$\ast$}{*}pv\+Parameter)
+\item 
+\Hypertarget{ir_8c_a42f5f1750acce320ccc7872daaa2c32c}\label{ir_8c_a42f5f1750acce320ccc7872daaa2c32c} 
+esp\+\_\+err\+\_\+t {\bfseries ir\+\_\+init} (audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t ir\+\_\+evt)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const uint16\+\_\+t \mbox{\hyperlink{ir_8c_a2692b3056ae58791f77e3d1fd54278dc}{ir\+\_\+evt\+\_\+codes}} \mbox{[}$\,$\mbox{]}
+\item 
+\Hypertarget{ir_8c_a9d869bc87e50e1cddb3cb39a66bd3b3b}\label{ir_8c_a9d869bc87e50e1cddb3cb39a66bd3b3b} 
+const size\+\_\+t {\bfseries ir\+\_\+evt\+\_\+codes\+\_\+len} = sizeof(ir\+\_\+evt\+\_\+codes) / sizeof(ir\+\_\+evt\+\_\+codes\mbox{[}0\mbox{]})
+\item 
+\Hypertarget{ir_8c_a4f5099169c9777a4ba1cda6ec9b6aab8}\label{ir_8c_a4f5099169c9777a4ba1cda6ec9b6aab8} 
+FILE \texorpdfstring{$\ast$}{*} {\bfseries ir\+\_\+codes\+\_\+file}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+LICENSE This file is part of retrobox. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+28.\+12.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+retrobox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+retrobox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 ir remote control functions. Adapted from Espressif ir nec transceiver example. 
+
+\label{doc-var-members}
+\Hypertarget{ir_8c_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{ir_8c_a2692b3056ae58791f77e3d1fd54278dc}\index{ir.c@{ir.c}!ir\_evt\_codes@{ir\_evt\_codes}}
+\index{ir\_evt\_codes@{ir\_evt\_codes}!ir.c@{ir.c}}
+\doxysubsubsection{\texorpdfstring{ir\_evt\_codes}{ir\_evt\_codes}}
+{\footnotesize\ttfamily \label{ir_8c_a2692b3056ae58791f77e3d1fd54278dc} 
+const uint16\+\_\+t ir\+\_\+evt\+\_\+codes\mbox{[}$\,$\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_MUTE,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_TOGGLE\_I2S\_SOURCE,\ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_PWR,\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_0,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_1,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_2,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_3,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_4,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_5,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_6,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_7,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_8,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_9,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_CH\_10P,\ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_LFT\_ARROW,\ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_UP\_ARROW,\ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_RGHT\_ARROW,\ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_DOWN\_ARROW,\ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_OK,\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_VOL\_UP,\ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_VOL\_DOWN,\ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_NEXT,\ \ \ \ \ \ \ }
+\DoxyCodeLine{\ \ \ \ IR\_BTN\_ID\_PREVIOUS,\ \ \ }
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}

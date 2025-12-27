@@ -1,0 +1,84 @@
+\doxysection{main/playlist.c File Reference}
+\hypertarget{playlist_8c}{}\label{playlist_8c}\index{main/playlist.c@{main/playlist.c}}
+
+
+Include file of \doxylink{playlist_8c}{playlist.\+c}.  
+
+
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+event.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+log.\+h"{}}\newline
+{\ttfamily \#include "{}esp\+\_\+netif.\+h"{}}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+{\ttfamily \#include "{}esp\+\_\+http\+\_\+client.\+h"{}}\newline
+{\ttfamily \#include "{}audio.\+h"{}}\newline
+{\ttfamily \#include "{}playlist.\+h"{}}\newline
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+Include dependency graph for playlist.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{playlist_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{playlist_8c_a813de8870be50012f17b0eb53fc695eb}\label{playlist_8c_a813de8870be50012f17b0eb53fc695eb} 
+\#define {\bfseries NO\+\_\+\+NETWORK}~"{}no\+\_\+network.\+mp3"{}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{playlist_8c_ac3db54d3e6724f1e42013f4f50c19935}\label{playlist_8c_ac3db54d3e6724f1e42013f4f50c19935} 
+char \texorpdfstring{$\ast$}{*} {\bfseries line\+\_\+ncpy} (char \texorpdfstring{$\ast$}{*}dest, const char \texorpdfstring{$\ast$}{*}src, size\+\_\+t n)
+\item 
+\Hypertarget{playlist_8c_a8b6ebf75f0c63c94c9631268688e4465}\label{playlist_8c_a8b6ebf75f0c63c94c9631268688e4465} 
+char \texorpdfstring{$\ast$}{*} {\bfseries next\+\_\+line} (char \texorpdfstring{$\ast$}{*}text)
+\item 
+\Hypertarget{playlist_8c_ac68e0d1a1481c9865f73824d4cb8f79e}\label{playlist_8c_ac68e0d1a1481c9865f73824d4cb8f79e} 
+char \texorpdfstring{$\ast$}{*} {\bfseries skip\+\_\+empty\+\_\+lines} (char \texorpdfstring{$\ast$}{*}text)
+\item 
+\Hypertarget{playlist_8c_ae7c4f5057d30a650919c74c7f9e7d67c}\label{playlist_8c_ae7c4f5057d30a650919c74c7f9e7d67c} 
+esp\+\_\+err\+\_\+t {\bfseries \+\_\+http\+\_\+event\+\_\+handler} (esp\+\_\+http\+\_\+client\+\_\+event\+\_\+t \texorpdfstring{$\ast$}{*}evt)
+\item 
+\Hypertarget{playlist_8c_a7ee774a572d5140a349da3b12ffa434a}\label{playlist_8c_a7ee774a572d5140a349da3b12ffa434a} 
+esp\+\_\+err\+\_\+t {\bfseries playlist\+\_\+fetch} (char \texorpdfstring{$\ast$}{*}url, char \texorpdfstring{$\ast$}{*}response\+\_\+buffer, int response\+\_\+buffer\+\_\+size)
+\item 
+\Hypertarget{playlist_8c_a8c905f0a7a19f7dfd46831656a87612c}\label{playlist_8c_a8c905f0a7a19f7dfd46831656a87612c} 
+esp\+\_\+err\+\_\+t {\bfseries m3u\+\_\+get\+\_\+uris} (char \texorpdfstring{$\ast$}{*}m3u, \mbox{\hyperlink{structstream__t}{stream\+\_\+t}} \texorpdfstring{$\ast$}{*}station)
+\item 
+\Hypertarget{playlist_8c_a3168a8ed5d6ed75711af45b56ee74968}\label{playlist_8c_a3168a8ed5d6ed75711af45b56ee74968} 
+esp\+\_\+err\+\_\+t {\bfseries pls\+\_\+get\+\_\+uris} (char \texorpdfstring{$\ast$}{*}pls, \mbox{\hyperlink{structstream__t}{stream\+\_\+t}} \texorpdfstring{$\ast$}{*}station)
+\item 
+\Hypertarget{playlist_8c_a453e2c5dff625417f2f51e3aba148e94}\label{playlist_8c_a453e2c5dff625417f2f51e3aba148e94} 
+bool {\bfseries is\+\_\+pls} (char \texorpdfstring{$\ast$}{*}buffer)
+\item 
+\Hypertarget{playlist_8c_a81de885924862e59ea114ea2bb4d6d33}\label{playlist_8c_a81de885924862e59ea114ea2bb4d6d33} 
+esp\+\_\+err\+\_\+t {\bfseries auto\+\_\+get\+\_\+uris} (char \texorpdfstring{$\ast$}{*}playlist, \mbox{\hyperlink{structstream__t}{stream\+\_\+t}} \texorpdfstring{$\ast$}{*}station)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Include file of \doxylink{playlist_8c}{playlist.\+c}. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+03.\+10.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of retrobox.
+
+retrobox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+retrobox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION functions to fetch playlists from http server and to parse playlists 

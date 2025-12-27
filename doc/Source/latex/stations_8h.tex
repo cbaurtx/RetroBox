@@ -1,0 +1,120 @@
+\doxysection{main/include/stations.h File Reference}
+\hypertarget{stations_8h}{}\label{stations_8h}\index{main/include/stations.h@{main/include/stations.h}}
+
+
+Include file of \doxylink{storage_8c}{storage.\+c}.  
+
+
+{\ttfamily \#include $<$esp\+\_\+err.\+h$>$}\newline
+{\ttfamily \#include $<$stdint.\+h$>$}\newline
+{\ttfamily \#include "{}audio.\+h"{}}\newline
+Include dependency graph for stations.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{stations_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=260pt]{stations_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{stations_8h_affd69ec9d4fdac759fa15db5bb6c36d1}\label{stations_8h_affd69ec9d4fdac759fa15db5bb6c36d1} 
+\#define {\bfseries STATION\+\_\+\+FILE\+\_\+\+NAME}~"{}/spiffs/stations"{}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{stations_8h_a6dde753c19a0239cc503fa019813e29e}\label{stations_8h_a6dde753c19a0239cc503fa019813e29e} 
+int {\bfseries clamp} (int value, int min\+\_\+num, int max\+\_\+num)
+\item 
+\Hypertarget{stations_8h_a7e2d383f70295ac532336fd6a5bfb74f}\label{stations_8h_a7e2d383f70295ac532336fd6a5bfb74f} 
+int {\bfseries num\+\_\+stations} (void)
+\item 
+\Hypertarget{stations_8h_a7a8fa06b73bac28fa2b3a86ad16f330b}\label{stations_8h_a7a8fa06b73bac28fa2b3a86ad16f330b} 
+esp\+\_\+err\+\_\+t {\bfseries get\+\_\+station} (\mbox{\hyperlink{structstream__t}{stream\+\_\+t}} \texorpdfstring{$\ast$}{*}station, unsigned int num)
+\item 
+\Hypertarget{stations_8h_a6ca617ebd27f03b87a9978794f0c3fe5}\label{stations_8h_a6ca617ebd27f03b87a9978794f0c3fe5} 
+esp\+\_\+err\+\_\+t {\bfseries scan\+\_\+get\+\_\+start} (void)
+\item 
+\Hypertarget{stations_8h_aa18da72232287149258e2422b0309732}\label{stations_8h_aa18da72232287149258e2422b0309732} 
+esp\+\_\+err\+\_\+t {\bfseries scan\+\_\+get\+\_\+finish} (void)
+\item 
+\Hypertarget{stations_8h_aa6cb9ab800d40b62cefb3dc88bc54a6f}\label{stations_8h_aa6cb9ab800d40b62cefb3dc88bc54a6f} 
+esp\+\_\+err\+\_\+t {\bfseries get\+\_\+next\+\_\+station} (\mbox{\hyperlink{structstream__t}{stream\+\_\+t}} \texorpdfstring{$\ast$}{*}station)
+\item 
+\Hypertarget{stations_8h_ad76d36e9ec4d7815497d82a790244169}\label{stations_8h_ad76d36e9ec4d7815497d82a790244169} 
+esp\+\_\+err\+\_\+t {\bfseries scan\+\_\+set\+\_\+start} (void)
+\item 
+\Hypertarget{stations_8h_afeb08908767473dda62cd760fff93531}\label{stations_8h_afeb08908767473dda62cd760fff93531} 
+esp\+\_\+err\+\_\+t {\bfseries scan\+\_\+set\+\_\+finish} (void)
+\item 
+\Hypertarget{stations_8h_a5f6a03cfb0698e5e86ca03b8f60fecd6}\label{stations_8h_a5f6a03cfb0698e5e86ca03b8f60fecd6} 
+esp\+\_\+err\+\_\+t {\bfseries set\+\_\+next\+\_\+station} (\mbox{\hyperlink{structstream__t}{stream\+\_\+t}} \texorpdfstring{$\ast$}{*}station)
+\item 
+\Hypertarget{stations_8h_a8be63817f3ccf90367fec88e0ce719cf}\label{stations_8h_a8be63817f3ccf90367fec88e0ce719cf} 
+esp\+\_\+err\+\_\+t {\bfseries set\+\_\+default\+\_\+channel} (uint8\+\_\+t channel)
+\item 
+\Hypertarget{stations_8h_a4987994d486b92576b3293c3645e477c}\label{stations_8h_a4987994d486b92576b3293c3645e477c} 
+esp\+\_\+err\+\_\+t {\bfseries set\+\_\+default\+\_\+volume} (uint8\+\_\+t volume)
+\item 
+\Hypertarget{stations_8h_aec54f77aae4bebf347617991e1e7a069}\label{stations_8h_aec54f77aae4bebf347617991e1e7a069} 
+esp\+\_\+err\+\_\+t {\bfseries get\+\_\+default\+\_\+channel} (uint8\+\_\+t \texorpdfstring{$\ast$}{*}channel)
+\item 
+\Hypertarget{stations_8h_af164ac5cca9020fdb17dd57caea1b70b}\label{stations_8h_af164ac5cca9020fdb17dd57caea1b70b} 
+esp\+\_\+err\+\_\+t {\bfseries get\+\_\+default\+\_\+volume} (uint8\+\_\+t \texorpdfstring{$\ast$}{*}volume)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Include file of \doxylink{storage_8c}{storage.\+c}. 
+
+header listing of straming URLs (later to be replaced by NVS)
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+05.\+10.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of retrobox.
+
+retrobox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+retrobox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 audio function to play http and spiffs streams.
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+27.\+07.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of Retrobox.
+
+Boombox is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+Boombox is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION Create binary file with stations 

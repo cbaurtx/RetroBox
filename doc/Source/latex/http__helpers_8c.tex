@@ -1,0 +1,69 @@
+\doxysection{main/http\+\_\+helpers.c File Reference}
+\hypertarget{http__helpers_8c}{}\label{http__helpers_8c}\index{main/http\_helpers.c@{main/http\_helpers.c}}
+
+
+Module with http helper functions.  
+
+
+{\ttfamily \#include $<$stdint.\+h$>$}\newline
+{\ttfamily \#include "{}http\+\_\+helpers.\+h"{}}\newline
+Include dependency graph for http\+\_\+helpers.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=204pt]{http__helpers_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{http__helpers_8c_a42d2641a7f7dbc7fb60d0e8a627266e4}{url\+\_\+decode}} (char \texorpdfstring{$\ast$}{*}str)
+\item 
+uint32\+\_\+t \mbox{\hyperlink{http__helpers_8c_a421867e544d896d0ace42866b839e67e}{hex\+\_\+str\+\_\+to\+\_\+uint32}} (const char \texorpdfstring{$\ast$}{*}hex, int length)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Module with http helper functions. 
+
+\begin{DoxyVersion}{Version}
+0.\+1 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+04.\+05.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+cbaurtx 
+\end{DoxyCopyright}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: MIT license}
+
+\end{DoxyParagraph}
+Module with http helper fucntions url\+\_\+decode 
+
+\label{doc-func-members}
+\Hypertarget{http__helpers_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{http__helpers_8c_a421867e544d896d0ace42866b839e67e}\index{http\_helpers.c@{http\_helpers.c}!hex\_str\_to\_uint32@{hex\_str\_to\_uint32}}
+\index{hex\_str\_to\_uint32@{hex\_str\_to\_uint32}!http\_helpers.c@{http\_helpers.c}}
+\doxysubsubsection{\texorpdfstring{hex\_str\_to\_uint32()}{hex\_str\_to\_uint32()}}
+{\footnotesize\ttfamily \label{http__helpers_8c_a421867e544d896d0ace42866b839e67e} 
+uint32\+\_\+t hex\+\_\+str\+\_\+to\+\_\+uint32 (\begin{DoxyParamCaption}\item[{const char \texorpdfstring{$\ast$}{*}}]{hex}{, }\item[{int}]{length}{}\end{DoxyParamCaption})}
+
+@briet In-\/place decode hex string to uint32\+\_\+t
+
+In-\/place decode hex string to uint32\+\_\+t \begin{DoxyReturn}{Returns}
+uint32\+\_\+t value of hex string The string must be NULL terminated! 
+\end{DoxyReturn}
+\Hypertarget{http__helpers_8c_a42d2641a7f7dbc7fb60d0e8a627266e4}\index{http\_helpers.c@{http\_helpers.c}!url\_decode@{url\_decode}}
+\index{url\_decode@{url\_decode}!http\_helpers.c@{http\_helpers.c}}
+\doxysubsubsection{\texorpdfstring{url\_decode()}{url\_decode()}}
+{\footnotesize\ttfamily \label{http__helpers_8c_a42d2641a7f7dbc7fb60d0e8a627266e4} 
+void url\+\_\+decode (\begin{DoxyParamCaption}\item[{char \texorpdfstring{$\ast$}{*}}]{str}{}\end{DoxyParamCaption})}
+
+@briet In-\/place URL decode
+
+In-\/place URL decode\+: replaces xx and + with decoded characters. The string must be NULL terminated! 

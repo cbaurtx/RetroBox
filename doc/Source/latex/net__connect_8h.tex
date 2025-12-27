@@ -1,0 +1,80 @@
+\doxysection{main/include/net\+\_\+connect.h File Reference}
+\hypertarget{net__connect_8h}{}\label{net__connect_8h}\index{main/include/net\_connect.h@{main/include/net\_connect.h}}
+
+
+Header of module to connect to the Internet.  
+
+
+{\ttfamily \#include $<$esp\+\_\+err.\+h$>$}\newline
+Include dependency graph for net\+\_\+connect.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=215pt]{net__connect_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=215pt]{net__connect_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+esp\+\_\+err\+\_\+t \mbox{\hyperlink{net__connect_8h_a68827ec95b22e150f4899b0834e2abaf}{internet\+\_\+connect}} (void)
+\begin{DoxyCompactList}\small\item\em Connect to the Internet. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Header of module to connect to the Internet. 
+
+\begin{DoxyVersion}{Version}
+0.\+1 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+19.\+04.\+2025 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+cbaurtx 
+\end{DoxyCopyright}
+\begin{DoxyParagraph}{{\bfseries{License}}\+: MIT}
+
+\end{DoxyParagraph}
+Module to connect to the Internet. First try to connect via Ethernet (which can be disabled with kconfig), if this fails revert to Wi\+Fi in station mode. If this also fails start a Wi\+Fi Soft\+AP and a web server. The served site prompts the user for Wi\+Fi credentials. After the Wi\+Fi credentials are recieved it saves them in NVS and reboots. 
+
+\label{doc-func-members}
+\Hypertarget{net__connect_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{net__connect_8h_a68827ec95b22e150f4899b0834e2abaf}\index{net\_connect.h@{net\_connect.h}!internet\_connect@{internet\_connect}}
+\index{internet\_connect@{internet\_connect}!net\_connect.h@{net\_connect.h}}
+\doxysubsubsection{\texorpdfstring{internet\_connect()}{internet\_connect()}}
+{\footnotesize\ttfamily \label{net__connect_8h_a68827ec95b22e150f4899b0834e2abaf} 
+esp\+\_\+err\+\_\+t internet\+\_\+connect (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+
+
+Connect to the Internet. 
+
+First, connect via Ethernet if this fails revert to Wi\+Fi in station mode. If this also fails start an ESP32 Soft\+AP and server a webpage for the user to input Wi\+Fi credentials. After receiving the Wi\+Fi credentials store them in NVS and reboot. This function is not blocking so the calling function can react, e.\+g. with an audio file being played \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK Ethernet was connected
+\item ESP\+\_\+\+FAIL Ethernet connect failed (not connected)
+\end{DoxyItemize}
+\end{DoxyReturn}
+Connect to the Internet.
+
+First, connect via Ethernet if this fails revert to Wi\+Fi in station mode. If this also fails start an ESP32 Soft\+AP and server a webpage for the user to input Wi\+Fi credentials. After receiving the Wi\+Fi credentials store them in NVS and reboot. This function is not blocking so the calling function can react, e.\+g. with an audio file being played \begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item ESP\+\_\+\+OK Ethernet was connected
+\item ESP\+\_\+\+FAIL Ethernet connect failed (not connected) 
+\end{DoxyItemize}
+\end{DoxyReturn}

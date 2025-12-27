@@ -1,0 +1,124 @@
+\doxysection{components/peripherals/i2c\+\_\+rot\+\_\+btn/i2c\+\_\+rot\+\_\+btn.h File Reference}
+\hypertarget{i2c__rot__btn_8h}{}\label{i2c__rot__btn_8h}\index{components/peripherals/i2c\_rot\_btn/i2c\_rot\_btn.h@{components/peripherals/i2c\_rot\_btn/i2c\_rot\_btn.h}}
+
+
+Include file of i2c\+\_\+rot\+\_\+btn ESP32-\/\+S3 component.  
+
+
+{\ttfamily \#include "{}esp\+\_\+err.\+h"{}}\newline
+{\ttfamily \#include "{}sdkconfig.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+common.\+h"{}}\newline
+{\ttfamily \#include "{}audio\+\_\+event\+\_\+iface.\+h"{}}\newline
+Include dependency graph for i2c\+\_\+rot\+\_\+btn.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{i2c__rot__btn_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=308pt]{i2c__rot__btn_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8h_ade6495d0bdedb16de569e49cfc839b6c}\label{i2c__rot__btn_8h_ade6495d0bdedb16de569e49cfc839b6c} 
+\#define {\bfseries PERIPHERAL\+\_\+\+ID\+\_\+\+ROT\+\_\+\+BTN}~0x100012
+\item 
+\Hypertarget{i2c__rot__btn_8h_a5082f778985a83b76c33c3b367ef4ff7}\label{i2c__rot__btn_8h_a5082f778985a83b76c33c3b367ef4ff7} 
+\#define {\bfseries BTN\+\_\+\+ID\+\_\+\+NEXT}~0x10
+\item 
+\Hypertarget{i2c__rot__btn_8h_ade2c855ab0d72388f121daaadfb53cd1}\label{i2c__rot__btn_8h_ade2c855ab0d72388f121daaadfb53cd1} 
+\#define {\bfseries BTN\+\_\+\+ID\+\_\+\+PREVIOUS}~0x20
+\item 
+\Hypertarget{i2c__rot__btn_8h_a2a35d6dc714dd03d648f9b2153bf09ab}\label{i2c__rot__btn_8h_a2a35d6dc714dd03d648f9b2153bf09ab} 
+\#define {\bfseries BTN\+\_\+\+ID\+\_\+\+MUTE}~0x08
+\item 
+\Hypertarget{i2c__rot__btn_8h_a2368e06c05264068915d8d9e78148cb4}\label{i2c__rot__btn_8h_a2368e06c05264068915d8d9e78148cb4} 
+\#define {\bfseries BTN\+\_\+\+ID\+\_\+\+TOGGLE\+\_\+\+I2\+S\+\_\+\+SOURCE}~0x04
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8h_a5885ae5c61035e68c3ede4a5e3beb842}\label{i2c__rot__btn_8h_a5885ae5c61035e68c3ede4a5e3beb842} 
+typedef enum peripheral\+\_\+id\+\_\+rot\+\_\+btn {\bfseries i2c\+\_\+rot\+\_\+btn\+\_\+state\+\_\+t}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8h_a43fd13e25e69b003fb05fedb34027544}\label{i2c__rot__btn_8h_a43fd13e25e69b003fb05fedb34027544} 
+enum {\bfseries rot\+\_\+btn\+\_\+audio\+\_\+event\+\_\+t} \{ {\bfseries AUDIO\+\_\+\+EVENT\+\_\+\+ROT\+\_\+\+BTN} = 0x100012
+ \}
+\item 
+\Hypertarget{i2c__rot__btn_8h_a68390014526ace9e7855243ade538c94}\label{i2c__rot__btn_8h_a68390014526ace9e7855243ade538c94} 
+enum {\bfseries peripheral\+\_\+id\+\_\+rot\+\_\+btn} \{ \newline
+{\bfseries I2\+C\+\_\+\+BTN\+\_\+\+STATE\+\_\+\+IDLE}
+, {\bfseries I2\+C\+\_\+\+ROT\+\_\+\+STATE\+\_\+\+UP}
+, {\bfseries I2\+C\+\_\+\+ROT\+\_\+\+STATE\+\_\+\+DOWN}
+, {\bfseries I2\+C\+\_\+\+BTN\+\_\+\+STATE\+\_\+\+PRESSED}
+, \newline
+{\bfseries I2\+C\+\_\+\+BTN\+\_\+\+STATE\+\_\+\+RELEASED}
+, {\bfseries POT1\+\_\+\+VAL\+\_\+\+CHANGED}
+, {\bfseries POT2\+\_\+\+VAL\+\_\+\+CHANGED}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{i2c__rot__btn_8h_acbd4026aa981cc73859a0fc4fa300a97}\label{i2c__rot__btn_8h_acbd4026aa981cc73859a0fc4fa300a97} 
+void {\bfseries rot\+\_\+btn\+\_\+i2c\+\_\+init} (audio\+\_\+event\+\_\+iface\+\_\+handle\+\_\+t rot\+\_\+btn\+\_\+evt)
+\item 
+\Hypertarget{i2c__rot__btn_8h_a1e4b6808163061756df28d503888b76b}\label{i2c__rot__btn_8h_a1e4b6808163061756df28d503888b76b} 
+void {\bfseries rot\+\_\+btn\+\_\+i2c\+\_\+destroy} (void)
+\item 
+int \mbox{\hyperlink{i2c__rot__btn_8h_a5fafb4ce8dd68b9653644afd0bc793fc}{read\+\_\+pot0}} (void)
+\item 
+int \mbox{\hyperlink{i2c__rot__btn_8h_a6e0b79a39902eb56d303996344628aed}{read\+\_\+pot1}} (void)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Include file of i2c\+\_\+rot\+\_\+btn ESP32-\/\+S3 component. 
+
+\begin{DoxyVersion}{Version}
+0.\+9 
+\end{DoxyVersion}
+\begin{DoxyAuthor}{Author}
+Cbaurtx 
+\end{DoxyAuthor}
+\begin{DoxyDate}{Date}
+29.\+06.\+2024 
+\end{DoxyDate}
+\begin{DoxyCopyright}{Copyright}
+MIT License 
+\end{DoxyCopyright}
+LICENSE This file is part of i2c\+\_\+rot\+\_\+btn.
+
+i2c\+\_\+rot\+\_\+btn is free software\+: you can redistribute it and/or modify it under the terms of the MIT License. Check file LICENSE for details
+
+i2c\+\_\+rot\+\_\+btn is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+DESCRIPTION ESP32-\/\+S3 component to read a rotary encoder and 14 buttons. 
+
+\label{doc-func-members}
+\Hypertarget{i2c__rot__btn_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{i2c__rot__btn_8h_a5fafb4ce8dd68b9653644afd0bc793fc}\index{i2c\_rot\_btn.h@{i2c\_rot\_btn.h}!read\_pot0@{read\_pot0}}
+\index{read\_pot0@{read\_pot0}!i2c\_rot\_btn.h@{i2c\_rot\_btn.h}}
+\doxysubsubsection{\texorpdfstring{read\_pot0()}{read\_pot0()}}
+{\footnotesize\ttfamily \label{i2c__rot__btn_8h_a5fafb4ce8dd68b9653644afd0bc793fc} 
+int read\+\_\+pot0 (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+Read POT0 at start-\/up Must not be called once UlP programm was started \Hypertarget{i2c__rot__btn_8h_a6e0b79a39902eb56d303996344628aed}\index{i2c\_rot\_btn.h@{i2c\_rot\_btn.h}!read\_pot1@{read\_pot1}}
+\index{read\_pot1@{read\_pot1}!i2c\_rot\_btn.h@{i2c\_rot\_btn.h}}
+\doxysubsubsection{\texorpdfstring{read\_pot1()}{read\_pot1()}}
+{\footnotesize\ttfamily \label{i2c__rot__btn_8h_a6e0b79a39902eb56d303996344628aed} 
+int read\+\_\+pot1 (\begin{DoxyParamCaption}\item[{void}]{}{}\end{DoxyParamCaption})}
+
+Read POT1 at start-\/up Must not be called once UlP programm was started 

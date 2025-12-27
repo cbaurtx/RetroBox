@@ -1,0 +1,38 @@
+\doxysection{playlist.\+h}
+\hypertarget{playlist_8h_source}{}\label{playlist_8h_source}\index{main/include/playlist.h@{main/include/playlist.h}}
+\mbox{\hyperlink{playlist_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#ifndef\ PLAYLIST\_H}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#define\ PLAYLIST\_H}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}esp\_err.h"{}}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{audio_8h}{audio.h}}"{}}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ enum\ audio\_formats\ \{\ aac,\ flc,\ mp3,\ ogg,\ m3u,\ pls,\ ext\ \};}}
+\DoxyCodeLine{00032\ \textcolor{comment}{//\ enum\ stream\_types\ \{\ http,\ https,\ spiffs\ \};}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#define\ MAX\_URI\_LEN\ 128}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{comment}{//\ typedef\ struct\ stream\_t\ \{}}
+\DoxyCodeLine{00037\ \textcolor{comment}{//\ \ char\ name[16];}}
+\DoxyCodeLine{00038\ \textcolor{comment}{//\ \ char\ title[16];}}
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ \ char\ uri[MAX\_NUM\_URIS][MAX\_URI\_LEN];}}
+\DoxyCodeLine{00040\ \textcolor{comment}{//\ \ enum\ stream\_types\ stream\_type;}}
+\DoxyCodeLine{00041\ \textcolor{comment}{//\ \ enum\ audio\_formats\ audio\_format;}}
+\DoxyCodeLine{00042\ \textcolor{comment}{//\ \}\ stream\_t;}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ esp\_err\_t\ playlist\_fetch(\textcolor{keywordtype}{char}\ *url,\ \textcolor{keywordtype}{char}\ *response\_buffer,\ \textcolor{keywordtype}{int}\ response\_buffer\_size);}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ esp\_err\_t\ pls\_get\_uris(\textcolor{keywordtype}{char}\ *pls,\ \mbox{\hyperlink{structstream__t}{stream\_t}}\ *station);}
+\DoxyCodeLine{00047\ esp\_err\_t\ m3u\_get\_uris(\textcolor{keywordtype}{char}\ *pls,\ \mbox{\hyperlink{structstream__t}{stream\_t}}\ *station);}
+\DoxyCodeLine{00048\ esp\_err\_t\ auto\_get\_uris(\textcolor{keywordtype}{char}\ *pls,\ \mbox{\hyperlink{structstream__t}{stream\_t}}\ *station);}
+\DoxyCodeLine{00049\ \textcolor{keywordtype}{bool}\ is\_pls(\textcolor{keywordtype}{char}*\ buffer);}
+\DoxyCodeLine{00050\ \textcolor{keywordtype}{int}\ get\_num\_sations(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

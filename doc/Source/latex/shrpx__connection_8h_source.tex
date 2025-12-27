@@ -1,0 +1,211 @@
+\doxysection{shrpx\+\_\+connection.\+h}
+\hypertarget{shrpx__connection_8h_source}{}\label{shrpx__connection_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_connection.h@{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_connection.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2015\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ SHRPX\_CONNECTION\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ SHRPX\_CONNECTION\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}shrpx\_config.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <sys/uio.h>}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <ev.h>}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <openssl/ssl.h>}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ <nghttp2/nghttp2.h>}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#\ \ include\ <ngtcp2/ngtcp2\_crypto.h>}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ "{}shrpx\_rate\_limit.h"{}}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ "{}shrpx\_error.h"{}}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ "{}memchunk.h"{}}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keyword}{namespace\ }shrpx\ \{}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1MemcachedRequest}{MemcachedRequest}};}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \textcolor{keyword}{namespace\ }tls\ \{}
+\DoxyCodeLine{00051\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1tls_1_1TLSSessionCache}{TLSSessionCache}};}
+\DoxyCodeLine{00052\ \}\ \textcolor{comment}{//\ namespace\ tls}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{keyword}{enum\ class}\ TLSHandshakeState\ \{}
+\DoxyCodeLine{00055\ \ \ NORMAL,}
+\DoxyCodeLine{00056\ \ \ WAIT\_FOR\_SESSION\_CACHE,}
+\DoxyCodeLine{00057\ \ \ GOT\_SESSION\_CACHE,}
+\DoxyCodeLine{00058\ \ \ CANCEL\_SESSION\_CACHE,}
+\DoxyCodeLine{00059\ \ \ WRITE\_STARTED,}
+\DoxyCodeLine{00060\ \};}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1TLSConnection}{TLSConnection}}\ \{}
+\DoxyCodeLine{00063\ \ \ DefaultMemchunks\ wbuf;}
+\DoxyCodeLine{00064\ \ \ DefaultPeekMemchunks\ rbuf;}
+\DoxyCodeLine{00065\ \ \ \textcolor{comment}{//\ Stores\ TLSv1.3\ early\ data.}}
+\DoxyCodeLine{00066\ \ \ DefaultMemchunks\ earlybuf;}
+\DoxyCodeLine{00067\ \ \ SSL\ *ssl;}
+\DoxyCodeLine{00068\ \ \ SSL\_SESSION\ *cached\_session;}
+\DoxyCodeLine{00069\ \ \ \mbox{\hyperlink{structshrpx_1_1MemcachedRequest}{MemcachedRequest}}\ *cached\_session\_lookup\_req;}
+\DoxyCodeLine{00070\ \ \ \mbox{\hyperlink{structshrpx_1_1tls_1_1TLSSessionCache}{tls::TLSSessionCache}}\ *client\_session\_cache;}
+\DoxyCodeLine{00071\ \ \ std::chrono::steady\_clock::time\_point\ last\_write\_idle;}
+\DoxyCodeLine{00072\ \ \ \textcolor{keywordtype}{size\_t}\ warmup\_writelen;}
+\DoxyCodeLine{00073\ \ \ \textcolor{comment}{//\ length\ passed\ to\ SSL\_write\ and\ SSL\_read\ last\ time.\ \ This\ is}}
+\DoxyCodeLine{00074\ \ \ \textcolor{comment}{//\ required\ since\ these\ functions\ require\ the\ exact\ same\ parameters}}
+\DoxyCodeLine{00075\ \ \ \textcolor{comment}{//\ on\ non-\/blocking\ I/O.}}
+\DoxyCodeLine{00076\ \ \ \textcolor{keywordtype}{size\_t}\ last\_writelen,\ last\_readlen;}
+\DoxyCodeLine{00077\ \ \ TLSHandshakeState\ handshake\_state;}
+\DoxyCodeLine{00078\ \ \ \textcolor{keywordtype}{bool}\ initial\_handshake\_done;}
+\DoxyCodeLine{00079\ \ \ \textcolor{keywordtype}{bool}\ reneg\_started;}
+\DoxyCodeLine{00080\ \ \ \textcolor{comment}{//\ true\ if\ ssl\ is\ prepared\ to\ do\ handshake\ as\ server.}}
+\DoxyCodeLine{00081\ \ \ \textcolor{keywordtype}{bool}\ server\_handshake;}
+\DoxyCodeLine{00082\ \ \ \textcolor{comment}{//\ true\ if\ ssl\ is\ initialized\ as\ server,\ and\ client\ requested}}
+\DoxyCodeLine{00083\ \ \ \textcolor{comment}{//\ signed\_certificate\_timestamp\ extension.}}
+\DoxyCodeLine{00084\ \ \ \textcolor{keywordtype}{bool}\ sct\_requested;}
+\DoxyCodeLine{00085\ \ \ \textcolor{comment}{//\ true\ if\ TLSv1.3\ early\ data\ has\ been\ completely\ received.\ \ Since}}
+\DoxyCodeLine{00086\ \ \ \textcolor{comment}{//\ SSL\_read\_early\_data\ acts\ like\ SSL\_do\_handshake,\ this\ field\ may\ be}}
+\DoxyCodeLine{00087\ \ \ \textcolor{comment}{//\ true\ even\ if\ the\ negotiated\ TLS\ version\ is\ TLSv1.2\ or\ earlier.}}
+\DoxyCodeLine{00088\ \ \ \textcolor{comment}{//\ This\ value\ is\ also\ true\ if\ this\ is\ client\ side\ connection\ for}}
+\DoxyCodeLine{00089\ \ \ \textcolor{comment}{//\ convenience.}}
+\DoxyCodeLine{00090\ \ \ \textcolor{keywordtype}{bool}\ early\_data\_finish;}
+\DoxyCodeLine{00091\ \};}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1TCPHint}{TCPHint}}\ \{}
+\DoxyCodeLine{00094\ \ \ \textcolor{keywordtype}{size\_t}\ write\_buffer\_size;}
+\DoxyCodeLine{00095\ \ \ uint32\_t\ rwin;}
+\DoxyCodeLine{00096\ \};}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{using\ }EVCb\ =\ void\ (*)(\textcolor{keyword}{struct\ }ev\_loop\ *,\ T\ *,\ int);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \textcolor{keyword}{using\ }IOCb\ =\ EVCb<ev\_io>;}
+\DoxyCodeLine{00101\ \textcolor{keyword}{using\ }TimerCb\ =\ EVCb<ev\_timer>;}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \textcolor{keyword}{struct\ }Connection\ \{}
+\DoxyCodeLine{00104\ \ \ Connection(\textcolor{keyword}{struct}\ ev\_loop\ *loop,\ \textcolor{keywordtype}{int}\ fd,\ SSL\ *ssl,\ MemchunkPool\ *mcpool,}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ \ ev\_tstamp\ write\_timeout,\ ev\_tstamp\ read\_timeout,}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1RateLimitConfig}{RateLimitConfig}}\ \&write\_limit,}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structshrpx_1_1RateLimitConfig}{RateLimitConfig}}\ \&read\_limit,\ IOCb\ writecb,\ IOCb\ readcb,}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \ \ \ TimerCb\ timeoutcb,\ \textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ tls\_dyn\_rec\_warmup\_threshold,}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \ \ \ \ \ ev\_tstamp\ tls\_dyn\_rec\_idle\_timeout,\ Proto\ proto);}
+\DoxyCodeLine{00110\ \ \ \string~Connection();}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \ \ \textcolor{keywordtype}{void}\ disconnect();}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \ \ \textcolor{keywordtype}{void}\ prepare\_client\_handshake();}
+\DoxyCodeLine{00115\ \ \ \textcolor{keywordtype}{void}\ prepare\_server\_handshake();}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \ \ \textcolor{keywordtype}{int}\ tls\_handshake();}
+\DoxyCodeLine{00118\ \ \ \textcolor{keywordtype}{int}\ tls\_handshake\_simple();}
+\DoxyCodeLine{00119\ \ \ \textcolor{keywordtype}{int}\ write\_tls\_pending\_handshake();}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \textcolor{keywordtype}{int}\ check\_http2\_requirement();}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \ \ \textcolor{comment}{//\ All\ write\_*\ and\ writev\_clear\ functions\ return\ number\ of\ bytes}}
+\DoxyCodeLine{00124\ \ \ \textcolor{comment}{//\ written.\ \ If\ nothing\ cannot\ be\ written\ (e.g.,\ there\ is\ no}}
+\DoxyCodeLine{00125\ \ \ \textcolor{comment}{//\ allowance\ in\ RateLimit\ or\ underlying\ connection\ blocks),\ return}}
+\DoxyCodeLine{00126\ \ \ \textcolor{comment}{//\ 0.\ \ SHRPX\_ERR\_NETWORK\ is\ returned\ in\ case\ of\ error.}}
+\DoxyCodeLine{00127\ \ \ \textcolor{comment}{//}}
+\DoxyCodeLine{00128\ \ \ \textcolor{comment}{//\ All\ read\_*\ functions\ return\ number\ of\ bytes\ read.\ \ If\ nothing}}
+\DoxyCodeLine{00129\ \ \ \textcolor{comment}{//\ cannot\ be\ read\ (e.g.,\ there\ is\ no\ allowance\ in\ Ratelimit\ or}}
+\DoxyCodeLine{00130\ \ \ \textcolor{comment}{//\ underlying\ connection\ blocks),\ return\ 0.\ \ SHRPX\_ERR\_EOF\ is}}
+\DoxyCodeLine{00131\ \ \ \textcolor{comment}{//\ returned\ in\ case\ of\ EOF\ and\ no\ data\ was\ read.\ \ Otherwise}}
+\DoxyCodeLine{00132\ \ \ \textcolor{comment}{//\ SHRPX\_ERR\_NETWORK\ is\ return\ in\ case\ of\ error.}}
+\DoxyCodeLine{00133\ \ \ nghttp2\_ssize\ write\_tls(\textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00134\ \ \ nghttp2\_ssize\ read\_tls(\textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \textcolor{keywordtype}{size\_t}\ get\_tls\_write\_limit();}
+\DoxyCodeLine{00137\ \ \ \textcolor{comment}{//\ Updates\ the\ number\ of\ bytes\ written\ in\ warm\ up\ period.}}
+\DoxyCodeLine{00138\ \ \ \textcolor{keywordtype}{void}\ update\_tls\_warmup\_writelen(\textcolor{keywordtype}{size\_t}\ n);}
+\DoxyCodeLine{00139\ \ \ \textcolor{comment}{//\ Tells\ there\ is\ no\ immediate\ write\ now.\ \ This\ triggers\ timer\ to}}
+\DoxyCodeLine{00140\ \ \ \textcolor{comment}{//\ determine\ fallback\ to\ short\ record\ size\ mode.}}
+\DoxyCodeLine{00141\ \ \ \textcolor{keywordtype}{void}\ start\_tls\_write\_idle();}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \ \ nghttp2\_ssize\ write\_clear(\textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00144\ \ \ nghttp2\_ssize\ writev\_clear(\textcolor{keyword}{struct}\ iovec\ *iov,\ \textcolor{keywordtype}{int}\ iovcnt);}
+\DoxyCodeLine{00145\ \ \ nghttp2\_ssize\ read\_clear(\textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00146\ \ \ \textcolor{comment}{//\ Read\ at\ most\ |len|\ bytes\ of\ data\ from\ socket\ without\ rate\ limit.}}
+\DoxyCodeLine{00147\ \ \ nghttp2\_ssize\ read\_nolim\_clear(\textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00148\ \ \ \textcolor{comment}{//\ Peek\ at\ most\ |len|\ bytes\ of\ data\ from\ socket\ without\ rate\ limit.}}
+\DoxyCodeLine{00149\ \ \ nghttp2\_ssize\ peek\_clear(\textcolor{keywordtype}{void}\ *data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \ \ \textcolor{keywordtype}{void}\ handle\_tls\_pending\_read();}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \textcolor{keywordtype}{void}\ set\_ssl(SSL\ *ssl);}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \ \ \textcolor{keywordtype}{int}\ get\_tcp\_hint(\mbox{\hyperlink{structshrpx_1_1TCPHint}{TCPHint}}\ *hint)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00157\ \ \ \textcolor{comment}{//\ These\ functions\ are\ provided\ for\ read\ timer\ which\ is\ frequently}}
+\DoxyCodeLine{00158\ \ \ \textcolor{comment}{//\ restarted.\ \ We\ do\ a\ trick\ to\ make\ a\ bit\ more\ efficient\ than\ just}}
+\DoxyCodeLine{00159\ \ \ \textcolor{comment}{//\ calling\ ev\_timer\_again().}}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ \textcolor{comment}{//\ Restarts\ read\ timer\ with\ timeout\ value\ |t|.}}
+\DoxyCodeLine{00162\ \ \ \textcolor{keywordtype}{void}\ again\_rt(ev\_tstamp\ t);}
+\DoxyCodeLine{00163\ \ \ \textcolor{comment}{//\ Restarts\ read\ timer\ without\ changing\ timeout.}}
+\DoxyCodeLine{00164\ \ \ \textcolor{keywordtype}{void}\ again\_rt();}
+\DoxyCodeLine{00165\ \ \ \textcolor{comment}{//\ Returns\ true\ if\ read\ timer\ expired.}}
+\DoxyCodeLine{00166\ \ \ \textcolor{keywordtype}{bool}\ expired\_rt();}
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00169\ \ \ \textcolor{comment}{//\ This\ must\ be\ the\ first\ member\ of\ Connection.}}
+\DoxyCodeLine{00170\ \ \ ngtcp2\_crypto\_conn\_ref\ conn\_ref;}
+\DoxyCodeLine{00171\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00172\ \ \ \mbox{\hyperlink{structshrpx_1_1TLSConnection}{TLSConnection}}\ tls;}
+\DoxyCodeLine{00173\ \ \ ev\_io\ wev;}
+\DoxyCodeLine{00174\ \ \ ev\_io\ rev;}
+\DoxyCodeLine{00175\ \ \ ev\_timer\ wt;}
+\DoxyCodeLine{00176\ \ \ ev\_timer\ rt;}
+\DoxyCodeLine{00177\ \ \ \mbox{\hyperlink{classshrpx_1_1RateLimit}{RateLimit}}\ wlimit;}
+\DoxyCodeLine{00178\ \ \ \mbox{\hyperlink{classshrpx_1_1RateLimit}{RateLimit}}\ rlimit;}
+\DoxyCodeLine{00179\ \ \ \textcolor{keyword}{struct\ }ev\_loop\ *loop;}
+\DoxyCodeLine{00180\ \ \ \textcolor{keywordtype}{void}\ *data;}
+\DoxyCodeLine{00181\ \ \ \textcolor{keywordtype}{int}\ fd;}
+\DoxyCodeLine{00182\ \ \ \textcolor{keywordtype}{size\_t}\ tls\_dyn\_rec\_warmup\_threshold;}
+\DoxyCodeLine{00183\ \ \ std::chrono::steady\_clock::duration\ tls\_dyn\_rec\_idle\_timeout;}
+\DoxyCodeLine{00184\ \ \ \textcolor{comment}{//\ Application\ protocol\ used\ over\ the\ connection.\ \ This\ field\ is\ not}}
+\DoxyCodeLine{00185\ \ \ \textcolor{comment}{//\ used\ in\ this\ object\ at\ the\ moment.\ \ The\ rest\ of\ the\ program\ may}}
+\DoxyCodeLine{00186\ \ \ \textcolor{comment}{//\ use\ this\ value\ when\ it\ is\ useful.}}
+\DoxyCodeLine{00187\ \ \ Proto\ proto;}
+\DoxyCodeLine{00188\ \ \ \textcolor{comment}{//\ The\ point\ of\ time\ when\ last\ read\ is\ observed.\ \ Note:\ since\ we\ use}}
+\DoxyCodeLine{00189\ \ \ \textcolor{comment}{//\ |rt|\ as\ idle\ timer,\ the\ activity\ is\ not\ limited\ to\ read.}}
+\DoxyCodeLine{00190\ \ \ std::chrono::steady\_clock::time\_point\ last\_read;}
+\DoxyCodeLine{00191\ \ \ \textcolor{comment}{//\ Timeout\ for\ read\ timer\ |rt|.}}
+\DoxyCodeLine{00192\ \ \ ev\_tstamp\ read\_timeout;}
+\DoxyCodeLine{00193\ \};}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \textcolor{preprocessor}{\#ifdef\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00196\ \textcolor{keyword}{static\_assert}(std::is\_standard\_layout<Connection>::value,}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}Connection\ is\ not\ standard\ layout"{}});}
+\DoxyCodeLine{00198\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ ENABLE\_HTTP3}}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00200\ \textcolor{comment}{//\ Creates\ BIO\_method\ shared\ by\ all\ SSL\ objects.}}
+\DoxyCodeLine{00201\ BIO\_METHOD\ *create\_bio\_method();}
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \}\ \textcolor{comment}{//\ namespace\ shrpx}}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ SHRPX\_CONNECTION\_H}}
+
+\end{DoxyCode}

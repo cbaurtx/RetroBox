@@ -1,0 +1,302 @@
+\doxysection{shrpx\+\_\+http2\+\_\+session.\+h}
+\hypertarget{shrpx__http2__session_8h_source}{}\label{shrpx__http2__session_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_http2\_session.h@{managed\_components/espressif\_\_nghttp/nghttp2/src/shrpx\_http2\_session.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2012\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ SHRPX\_HTTP2\_SESSION\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ SHRPX\_HTTP2\_SESSION\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}shrpx.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <unordered\_set>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <openssl/ssl.h>}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <ev.h>}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ <nghttp2/nghttp2.h>}}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ "{}llhttp.h"{}}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ "{}shrpx\_connection.h"{}}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ "{}buffer.h"{}}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ "{}template.h"{}}}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \textcolor{keyword}{using\ namespace\ }nghttp2;}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{keyword}{namespace\ }shrpx\ \{}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1Http2DownstreamConnection}{Http2DownstreamConnection}};}
+\DoxyCodeLine{00050\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1Worker}{Worker}};}
+\DoxyCodeLine{00051\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classshrpx_1_1Downstream}{Downstream}};}
+\DoxyCodeLine{00052\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1DownstreamAddrGroup}{DownstreamAddrGroup}};}
+\DoxyCodeLine{00053\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}};}
+\DoxyCodeLine{00054\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1DNSQuery}{DNSQuery}};}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structshrpx_1_1StreamData}{StreamData}}\ \{}
+\DoxyCodeLine{00057\ \ \ \mbox{\hyperlink{structshrpx_1_1StreamData}{StreamData}}\ *dlnext,\ *dlprev;}
+\DoxyCodeLine{00058\ \ \ \mbox{\hyperlink{classshrpx_1_1Http2DownstreamConnection}{Http2DownstreamConnection}}\ *dconn;}
+\DoxyCodeLine{00059\ \};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{keyword}{enum\ class}\ FreelistZone\ \{}
+\DoxyCodeLine{00062\ \ \ \textcolor{comment}{//\ Http2Session\ object\ is\ not\ linked\ in\ any\ freelist.}}
+\DoxyCodeLine{00063\ \ \ NONE,}
+\DoxyCodeLine{00064\ \ \ \textcolor{comment}{//\ Http2Session\ object\ is\ linked\ in\ address\ scope}}
+\DoxyCodeLine{00065\ \ \ \textcolor{comment}{//\ http2\_extra\_freelist.}}
+\DoxyCodeLine{00066\ \ \ EXTRA,}
+\DoxyCodeLine{00067\ \ \ \textcolor{comment}{//\ Http2Session\ object\ is\ about\ to\ be\ deleted,\ and\ it\ does\ not}}
+\DoxyCodeLine{00068\ \ \ \textcolor{comment}{//\ belong\ to\ any\ linked\ list.}}
+\DoxyCodeLine{00069\ \ \ GONE}
+\DoxyCodeLine{00070\ \};}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{keyword}{enum\ class}\ Http2SessionState\ \{}
+\DoxyCodeLine{00073\ \ \ \textcolor{comment}{//\ Disconnected}}
+\DoxyCodeLine{00074\ \ \ DISCONNECTED,}
+\DoxyCodeLine{00075\ \ \ \textcolor{comment}{//\ Connecting\ proxy\ and\ making\ CONNECT\ request}}
+\DoxyCodeLine{00076\ \ \ PROXY\_CONNECTING,}
+\DoxyCodeLine{00077\ \ \ \textcolor{comment}{//\ Tunnel\ is\ established\ with\ proxy}}
+\DoxyCodeLine{00078\ \ \ PROXY\_CONNECTED,}
+\DoxyCodeLine{00079\ \ \ \textcolor{comment}{//\ Establishing\ tunnel\ is\ failed}}
+\DoxyCodeLine{00080\ \ \ PROXY\_FAILED,}
+\DoxyCodeLine{00081\ \ \ \textcolor{comment}{//\ Connecting\ to\ downstream\ and/or\ performing\ SSL/TLS\ handshake}}
+\DoxyCodeLine{00082\ \ \ CONNECTING,}
+\DoxyCodeLine{00083\ \ \ \textcolor{comment}{//\ Connected\ to\ downstream}}
+\DoxyCodeLine{00084\ \ \ CONNECTED,}
+\DoxyCodeLine{00085\ \ \ \textcolor{comment}{//\ Connection\ is\ started\ to\ fail}}
+\DoxyCodeLine{00086\ \ \ CONNECT\_FAILING,}
+\DoxyCodeLine{00087\ \ \ \textcolor{comment}{//\ Resolving\ host\ name}}
+\DoxyCodeLine{00088\ \ \ RESOLVING\_NAME,}
+\DoxyCodeLine{00089\ \};}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{keyword}{enum\ class}\ ConnectionCheck\ \{}
+\DoxyCodeLine{00092\ \ \ \textcolor{comment}{//\ Connection\ checking\ is\ not\ required}}
+\DoxyCodeLine{00093\ \ \ NONE,}
+\DoxyCodeLine{00094\ \ \ \textcolor{comment}{//\ Connection\ checking\ is\ required}}
+\DoxyCodeLine{00095\ \ \ REQUIRED,}
+\DoxyCodeLine{00096\ \ \ \textcolor{comment}{//\ Connection\ checking\ has\ been\ started}}
+\DoxyCodeLine{00097\ \ \ STARTED,}
+\DoxyCodeLine{00098\ \};}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \textcolor{keyword}{class\ }Http2Session\ \{}
+\DoxyCodeLine{00101\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00102\ \ \ Http2Session(\textcolor{keyword}{struct}\ ev\_loop\ *loop,\ SSL\_CTX\ *ssl\_ctx,\ \mbox{\hyperlink{classshrpx_1_1Worker}{Worker}}\ *worker,}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::shared\_ptr<DownstreamAddrGroup>\ \&group,}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}}\ *addr);}
+\DoxyCodeLine{00105\ \ \ \string~Http2Session();}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \ \ \textcolor{comment}{//\ If\ hard\ is\ true,\ all\ pending\ requests\ are\ abandoned\ and}}
+\DoxyCodeLine{00108\ \ \ \textcolor{comment}{//\ associated\ ClientHandlers\ will\ be\ deleted.}}
+\DoxyCodeLine{00109\ \ \ \textcolor{keywordtype}{int}\ disconnect(\textcolor{keywordtype}{bool}\ hard\ =\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00110\ \ \ \textcolor{keywordtype}{int}\ initiate\_connection();}
+\DoxyCodeLine{00111\ \ \ \textcolor{keywordtype}{int}\ resolve\_name();}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \textcolor{keywordtype}{void}\ add\_downstream\_connection(\mbox{\hyperlink{classshrpx_1_1Http2DownstreamConnection}{Http2DownstreamConnection}}\ *dconn);}
+\DoxyCodeLine{00114\ \ \ \textcolor{keywordtype}{void}\ remove\_downstream\_connection(\mbox{\hyperlink{classshrpx_1_1Http2DownstreamConnection}{Http2DownstreamConnection}}\ *dconn);}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \textcolor{keywordtype}{void}\ remove\_stream\_data(\mbox{\hyperlink{structshrpx_1_1StreamData}{StreamData}}\ *sd);}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \ \ \textcolor{keywordtype}{int}\ submit\_request(\mbox{\hyperlink{classshrpx_1_1Http2DownstreamConnection}{Http2DownstreamConnection}}\ *dconn,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ nvlen,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider2}{nghttp2\_data\_provider2}}\ *data\_prd);}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \textcolor{keywordtype}{int}\ submit\_rst\_stream(int32\_t\ stream\_id,\ uint32\_t\ error\_code);}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \ \ \textcolor{keywordtype}{int}\ terminate\_session(uint32\_t\ error\_code);}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *get\_session()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \ \ \textcolor{keywordtype}{int}\ resume\_data(\mbox{\hyperlink{classshrpx_1_1Http2DownstreamConnection}{Http2DownstreamConnection}}\ *dconn);}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \ \ \textcolor{keywordtype}{int}\ connection\_made();}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \ \ \textcolor{keywordtype}{int}\ do\_read();}
+\DoxyCodeLine{00132\ \ \ \textcolor{keywordtype}{int}\ do\_write();}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \ \ \textcolor{keywordtype}{int}\ on\_read(\textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ datalen);}
+\DoxyCodeLine{00135\ \ \ \textcolor{keywordtype}{int}\ on\_write();}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \textcolor{keywordtype}{int}\ connected();}
+\DoxyCodeLine{00138\ \ \ \textcolor{keywordtype}{int}\ read\_clear();}
+\DoxyCodeLine{00139\ \ \ \textcolor{keywordtype}{int}\ write\_clear();}
+\DoxyCodeLine{00140\ \ \ \textcolor{keywordtype}{int}\ tls\_handshake();}
+\DoxyCodeLine{00141\ \ \ \textcolor{keywordtype}{int}\ read\_tls();}
+\DoxyCodeLine{00142\ \ \ \textcolor{keywordtype}{int}\ write\_tls();}
+\DoxyCodeLine{00143\ \ \ \textcolor{comment}{//\ This\ is\ a\ special\ write\ function\ which\ just\ stop\ write\ event}}
+\DoxyCodeLine{00144\ \ \ \textcolor{comment}{//\ watcher.}}
+\DoxyCodeLine{00145\ \ \ \textcolor{keywordtype}{int}\ write\_void();}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \ \ \textcolor{keywordtype}{int}\ downstream\_read\_proxy(\textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ datalen);}
+\DoxyCodeLine{00148\ \ \ \textcolor{keywordtype}{int}\ downstream\_connect\_proxy();}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00150\ \ \ \textcolor{keywordtype}{int}\ downstream\_read(\textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ datalen);}
+\DoxyCodeLine{00151\ \ \ \textcolor{keywordtype}{int}\ downstream\_write();}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \textcolor{keywordtype}{int}\ noop();}
+\DoxyCodeLine{00154\ \ \ \textcolor{keywordtype}{int}\ read\_noop(\textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ datalen);}
+\DoxyCodeLine{00155\ \ \ \textcolor{keywordtype}{int}\ write\_noop();}
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00157\ \ \ \textcolor{keywordtype}{void}\ signal\_write();}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \ \ \textcolor{keyword}{struct\ }ev\_loop\ *get\_loop()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \ \ ev\_io\ *get\_wev();}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ Http2SessionState\ get\_state()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00164\ \ \ \textcolor{keywordtype}{void}\ set\_state(Http2SessionState\ state);}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \ \ \textcolor{keywordtype}{void}\ start\_settings\_timer();}
+\DoxyCodeLine{00167\ \ \ \textcolor{keywordtype}{void}\ stop\_settings\_timer();}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ \ \ SSL\ *get\_ssl()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ \ \ \textcolor{keywordtype}{int}\ consume(int32\_t\ stream\_id,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \textcolor{comment}{//\ Returns\ true\ if\ request\ can\ be\ issued\ on\ downstream\ connection.}}
+\DoxyCodeLine{00174\ \ \ \textcolor{keywordtype}{bool}\ can\_push\_request(\textcolor{keyword}{const}\ \mbox{\hyperlink{classshrpx_1_1Downstream}{Downstream}}\ *downstream)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00175\ \ \ \textcolor{comment}{//\ Initiates\ the\ connection\ checking\ if\ downstream\ connection\ has}}
+\DoxyCodeLine{00176\ \ \ \textcolor{comment}{//\ been\ established\ and\ connection\ checking\ is\ required.}}
+\DoxyCodeLine{00177\ \ \ \textcolor{keywordtype}{void}\ start\_checking\_connection();}
+\DoxyCodeLine{00178\ \ \ \textcolor{comment}{//\ Resets\ connection\ check\ timer\ to\ timeout\ |t|.\ \ After\ timeout,\ we}}
+\DoxyCodeLine{00179\ \ \ \textcolor{comment}{//\ require\ connection\ checking.\ \ If\ connection\ checking\ is\ already}}
+\DoxyCodeLine{00180\ \ \ \textcolor{comment}{//\ enabled,\ this\ timeout\ is\ for\ PING\ ACK\ timeout.}}
+\DoxyCodeLine{00181\ \ \ \textcolor{keywordtype}{void}\ reset\_connection\_check\_timer(ev\_tstamp\ t);}
+\DoxyCodeLine{00182\ \ \ \textcolor{keywordtype}{void}\ reset\_connection\_check\_timer\_if\_not\_checking();}
+\DoxyCodeLine{00183\ \ \ \textcolor{comment}{//\ Signals\ that\ connection\ is\ alive.\ \ Internally}}
+\DoxyCodeLine{00184\ \ \ \textcolor{comment}{//\ reset\_connection\_check\_timer()\ is\ called.}}
+\DoxyCodeLine{00185\ \ \ \textcolor{keywordtype}{void}\ connection\_alive();}
+\DoxyCodeLine{00186\ \ \ \textcolor{comment}{//\ Change\ connection\ check\ state.}}
+\DoxyCodeLine{00187\ \ \ \textcolor{keywordtype}{void}\ set\_connection\_check\_state(ConnectionCheck\ state);}
+\DoxyCodeLine{00188\ \ \ ConnectionCheck\ get\_connection\_check\_state()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \ \ \textcolor{keywordtype}{bool}\ should\_hard\_fail()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00191\ }
+\DoxyCodeLine{00192\ \ \ \textcolor{keywordtype}{void}\ submit\_pending\_requests();}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \ \ \mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}}\ *get\_addr()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \ \ \textcolor{keyword}{const}\ std::shared\_ptr<DownstreamAddrGroup>\ \&get\_downstream\_addr\_group()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \textcolor{keywordtype}{int}\ handle\_downstream\_push\_promise(\mbox{\hyperlink{classshrpx_1_1Downstream}{Downstream}}\ *downstream,}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ promised\_stream\_id);}
+\DoxyCodeLine{00200\ \ \ \textcolor{keywordtype}{int}\ handle\_downstream\_push\_promise\_complete(\mbox{\hyperlink{classshrpx_1_1Downstream}{Downstream}}\ *downstream,}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classshrpx_1_1Downstream}{Downstream}}\ *promised\_downstream);}
+\DoxyCodeLine{00202\ }
+\DoxyCodeLine{00203\ \ \ \textcolor{comment}{//\ Returns\ number\ of\ downstream\ connections,\ including\ pushed}}
+\DoxyCodeLine{00204\ \ \ \textcolor{comment}{//\ streams.}}
+\DoxyCodeLine{00205\ \ \ \textcolor{keywordtype}{size\_t}\ get\_num\_dconns()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ \textcolor{comment}{//\ Adds\ to\ group\ scope\ http2\_avail\_freelist.}}
+\DoxyCodeLine{00208\ \ \ \textcolor{keywordtype}{void}\ add\_to\_avail\_freelist();}
+\DoxyCodeLine{00209\ \ \ \textcolor{comment}{//\ Adds\ to\ address\ scope\ http2\_extra\_freelist.}}
+\DoxyCodeLine{00210\ \ \ \textcolor{keywordtype}{void}\ add\_to\_extra\_freelist();}
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00212\ \ \ \textcolor{comment}{//\ Removes\ this\ object\ from\ any\ freelist.\ \ If\ this\ object\ is\ not}}
+\DoxyCodeLine{00213\ \ \ \textcolor{comment}{//\ linked\ from\ any\ freelist,\ this\ function\ does\ nothing.}}
+\DoxyCodeLine{00214\ \ \ \textcolor{keywordtype}{void}\ remove\_from\_freelist();}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ \ \ \textcolor{comment}{//\ Removes\ this\ object\ form\ any\ freelist,\ and\ marks\ this\ object\ as}}
+\DoxyCodeLine{00217\ \ \ \textcolor{comment}{//\ not\ schedulable.}}
+\DoxyCodeLine{00218\ \ \ \textcolor{keywordtype}{void}\ exclude\_from\_scheduling();}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ \ \ \textcolor{comment}{//\ Returns\ true\ if\ the\ maximum\ concurrency\ is\ reached.\ \ In\ other}}
+\DoxyCodeLine{00221\ \ \ \textcolor{comment}{//\ words,\ the\ number\ of\ currently\ participated\ streams\ in\ this}}
+\DoxyCodeLine{00222\ \ \ \textcolor{comment}{//\ session\ is\ equal\ or\ greater\ than\ the\ max\ concurrent\ streams\ limit}}
+\DoxyCodeLine{00223\ \ \ \textcolor{comment}{//\ advertised\ by\ server.\ \ If\ |extra|\ is\ nonzero,\ it\ is\ added\ to\ the}}
+\DoxyCodeLine{00224\ \ \ \textcolor{comment}{//\ number\ of\ current\ concurrent\ streams\ when\ comparing\ against}}
+\DoxyCodeLine{00225\ \ \ \textcolor{comment}{//\ server\ initiated\ concurrency\ limit.}}
+\DoxyCodeLine{00226\ \ \ \textcolor{keywordtype}{bool}\ max\_concurrency\_reached(\textcolor{keywordtype}{size\_t}\ extra\ =\ 0)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00227\ }
+\DoxyCodeLine{00228\ \ \ DefaultMemchunks\ *get\_request\_buf();}
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00230\ \ \ \textcolor{keywordtype}{void}\ on\_timeout();}
+\DoxyCodeLine{00231\ }
+\DoxyCodeLine{00232\ \ \ \textcolor{comment}{//\ This\ is\ called\ periodically\ using\ ev\_prepare\ watcher,\ and\ if}}
+\DoxyCodeLine{00233\ \ \ \textcolor{comment}{//\ group\_\ is\ retired\ (backend\ has\ been\ replaced),\ send\ GOAWAY\ to}}
+\DoxyCodeLine{00234\ \ \ \textcolor{comment}{//\ shutdown\ the\ connection.}}
+\DoxyCodeLine{00235\ \ \ \textcolor{keywordtype}{void}\ check\_retire();}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \ \ \textcolor{comment}{//\ Returns\ address\ used\ to\ connect\ to\ backend.\ \ Could\ be\ nullptr.}}
+\DoxyCodeLine{00238\ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ *get\_raddr()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00239\ }
+\DoxyCodeLine{00240\ \ \ \textcolor{comment}{//\ This\ is\ called\ when\ SETTINGS\ frame\ without\ ACK\ flag\ set\ is}}
+\DoxyCodeLine{00241\ \ \ \textcolor{comment}{//\ received.}}
+\DoxyCodeLine{00242\ \ \ \textcolor{keywordtype}{void}\ on\_settings\_received(\textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame);}
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00244\ \ \ \textcolor{keywordtype}{bool}\ get\_allow\_connect\_proto()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00246\ \ \ \textcolor{keyword}{using\ }ReadBuf\ =\ \mbox{\hyperlink{structnghttp2_1_1Buffer}{Buffer<8\_k>}};}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \ \ Http2Session\ *dlnext,\ *dlprev;}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00250\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00251\ \ \ \mbox{\hyperlink{structshrpx_1_1Connection}{Connection}}\ conn\_;}
+\DoxyCodeLine{00252\ \ \ DefaultMemchunks\ wb\_;}
+\DoxyCodeLine{00253\ \ \ ev\_timer\ settings\_timer\_;}
+\DoxyCodeLine{00254\ \ \ \textcolor{comment}{//\ This\ timer\ has\ 2\ purpose:\ when\ it\ first\ timeout,\ set}}
+\DoxyCodeLine{00255\ \ \ \textcolor{comment}{//\ connection\_check\_state\_\ =\ ConnectionCheck::REQUIRED.\ \ After}}
+\DoxyCodeLine{00256\ \ \ \textcolor{comment}{//\ connection\ check\ has\ started,\ this\ timer\ is\ started\ again\ and}}
+\DoxyCodeLine{00257\ \ \ \textcolor{comment}{//\ traps\ PING\ ACK\ timeout.}}
+\DoxyCodeLine{00258\ \ \ ev\_timer\ connchk\_timer\_;}
+\DoxyCodeLine{00259\ \ \ \textcolor{comment}{//\ timer\ to\ initiate\ connection.\ \ usually,\ this\ fires\ immediately.}}
+\DoxyCodeLine{00260\ \ \ ev\_timer\ initiate\_connection\_timer\_;}
+\DoxyCodeLine{00261\ \ \ ev\_prepare\ prep\_;}
+\DoxyCodeLine{00262\ \ \ \mbox{\hyperlink{structnghttp2_1_1DList}{DList<Http2DownstreamConnection>}}\ dconns\_;}
+\DoxyCodeLine{00263\ \ \ \mbox{\hyperlink{structnghttp2_1_1DList}{DList<StreamData>}}\ streams\_;}
+\DoxyCodeLine{00264\ \ \ std::function<int(Http2Session\ \&)>\ read\_,\ write\_;}
+\DoxyCodeLine{00265\ \ \ std::function<int(Http2Session\ \&,\ \textcolor{keyword}{const}\ uint8\_t\ *,\ \textcolor{keywordtype}{size\_t})>\ on\_read\_;}
+\DoxyCodeLine{00266\ \ \ std::function<int(Http2Session\ \&)>\ on\_write\_;}
+\DoxyCodeLine{00267\ \ \ \textcolor{comment}{//\ Used\ to\ parse\ the\ response\ from\ HTTP\ proxy}}
+\DoxyCodeLine{00268\ \ \ std::unique\_ptr<llhttp\_t>\ proxy\_htp\_;}
+\DoxyCodeLine{00269\ \ \ \mbox{\hyperlink{classshrpx_1_1Worker}{Worker}}\ *worker\_;}
+\DoxyCodeLine{00270\ \ \ \textcolor{comment}{//\ NULL\ if\ no\ TLS\ is\ configured}}
+\DoxyCodeLine{00271\ \ \ SSL\_CTX\ *ssl\_ctx\_;}
+\DoxyCodeLine{00272\ \ \ std::shared\_ptr<DownstreamAddrGroup>\ group\_;}
+\DoxyCodeLine{00273\ \ \ \textcolor{comment}{//\ Address\ of\ remote\ endpoint}}
+\DoxyCodeLine{00274\ \ \ \mbox{\hyperlink{structshrpx_1_1DownstreamAddr}{DownstreamAddr}}\ *addr\_;}
+\DoxyCodeLine{00275\ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session\_;}
+\DoxyCodeLine{00276\ \ \ \textcolor{comment}{//\ Actual\ remote\ address\ used\ to\ contact\ backend.\ \ This\ is\ initially}}
+\DoxyCodeLine{00277\ \ \ \textcolor{comment}{//\ nullptr,\ and\ may\ point\ to\ either\ \&addr\_-\/>addr,}}
+\DoxyCodeLine{00278\ \ \ \textcolor{comment}{//\ resolved\_addr\_.get(),\ or\ HTTP\ proxy's\ address\ structure.}}
+\DoxyCodeLine{00279\ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2_1_1Address}{Address}}\ *raddr\_;}
+\DoxyCodeLine{00280\ \ \ \textcolor{comment}{//\ Resolved\ IP\ address\ if\ dns\ parameter\ is\ used}}
+\DoxyCodeLine{00281\ \ \ std::unique\_ptr<Address>\ resolved\_addr\_;}
+\DoxyCodeLine{00282\ \ \ std::unique\_ptr<DNSQuery>\ dns\_query\_;}
+\DoxyCodeLine{00283\ \ \ Http2SessionState\ state\_;}
+\DoxyCodeLine{00284\ \ \ ConnectionCheck\ connection\_check\_state\_;}
+\DoxyCodeLine{00285\ \ \ FreelistZone\ freelist\_zone\_;}
+\DoxyCodeLine{00286\ \ \ \textcolor{comment}{//\ true\ if\ SETTINGS\ without\ ACK\ is\ received\ from\ peer.}}
+\DoxyCodeLine{00287\ \ \ \textcolor{keywordtype}{bool}\ settings\_recved\_;}
+\DoxyCodeLine{00288\ \ \ \textcolor{comment}{//\ true\ if\ peer\ enables\ RFC\ 8441\ CONNECT\ protocol.}}
+\DoxyCodeLine{00289\ \ \ \textcolor{keywordtype}{bool}\ allow\_connect\_proto\_;}
+\DoxyCodeLine{00290\ \};}
+\DoxyCodeLine{00291\ }
+\DoxyCodeLine{00292\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *create\_http2\_downstream\_callbacks();}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \}\ \textcolor{comment}{//\ namespace\ shrpx}}
+\DoxyCodeLine{00295\ }
+\DoxyCodeLine{00296\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ SHRPX\_HTTP2\_SESSION\_H}}
+
+\end{DoxyCode}

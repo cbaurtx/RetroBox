@@ -1,0 +1,19 @@
+<map id="main/include/audio.h" name="main/include/audio.h">
+<area shape="rect" id="Node000001" title="ESP32&#45;S3 audio functions to play and control http and spiffs streams." alt="" coords="236,5,376,32"/>
+<area shape="rect" id="Node000002" href="$audio_8c.html" title="ESP32&#45;S3 audio functions to play and control http and spiffs streams." alt="" coords="5,80,101,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="247,39,98,82,97,77,249,34"/>
+<area shape="rect" id="Node000003" href="$playlist_8h.html" title="Include file of playlist.c." alt="" coords="175,80,326,107"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="290,43,262,82,258,78,285,46"/>
+<area shape="rect" id="Node000004" href="$playlist_8c.html" title="Include file of playlist.c." alt="" coords="132,155,238,181"/>
+<area shape="poly" id="edge8_Node000001_Node000004" title=" " alt="" coords="219,39,191,57,166,81,160,99,163,119,179,155,174,154,157,120,155,99,161,79,188,52,224,36"/>
+<area shape="rect" id="Node000005" href="$retrobox_8c.html" title="RetroBox internet audio client." alt="" coords="307,155,418,181"/>
+<area shape="poly" id="edge9_Node000001_Node000005" title=" " alt="" coords="322,43,339,79,362,155,357,153,335,81,320,48"/>
+<area shape="rect" id="Node000006" href="$stations_8h.html" title="Include file of storage.c." alt="" coords="399,80,555,107"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="351,36,450,79,444,80,350,41"/>
+<area shape="rect" id="Node000007" href="$web__ui_8c.html" title="Module with Retrobox web interface." alt="" coords="490,155,595,181"/>
+<area shape="poly" id="edge10_Node000001_Node000007" title=" " alt="" coords="392,26,497,45,541,59,568,78,576,98,573,119,554,156,550,152,568,118,571,99,564,82,538,64,495,50,392,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="231,117,198,156,195,152,226,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="283,113,345,154,340,154,282,118"/>
+<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="447,115,383,157,381,152,442,116"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="500,116,534,155,529,153,497,121"/>
+</map>

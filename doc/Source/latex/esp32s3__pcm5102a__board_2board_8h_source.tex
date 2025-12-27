@@ -1,0 +1,84 @@
+\doxysection{board.\+h}
+\hypertarget{esp32s3__pcm5102a__board_2board_8h_source}{}\label{esp32s3__pcm5102a__board_2board_8h_source}\index{components/audioboard/esp32s3\_pcm5102a\_board/board.h@{components/audioboard/esp32s3\_pcm5102a\_board/board.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ ESPRESSIF\ MIT\ License}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2020\ <ESPRESSIF\ SYSTEMS\ (SHANGHAI)\ CO.,\ LTD>}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted\ for\ use\ on\ all\ ESPRESSIF\ SYSTEMS\ products,\ in\ which\ case,}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ it\ is\ free\ of\ charge,\ to\ any\ person\ obtaining\ a\ copy\ of\ this\ software\ and\ associated}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ documentation\ files\ (the\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,\ distribute,\ sublicense,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ to\ do\ so,\ subject\ to\ the\ following\ conditions:}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be\ included\ in\ all\ copies\ or}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,\ EXPRESS\ OR}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF\ MERCHANTABILITY,\ FITNESS}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ FOR\ A\ PARTICULAR\ PURPOSE\ AND\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ COPYRIGHT\ HOLDERS\ BE\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ IN\ AN\ ACTION\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ CONNECTION\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ \_AUDIO\_BOARD\_H\_}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ \_AUDIO\_BOARD\_H\_}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}audio\_hal.h"{}}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}board\_hal.h"{}}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ "{}board\_def.h"{}}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}board\_pins\_config.h"{}}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ "{}esp\_peripherals.h"{}}}
+\DoxyCodeLine{00033\ \textcolor{comment}{//\ \#include\ "{}periph\_sdcard.h"{}}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00037\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#define\ CODEC\_INPUT\_ESP32\ \ \ \ \ \ \ 0}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#define\ CODEC\_INPUT\_EXTERNAL\ \ \ \ 1}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00047\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structaudio__board__handle}{audio\_board\_handle}}\ \{}
+\DoxyCodeLine{00048\ \ \ \ \ audio\_hal\_handle\_t\ \mbox{\hyperlink{structaudio__board__handle_a827dbdfe01bc2955124b0675d8498102}{audio\_hal}};\ \ \ \ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//\ audio\_hal\_handle\_t\ NULL\ adc\_hal;\ \ \ \ \ \ /*!<\ adc\ hardware\ abstract\ layer\ handle\ */}}
+\DoxyCodeLine{00050\ \};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structaudio__board__handle}{audio\_board\_handle}}\ *audio\_board\_handle\_t;}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ audio\_board\_handle\_t\ audio\_board\_init(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00061\ audio\_hal\_handle\_t\ audio\_board\_codec\_init(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00068\ \textcolor{comment}{//\ audio\_hal\_handle\_t\ audio\_board\_adc\_init(void);}}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{//\ esp\_err\_t\ audio\_board\_key\_init(esp\_periph\_set\_handle\_t\ set);}}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00090\ \textcolor{comment}{//\ esp\_err\_t\ audio\_board\_sdcard\_init(esp\_periph\_set\_handle\_t\ set,\ periph\_sdcard\_mode\_t\ mode);}}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00097\ audio\_board\_handle\_t\ audio\_board\_get\_handle(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00107\ esp\_err\_t\ audio\_board\_deinit(audio\_board\_handle\_t\ audio\_board);}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00117\ esp\_err\_t\ audio\_board\_switch\_i2s\ (int8\_t\ i2s\_source);}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00129\ esp\_err\_t\ audio\_board\_codec\_input\ (int8\_t\ source);}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00138\ esp\_err\_t\ audio\_board\_codec\_input\_toogle\ (\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00142\ \}}
+\DoxyCodeLine{00143\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

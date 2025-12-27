@@ -1,0 +1,89 @@
+\doxysection{audio.\+h}
+\hypertarget{audio_8h_source}{}\label{audio_8h_source}\index{main/include/audio.h@{main/include/audio.h}}
+\mbox{\hyperlink{audio_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#ifndef\ AUDIO\_H}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#define\ AUDIO\_H}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <esp\_err.h>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ "{}audio\_pipeline.h"{}}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ "{}board.h"{}}}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#define\ MAX\_RETRIES\ 5}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{enum}\ \mbox{\hyperlink{audio_8h_a5f40fc6d4f121ce53c5fbd81a2da5ec6}{link\_patterns}}\ \{none,\ spif,\ aac,\ flc,\ mp3,\ ogg\};}
+\DoxyCodeLine{00035\ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *link\_pattern\_select[]\ =\ \{\textcolor{stringliteral}{"{}ACC"{}},\ \textcolor{stringliteral}{"{}FLAC"{}},\ \textcolor{stringliteral}{"{}MP3"{}},\ \textcolor{stringliteral}{"{}OGG"{}}\};}
+\DoxyCodeLine{00036\ \textcolor{keyword}{enum}\ stream\_types\ \{http,\ https,\ spiffs\};}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#define\ MAX\_NUM\_URIS\ 5\ \ }\textcolor{comment}{//\ maximum\ number\ of\ URIs\ read\ from\ a\ playlist}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{comment}{//\ Struct\ for\ all\ the\ information\ we\ need\ on\ a\ stream}}
+\DoxyCodeLine{00041\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structstream__t}{stream\_t}}\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{char}\ name[16];}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{char}\ title[16];}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordtype}{char}\ uri[MAX\_NUM\_URIS][128];}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{bool}\ via\_playlist;}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keyword}{enum}\ stream\_types\ stream\_type;}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keyword}{enum}\ link\_patterns\ link\_pattern;}
+\DoxyCodeLine{00048\ \}\ \mbox{\hyperlink{structstream__t}{stream\_t}};}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00060\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a384fd7b6973e5a2c8811e09316e901ff}{audio\_init}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00068\ audio\_pipeline\_handle\_t\ \mbox{\hyperlink{audio_8h_a3eaf47217ea3dfea1db7ceb7a02ffe1f}{audio\_get\_pipeline}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00081\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_adcbd162c0032aec0d48424ae7c186d0a}{audio\_relink}}(\textcolor{keyword}{enum}\ \mbox{\hyperlink{audio_8h_a5f40fc6d4f121ce53c5fbd81a2da5ec6}{link\_patterns}}\ pattern,\ audio\_event\_iface\_handle\_t\ evt);}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00093\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a262a976257eacb07a1bc7b5134c7fadf}{audio\_unlink}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00104\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a7e13723b5b51e22fe3f2adcd716d8b5e}{audio\_std\_sample\_rate}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00116\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a7a42c6a8ca116284256278bbce745dac}{audio\_set\_uri}}(\textcolor{keywordtype}{char}\ *uri);}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00125\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_ae10f947930ca69512cb24e0d60cb18f9}{audio\_start}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00137\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_afb57d3123745f454e0251d326b245110}{audio\_http\_restart}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00146\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_afd3cc838ba9641b03b09493498d3bec1}{audio\_pause}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00147\ }
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00154\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_abd8e63ba3a7fbbacc4455eb53d364f6a}{audio\_stop}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00164\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_af97669e3472d93b64fe954af54f28728}{audio\_terminate}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ }
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00169\ esp\_err\_t\ audio\_toggle\_codec\_input(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00179\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a0319842a2b089c94368fe23b900ab47d}{audio\_set\_vol}}(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ volume);}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00189\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_aea325001b63a5ede37190028f03e6195}{audio\_get\_vol}}(\textcolor{keywordtype}{int}\ *volume);}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ }
+\DoxyCodeLine{00199\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a261591a446c56da7b007828e34d004bb}{audio\_set\_mute}}(\textcolor{keywordtype}{bool}\ mute);}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00209\ esp\_err\_t\ \mbox{\hyperlink{audio_8h_a5ee3f002bf74b9137e515c7d71ebbd28}{audio\_toggle\_mute}}();}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00219\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{audio_8h_aaab5c86ac4ef62bbb29cf384a847e757}{handle\_audio\_info\_event}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00221\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

@@ -1,0 +1,7 @@
+<map id="components/peripherals/i2c_rot_btn/i2c_rot_btn.h" name="components/peripherals/i2c_rot_btn/i2c_rot_btn.h">
+<area shape="rect" id="Node000001" title="Include file of i2c_rot_btn ESP32&#45;S3 component." alt="" coords="87,5,255,48"/>
+<area shape="rect" id="Node000002" href="$i2c__rot__btn_8c.html" title="ESP32&#45;S3 adf component of i2c_rot_btn." alt="" coords="5,96,174,139"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="144,58,110,98,107,94,139,61"/>
+<area shape="rect" id="Node000003" href="$retrobox_8c.html" title="RetroBox internet audio client." alt="" coords="198,104,309,131"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="202,57,244,104,239,103,199,62"/>
+</map>

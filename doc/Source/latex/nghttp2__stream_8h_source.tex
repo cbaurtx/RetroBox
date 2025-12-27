@@ -1,0 +1,447 @@
+\doxysection{nghttp2\+\_\+stream.\+h}
+\hypertarget{nghttp2__stream_8h_source}{}\label{nghttp2__stream_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/lib/nghttp2\_stream.h@{managed\_components/espressif\_\_nghttp/nghttp2/lib/nghttp2\_stream.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2012\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_STREAM\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ NGHTTP2\_STREAM\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#ifdef\ HAVE\_CONFIG\_H}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#\ \ include\ <config.h>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ HAVE\_CONFIG\_H\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <nghttp2/nghttp2.h>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}nghttp2\_outbound\_item.h"{}}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ "{}nghttp2\_map.h"{}}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ "{}nghttp2\_pq.h"{}}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ "{}nghttp2\_int.h"{}}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ If\ local\ peer\ is\ stream\ initiator:}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_OPENING\ :\ upon\ sending\ request\ HEADERS}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_OPENED\ :\ upon\ receiving\ response\ HEADERS}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_CLOSING\ :\ upon\ queuing\ RST\_STREAM}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ *\ If\ remote\ peer\ is\ stream\ initiator:}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_OPENING\ :\ upon\ receiving\ request\ HEADERS}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_OPENED\ :\ upon\ sending\ response\ HEADERS}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_CLOSING\ :\ upon\ queuing\ RST\_STREAM}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00049\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00050\ \ \ \textcolor{comment}{/*\ Initial\ state\ */}}
+\DoxyCodeLine{00051\ \ \ NGHTTP2\_STREAM\_INITIAL,}
+\DoxyCodeLine{00052\ \ \ \textcolor{comment}{/*\ For\ stream\ initiator:\ request\ HEADERS\ has\ been\ sent,\ but\ response}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ HEADERS\ has\ not\ been\ received\ yet.\ \ For\ receiver:\ request\ HEADERS}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ has\ been\ received,\ but\ it\ does\ not\ send\ response\ HEADERS\ yet.\ */}}
+\DoxyCodeLine{00055\ \ \ NGHTTP2\_STREAM\_OPENING,}
+\DoxyCodeLine{00056\ \ \ \textcolor{comment}{/*\ For\ stream\ initiator:\ response\ HEADERS\ is\ received.\ For\ receiver:}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ response\ HEADERS\ is\ sent.\ */}}
+\DoxyCodeLine{00058\ \ \ NGHTTP2\_STREAM\_OPENED,}
+\DoxyCodeLine{00059\ \ \ \textcolor{comment}{/*\ RST\_STREAM\ is\ received,\ but\ somehow\ we\ need\ to\ keep\ stream\ in}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ \ \ \ \ memory.\ */}}
+\DoxyCodeLine{00061\ \ \ NGHTTP2\_STREAM\_CLOSING,}
+\DoxyCodeLine{00062\ \ \ \textcolor{comment}{/*\ PUSH\_PROMISE\ is\ received\ or\ sent\ */}}
+\DoxyCodeLine{00063\ \ \ NGHTTP2\_STREAM\_RESERVED,}
+\DoxyCodeLine{00064\ \ \ \textcolor{comment}{/*\ Stream\ is\ created\ in\ this\ state\ if\ it\ is\ used\ as\ anchor\ in}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ dependency\ tree.\ */}}
+\DoxyCodeLine{00066\ \ \ NGHTTP2\_STREAM\_IDLE}
+\DoxyCodeLine{00067\ \}\ nghttp2\_stream\_state;}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00070\ \ \ NGHTTP2\_SHUT\_NONE\ =\ 0,}
+\DoxyCodeLine{00071\ \ \ \textcolor{comment}{/*\ Indicates\ further\ receptions\ will\ be\ disallowed.\ */}}
+\DoxyCodeLine{00072\ \ \ NGHTTP2\_SHUT\_RD\ =\ 0x01,}
+\DoxyCodeLine{00073\ \ \ \textcolor{comment}{/*\ Indicates\ further\ transmissions\ will\ be\ disallowed.\ */}}
+\DoxyCodeLine{00074\ \ \ NGHTTP2\_SHUT\_WR\ =\ 0x02,}
+\DoxyCodeLine{00075\ \ \ \textcolor{comment}{/*\ Indicates\ both\ further\ receptions\ and\ transmissions\ will\ be}}
+\DoxyCodeLine{00076\ \textcolor{comment}{\ \ \ \ \ disallowed.\ */}}
+\DoxyCodeLine{00077\ \ \ NGHTTP2\_SHUT\_RDWR\ =\ NGHTTP2\_SHUT\_RD\ |\ NGHTTP2\_SHUT\_WR}
+\DoxyCodeLine{00078\ \}\ nghttp2\_shut\_flag;}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00081\ \ \ NGHTTP2\_STREAM\_FLAG\_NONE\ =\ 0,}
+\DoxyCodeLine{00082\ \ \ \textcolor{comment}{/*\ Indicates\ that\ this\ stream\ is\ pushed\ stream\ and\ not\ opened}}
+\DoxyCodeLine{00083\ \textcolor{comment}{\ \ \ \ \ yet.\ */}}
+\DoxyCodeLine{00084\ \ \ NGHTTP2\_STREAM\_FLAG\_PUSH\ =\ 0x01,}
+\DoxyCodeLine{00085\ \ \ \textcolor{comment}{/*\ Indicates\ that\ this\ stream\ was\ closed\ */}}
+\DoxyCodeLine{00086\ \ \ NGHTTP2\_STREAM\_FLAG\_CLOSED\ =\ 0x02,}
+\DoxyCodeLine{00087\ \ \ \textcolor{comment}{/*\ Indicates\ the\ item\ is\ deferred\ due\ to\ flow\ control.\ */}}
+\DoxyCodeLine{00088\ \ \ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_FLOW\_CONTROL\ =\ 0x04,}
+\DoxyCodeLine{00089\ \ \ \textcolor{comment}{/*\ Indicates\ the\ item\ is\ deferred\ by\ user\ callback\ */}}
+\DoxyCodeLine{00090\ \ \ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_USER\ =\ 0x08,}
+\DoxyCodeLine{00091\ \ \ \textcolor{comment}{/*\ bitwise\ OR\ of\ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_FLOW\_CONTROL\ and}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_USER.\ */}}
+\DoxyCodeLine{00093\ \ \ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_ALL\ =\ 0x0c,}
+\DoxyCodeLine{00094\ \ \ \textcolor{comment}{/*\ Indicates\ that\ this\ stream\ is\ not\ subject\ to\ RFC7540}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ priorities\ scheme.\ */}}
+\DoxyCodeLine{00096\ \ \ NGHTTP2\_STREAM\_FLAG\_NO\_RFC7540\_PRIORITIES\ =\ 0x10,}
+\DoxyCodeLine{00097\ \ \ \textcolor{comment}{/*\ Ignore\ client\ RFC\ 9218\ priority\ signal.\ */}}
+\DoxyCodeLine{00098\ \ \ NGHTTP2\_STREAM\_FLAG\_IGNORE\_CLIENT\_PRIORITIES\ =\ 0x20,}
+\DoxyCodeLine{00099\ \ \ \textcolor{comment}{/*\ Indicates\ that\ RFC\ 9113\ leading\ and\ trailing\ white\ spaces}}
+\DoxyCodeLine{00100\ \textcolor{comment}{\ \ \ \ \ validation\ against\ a\ field\ value\ is\ not\ performed.\ */}}
+\DoxyCodeLine{00101\ \ \ NGHTTP2\_STREAM\_FLAG\_NO\_RFC9113\_LEADING\_AND\_TRAILING\_WS\_VALIDATION\ =\ 0x40,}
+\DoxyCodeLine{00102\ \}\ nghttp2\_stream\_flag;}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ \textcolor{comment}{/*\ HTTP\ related\ flags\ to\ enforce\ HTTP\ semantics\ */}}
+\DoxyCodeLine{00105\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00106\ \ \ NGHTTP2\_HTTP\_FLAG\_NONE\ =\ 0,}
+\DoxyCodeLine{00107\ \ \ \textcolor{comment}{/*\ header\ field\ seen\ so\ far\ */}}
+\DoxyCodeLine{00108\ \ \ NGHTTP2\_HTTP\_FLAG\_\_AUTHORITY\ =\ 1,}
+\DoxyCodeLine{00109\ \ \ NGHTTP2\_HTTP\_FLAG\_\_PATH\ =\ 1\ <<\ 1,}
+\DoxyCodeLine{00110\ \ \ NGHTTP2\_HTTP\_FLAG\_\_METHOD\ =\ 1\ <<\ 2,}
+\DoxyCodeLine{00111\ \ \ NGHTTP2\_HTTP\_FLAG\_\_SCHEME\ =\ 1\ <<\ 3,}
+\DoxyCodeLine{00112\ \ \ \textcolor{comment}{/*\ host\ is\ not\ pseudo\ header,\ but\ we\ require\ either\ host\ or}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ :authority\ */}}
+\DoxyCodeLine{00114\ \ \ NGHTTP2\_HTTP\_FLAG\_HOST\ =\ 1\ <<\ 4,}
+\DoxyCodeLine{00115\ \ \ NGHTTP2\_HTTP\_FLAG\_\_STATUS\ =\ 1\ <<\ 5,}
+\DoxyCodeLine{00116\ \ \ \textcolor{comment}{/*\ required\ header\ fields\ for\ HTTP\ request\ except\ for\ CONNECT}}
+\DoxyCodeLine{00117\ \textcolor{comment}{\ \ \ \ \ method.\ */}}
+\DoxyCodeLine{00118\ \ \ NGHTTP2\_HTTP\_FLAG\_REQ\_HEADERS\ =\ NGHTTP2\_HTTP\_FLAG\_\_METHOD\ |}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ NGHTTP2\_HTTP\_FLAG\_\_PATH\ |}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ NGHTTP2\_HTTP\_FLAG\_\_SCHEME,}
+\DoxyCodeLine{00121\ \ \ NGHTTP2\_HTTP\_FLAG\_PSEUDO\_HEADER\_DISALLOWED\ =\ 1\ <<\ 6,}
+\DoxyCodeLine{00122\ \ \ \textcolor{comment}{/*\ HTTP\ method\ flags\ */}}
+\DoxyCodeLine{00123\ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_CONNECT\ =\ 1\ <<\ 7,}
+\DoxyCodeLine{00124\ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_HEAD\ =\ 1\ <<\ 8,}
+\DoxyCodeLine{00125\ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_OPTIONS\ =\ 1\ <<\ 9,}
+\DoxyCodeLine{00126\ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_UPGRADE\_WORKAROUND\ =\ 1\ <<\ 10,}
+\DoxyCodeLine{00127\ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_ALL\ =\ NGHTTP2\_HTTP\_FLAG\_METH\_CONNECT\ |}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_HEAD\ |}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_OPTIONS\ |}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ NGHTTP2\_HTTP\_FLAG\_METH\_UPGRADE\_WORKAROUND,}
+\DoxyCodeLine{00131\ \ \ \textcolor{comment}{/*\ :path\ category\ */}}
+\DoxyCodeLine{00132\ \ \ \textcolor{comment}{/*\ path\ starts\ with\ "{}/"{}\ */}}
+\DoxyCodeLine{00133\ \ \ NGHTTP2\_HTTP\_FLAG\_PATH\_REGULAR\ =\ 1\ <<\ 11,}
+\DoxyCodeLine{00134\ \ \ \textcolor{comment}{/*\ path\ "{}*"{}\ */}}
+\DoxyCodeLine{00135\ \ \ NGHTTP2\_HTTP\_FLAG\_PATH\_ASTERISK\ =\ 1\ <<\ 12,}
+\DoxyCodeLine{00136\ \ \ \textcolor{comment}{/*\ scheme\ */}}
+\DoxyCodeLine{00137\ \ \ \textcolor{comment}{/*\ "{}http"{}\ or\ "{}https"{}\ scheme\ */}}
+\DoxyCodeLine{00138\ \ \ NGHTTP2\_HTTP\_FLAG\_SCHEME\_HTTP\ =\ 1\ <<\ 13,}
+\DoxyCodeLine{00139\ \ \ \textcolor{comment}{/*\ set\ if\ final\ response\ is\ expected\ */}}
+\DoxyCodeLine{00140\ \ \ NGHTTP2\_HTTP\_FLAG\_EXPECT\_FINAL\_RESPONSE\ =\ 1\ <<\ 14,}
+\DoxyCodeLine{00141\ \ \ NGHTTP2\_HTTP\_FLAG\_\_PROTOCOL\ =\ 1\ <<\ 15,}
+\DoxyCodeLine{00142\ \ \ \textcolor{comment}{/*\ set\ if\ priority\ header\ field\ is\ received\ */}}
+\DoxyCodeLine{00143\ \ \ NGHTTP2\_HTTP\_FLAG\_PRIORITY\ =\ 1\ <<\ 16,}
+\DoxyCodeLine{00144\ \ \ \textcolor{comment}{/*\ set\ if\ an\ error\ is\ encountered\ while\ parsing\ priority\ header}}
+\DoxyCodeLine{00145\ \textcolor{comment}{\ \ \ \ \ field\ */}}
+\DoxyCodeLine{00146\ \ \ NGHTTP2\_HTTP\_FLAG\_BAD\_PRIORITY\ =\ 1\ <<\ 17,}
+\DoxyCodeLine{00147\ \}\ nghttp2\_http\_flag;}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ \{}
+\DoxyCodeLine{00150\ \ \ \textcolor{comment}{/*\ Entry\ for\ dep\_prev-\/>obq\ */}}
+\DoxyCodeLine{00151\ \ \ \mbox{\hyperlink{structnghttp2__pq__entry}{nghttp2\_pq\_entry}}\ pq\_entry;}
+\DoxyCodeLine{00152\ \ \ \textcolor{comment}{/*\ Priority\ Queue\ storing\ direct\ descendant\ (nghttp2\_stream).\ \ Only}}
+\DoxyCodeLine{00153\ \textcolor{comment}{\ \ \ \ \ streams\ which\ itself\ has\ some\ data\ to\ send,\ or\ has\ a\ descendant}}
+\DoxyCodeLine{00154\ \textcolor{comment}{\ \ \ \ \ which\ has\ some\ data\ to\ sent.\ */}}
+\DoxyCodeLine{00155\ \ \ \mbox{\hyperlink{structnghttp2__pq}{nghttp2\_pq}}\ obq;}
+\DoxyCodeLine{00156\ \ \ \textcolor{comment}{/*\ Content-\/Length\ of\ request/response\ body.\ \ -\/1\ if\ unknown.\ */}}
+\DoxyCodeLine{00157\ \ \ int64\_t\ content\_length;}
+\DoxyCodeLine{00158\ \ \ \textcolor{comment}{/*\ Received\ body\ so\ far\ */}}
+\DoxyCodeLine{00159\ \ \ int64\_t\ recv\_content\_length;}
+\DoxyCodeLine{00160\ \ \ \textcolor{comment}{/*\ Base\ last\_cycle\ for\ direct\ descendent\ streams.\ */}}
+\DoxyCodeLine{00161\ \ \ uint64\_t\ descendant\_last\_cycle;}
+\DoxyCodeLine{00162\ \ \ \textcolor{comment}{/*\ Next\ scheduled\ time\ to\ sent\ item\ */}}
+\DoxyCodeLine{00163\ \ \ uint64\_t\ cycle;}
+\DoxyCodeLine{00164\ \ \ \textcolor{comment}{/*\ Next\ seq\ used\ for\ direct\ descendant\ streams\ */}}
+\DoxyCodeLine{00165\ \ \ uint64\_t\ descendant\_next\_seq;}
+\DoxyCodeLine{00166\ \ \ \textcolor{comment}{/*\ Secondary\ key\ for\ prioritization\ to\ break\ a\ tie\ for\ cycle.\ \ This}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ value\ is\ monotonically\ increased\ for\ single\ parent\ stream.\ */}}
+\DoxyCodeLine{00168\ \ \ uint64\_t\ seq;}
+\DoxyCodeLine{00169\ \ \ \textcolor{comment}{/*\ pointers\ to\ form\ dependency\ tree.\ \ If\ multiple\ streams\ depend\ on}}
+\DoxyCodeLine{00170\ \textcolor{comment}{\ \ \ \ \ a\ stream,\ only\ one\ stream\ (left\ most)\ has\ non-\/NULL\ dep\_prev\ which}}
+\DoxyCodeLine{00171\ \textcolor{comment}{\ \ \ \ \ points\ to\ the\ stream\ it\ depends\ on.\ The\ remaining\ streams\ are}}
+\DoxyCodeLine{00172\ \textcolor{comment}{\ \ \ \ \ linked\ using\ sib\_prev\ and\ sib\_next.\ \ The\ stream\ which\ has}}
+\DoxyCodeLine{00173\ \textcolor{comment}{\ \ \ \ \ non-\/NULL\ dep\_prev\ always\ NULL\ sib\_prev.\ \ The\ right\ most\ stream}}
+\DoxyCodeLine{00174\ \textcolor{comment}{\ \ \ \ \ has\ NULL\ sib\_next.\ \ If\ this\ stream\ is\ a\ root\ of\ dependency\ tree,}}
+\DoxyCodeLine{00175\ \textcolor{comment}{\ \ \ \ \ dep\_prev\ and\ sib\_prev\ are\ NULL.\ */}}
+\DoxyCodeLine{00176\ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *dep\_prev,\ *dep\_next;}
+\DoxyCodeLine{00177\ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *sib\_prev,\ *sib\_next;}
+\DoxyCodeLine{00178\ \ \ \textcolor{comment}{/*\ When\ stream\ is\ kept\ after\ closure,\ it\ may\ be\ kept\ in\ doubly}}
+\DoxyCodeLine{00179\ \textcolor{comment}{\ \ \ \ \ linked\ list\ pointed\ by\ nghttp2\_session\ closed\_stream\_head.}}
+\DoxyCodeLine{00180\ \textcolor{comment}{\ \ \ \ \ closed\_next\ points\ to\ the\ next\ stream\ object\ if\ it\ is\ the\ element}}
+\DoxyCodeLine{00181\ \textcolor{comment}{\ \ \ \ \ of\ the\ list.\ */}}
+\DoxyCodeLine{00182\ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *closed\_prev,\ *closed\_next;}
+\DoxyCodeLine{00183\ \ \ \textcolor{comment}{/*\ The\ arbitrary\ data\ provided\ by\ user\ for\ this\ stream.\ */}}
+\DoxyCodeLine{00184\ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data;}
+\DoxyCodeLine{00185\ \ \ \textcolor{comment}{/*\ Item\ to\ send\ */}}
+\DoxyCodeLine{00186\ \ \ \mbox{\hyperlink{structnghttp2__outbound__item}{nghttp2\_outbound\_item}}\ *item;}
+\DoxyCodeLine{00187\ \ \ \textcolor{comment}{/*\ Last\ written\ length\ of\ frame\ payload\ */}}
+\DoxyCodeLine{00188\ \ \ \textcolor{keywordtype}{size\_t}\ last\_writelen;}
+\DoxyCodeLine{00189\ \ \ \textcolor{comment}{/*\ stream\ ID\ */}}
+\DoxyCodeLine{00190\ \ \ int32\_t\ stream\_id;}
+\DoxyCodeLine{00191\ \ \ \textcolor{comment}{/*\ Current\ remote\ window\ size.\ This\ value\ is\ computed\ against\ the}}
+\DoxyCodeLine{00192\ \textcolor{comment}{\ \ \ \ \ current\ initial\ window\ size\ of\ remote\ endpoint.\ */}}
+\DoxyCodeLine{00193\ \ \ int32\_t\ remote\_window\_size;}
+\DoxyCodeLine{00194\ \ \ \textcolor{comment}{/*\ Keep\ track\ of\ the\ number\ of\ bytes\ received\ without}}
+\DoxyCodeLine{00195\ \textcolor{comment}{\ \ \ \ \ WINDOW\_UPDATE.\ This\ could\ be\ negative\ after\ submitting\ negative}}
+\DoxyCodeLine{00196\ \textcolor{comment}{\ \ \ \ \ value\ to\ WINDOW\_UPDATE\ */}}
+\DoxyCodeLine{00197\ \ \ int32\_t\ recv\_window\_size;}
+\DoxyCodeLine{00198\ \ \ \textcolor{comment}{/*\ The\ number\ of\ bytes\ consumed\ by\ the\ application\ and\ now\ is}}
+\DoxyCodeLine{00199\ \textcolor{comment}{\ \ \ \ \ subject\ to\ WINDOW\_UPDATE.\ \ This\ is\ only\ used\ when\ auto}}
+\DoxyCodeLine{00200\ \textcolor{comment}{\ \ \ \ \ WINDOW\_UPDATE\ is\ turned\ off.\ */}}
+\DoxyCodeLine{00201\ \ \ int32\_t\ consumed\_size;}
+\DoxyCodeLine{00202\ \ \ \textcolor{comment}{/*\ The\ amount\ of\ recv\_window\_size\ cut\ using\ submitting\ negative}}
+\DoxyCodeLine{00203\ \textcolor{comment}{\ \ \ \ \ value\ to\ WINDOW\_UPDATE\ */}}
+\DoxyCodeLine{00204\ \ \ int32\_t\ recv\_reduction;}
+\DoxyCodeLine{00205\ \ \ \textcolor{comment}{/*\ window\ size\ for\ local\ flow\ control.\ It\ is\ initially\ set\ to}}
+\DoxyCodeLine{00206\ \textcolor{comment}{\ \ \ \ \ NGHTTP2\_INITIAL\_WINDOW\_SIZE\ and\ could\ be\ increased/decreased\ by}}
+\DoxyCodeLine{00207\ \textcolor{comment}{\ \ \ \ \ submitting\ WINDOW\_UPDATE.\ See\ nghttp2\_submit\_window\_update().\ */}}
+\DoxyCodeLine{00208\ \ \ int32\_t\ local\_window\_size;}
+\DoxyCodeLine{00209\ \ \ \textcolor{comment}{/*\ weight\ of\ this\ stream\ */}}
+\DoxyCodeLine{00210\ \ \ int32\_t\ weight;}
+\DoxyCodeLine{00211\ \ \ \textcolor{comment}{/*\ This\ is\ unpaid\ penalty\ (offset)\ when\ calculating\ cycle.\ */}}
+\DoxyCodeLine{00212\ \ \ uint32\_t\ pending\_penalty;}
+\DoxyCodeLine{00213\ \ \ \textcolor{comment}{/*\ sum\ of\ weight\ of\ direct\ descendants\ */}}
+\DoxyCodeLine{00214\ \ \ int32\_t\ sum\_dep\_weight;}
+\DoxyCodeLine{00215\ \ \ nghttp2\_stream\_state\ state;}
+\DoxyCodeLine{00216\ \ \ \textcolor{comment}{/*\ status\ code\ from\ remote\ server\ */}}
+\DoxyCodeLine{00217\ \ \ int16\_t\ status\_code;}
+\DoxyCodeLine{00218\ \ \ \textcolor{comment}{/*\ Bitwise\ OR\ of\ zero\ or\ more\ nghttp2\_http\_flag\ values\ */}}
+\DoxyCodeLine{00219\ \ \ uint32\_t\ http\_flags;}
+\DoxyCodeLine{00220\ \ \ \textcolor{comment}{/*\ This\ is\ bitwise-\/OR\ of\ 0\ or\ more\ of\ nghttp2\_stream\_flag.\ */}}
+\DoxyCodeLine{00221\ \ \ uint8\_t\ flags;}
+\DoxyCodeLine{00222\ \ \ \textcolor{comment}{/*\ Bitwise\ OR\ of\ zero\ or\ more\ nghttp2\_shut\_flag\ values\ */}}
+\DoxyCodeLine{00223\ \ \ uint8\_t\ shut\_flags;}
+\DoxyCodeLine{00224\ \ \ \textcolor{comment}{/*\ Nonzero\ if\ this\ stream\ has\ been\ queued\ to\ stream\ pointed\ by}}
+\DoxyCodeLine{00225\ \textcolor{comment}{\ \ \ \ \ dep\_prev.\ \ We\ maintain\ the\ invariant\ that\ if\ a\ stream\ is\ queued,}}
+\DoxyCodeLine{00226\ \textcolor{comment}{\ \ \ \ \ then\ its\ ancestors,\ except\ for\ root,\ are\ also\ queued.\ \ This}}
+\DoxyCodeLine{00227\ \textcolor{comment}{\ \ \ \ \ invariant\ may\ break\ in\ fatal\ error\ condition.\ */}}
+\DoxyCodeLine{00228\ \ \ uint8\_t\ queued;}
+\DoxyCodeLine{00229\ \ \ \textcolor{comment}{/*\ This\ flag\ is\ used\ to\ reduce\ excessive\ queuing\ of\ WINDOW\_UPDATE\ to}}
+\DoxyCodeLine{00230\ \textcolor{comment}{\ \ \ \ \ this\ stream.\ \ The\ nonzero\ does\ not\ necessarily\ mean\ WINDOW\_UPDATE}}
+\DoxyCodeLine{00231\ \textcolor{comment}{\ \ \ \ \ is\ not\ queued.\ */}}
+\DoxyCodeLine{00232\ \ \ uint8\_t\ window\_update\_queued;}
+\DoxyCodeLine{00233\ \ \ \textcolor{comment}{/*\ extpri\ is\ a\ stream\ priority\ produced\ by\ nghttp2\_extpri\_to\_uint8}}
+\DoxyCodeLine{00234\ \textcolor{comment}{\ \ \ \ \ used\ by\ RFC\ 9218\ extensible\ priorities.\ */}}
+\DoxyCodeLine{00235\ \ \ uint8\_t\ extpri;}
+\DoxyCodeLine{00236\ \ \ \textcolor{comment}{/*\ http\_extpri\ is\ a\ stream\ priority\ received\ in\ HTTP\ request\ header}}
+\DoxyCodeLine{00237\ \textcolor{comment}{\ \ \ \ \ fields\ and\ produced\ by\ nghttp2\_extpri\_to\_uint8.\ */}}
+\DoxyCodeLine{00238\ \ \ uint8\_t\ http\_extpri;}
+\DoxyCodeLine{00239\ \};}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_init(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,\ nghttp2\_stream\_state\ initial\_state,}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ weight,\ int32\_t\ remote\_initial\_window\_size,}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ local\_initial\_window\_size,}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data,\ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem);}
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_free(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00249\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00250\ \textcolor{comment}{\ *\ Disallow\ either\ further\ receptions\ or\ transmissions,\ or\ both.}}
+\DoxyCodeLine{00251\ \textcolor{comment}{\ *\ |flag|\ is\ bitwise\ OR\ of\ one\ or\ more\ of\ nghttp2\_shut\_flag.}}
+\DoxyCodeLine{00252\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00253\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_shutdown(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ nghttp2\_shut\_flag\ flag);}
+\DoxyCodeLine{00254\ }
+\DoxyCodeLine{00255\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00256\ \textcolor{comment}{\ *\ Defer\ |stream-\/>item|.\ \ We\ won't\ call\ this\ function\ in\ the\ situation}}
+\DoxyCodeLine{00257\ \textcolor{comment}{\ *\ where\ |stream-\/>item|\ ==\ NULL.\ \ The\ |flags|\ is\ bitwise\ OR\ of\ zero\ or}}
+\DoxyCodeLine{00258\ \textcolor{comment}{\ *\ more\ of\ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_USER\ and}}
+\DoxyCodeLine{00259\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_FLOW\_CONTROL.\ \ The\ |flags|\ indicates}}
+\DoxyCodeLine{00260\ \textcolor{comment}{\ *\ the\ reason\ of\ this\ action.}}
+\DoxyCodeLine{00261\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00262\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_defer\_item(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ uint8\_t\ flags);}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00264\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00265\ \textcolor{comment}{\ *\ Put\ back\ deferred\ data\ in\ this\ stream\ to\ active\ state.\ \ The\ |flags|}}
+\DoxyCodeLine{00266\ \textcolor{comment}{\ *\ are\ one\ or\ more\ of\ bitwise\ OR\ of\ the\ following\ values:}}
+\DoxyCodeLine{00267\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_USER\ and}}
+\DoxyCodeLine{00268\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_FLAG\_DEFERRED\_FLOW\_CONTROL\ and\ given\ masks\ are}}
+\DoxyCodeLine{00269\ \textcolor{comment}{\ *\ cleared\ if\ they\ are\ set.\ \ So\ even\ if\ this\ function\ is\ called,\ if}}
+\DoxyCodeLine{00270\ \textcolor{comment}{\ *\ one\ of\ flag\ is\ still\ set,\ data\ does\ not\ become\ active.}}
+\DoxyCodeLine{00271\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00272\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00273\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00274\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00275\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00276\ \textcolor{comment}{\ *\ \ \ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00277\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00278\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_resume\_deferred\_item(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ uint8\_t\ flags);}
+\DoxyCodeLine{00279\ }
+\DoxyCodeLine{00280\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00281\ \textcolor{comment}{\ *\ Returns\ nonzero\ if\ item\ is\ deferred\ by\ whatever\ reason.}}
+\DoxyCodeLine{00282\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00283\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_check\_deferred\_item(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00284\ }
+\DoxyCodeLine{00285\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00286\ \textcolor{comment}{\ *\ Returns\ nonzero\ if\ item\ is\ deferred\ by\ flow\ control.}}
+\DoxyCodeLine{00287\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00288\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_check\_deferred\_by\_flow\_control(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00289\ }
+\DoxyCodeLine{00290\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00291\ \textcolor{comment}{\ *\ Updates\ the\ remote\ window\ size\ with\ the\ new\ value}}
+\DoxyCodeLine{00292\ \textcolor{comment}{\ *\ |new\_initial\_window\_size|.\ The\ |old\_initial\_window\_size|\ is\ used\ to}}
+\DoxyCodeLine{00293\ \textcolor{comment}{\ *\ calculate\ the\ current\ window\ size.}}
+\DoxyCodeLine{00294\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00295\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds\ or\ -\/1.\ The\ failure\ is\ due\ to}}
+\DoxyCodeLine{00296\ \textcolor{comment}{\ *\ overflow.}}
+\DoxyCodeLine{00297\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00298\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_update\_remote\_initial\_window\_size(}
+\DoxyCodeLine{00299\ \ \ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ int32\_t\ new\_initial\_window\_size,}
+\DoxyCodeLine{00300\ \ \ \ \ int32\_t\ old\_initial\_window\_size);}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00303\ \textcolor{comment}{\ *\ Updates\ the\ local\ window\ size\ with\ the\ new\ value}}
+\DoxyCodeLine{00304\ \textcolor{comment}{\ *\ |new\_initial\_window\_size|.\ The\ |old\_initial\_window\_size|\ is\ used\ to}}
+\DoxyCodeLine{00305\ \textcolor{comment}{\ *\ calculate\ the\ current\ window\ size.}}
+\DoxyCodeLine{00306\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00307\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds\ or\ -\/1.\ The\ failure\ is\ due\ to}}
+\DoxyCodeLine{00308\ \textcolor{comment}{\ *\ overflow.}}
+\DoxyCodeLine{00309\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00310\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_update\_local\_initial\_window\_size(}
+\DoxyCodeLine{00311\ \ \ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ int32\_t\ new\_initial\_window\_size,}
+\DoxyCodeLine{00312\ \ \ \ \ int32\_t\ old\_initial\_window\_size);}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00315\ \textcolor{comment}{\ *\ Call\ this\ function\ if\ promised\ stream\ |stream|\ is\ replied\ with}}
+\DoxyCodeLine{00316\ \textcolor{comment}{\ *\ HEADERS.\ \ This\ function\ makes\ the\ state\ of\ the\ |stream|\ to}}
+\DoxyCodeLine{00317\ \textcolor{comment}{\ *\ NGHTTP2\_STREAM\_OPENED.}}
+\DoxyCodeLine{00318\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00319\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_promise\_fulfilled(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00320\ }
+\DoxyCodeLine{00321\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00322\ \textcolor{comment}{\ *\ Returns\ nonzero\ if\ |target|\ is\ an\ ancestor\ of\ |stream|.}}
+\DoxyCodeLine{00323\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00324\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_dep\_find\_ancestor(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *target);}
+\DoxyCodeLine{00326\ }
+\DoxyCodeLine{00327\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00328\ \textcolor{comment}{\ *\ Computes\ distributed\ weight\ of\ a\ stream\ of\ the\ |weight|\ under\ the}}
+\DoxyCodeLine{00329\ \textcolor{comment}{\ *\ |stream|\ if\ |stream|\ is\ removed\ from\ a\ dependency\ tree.}}
+\DoxyCodeLine{00330\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00331\ int32\_t\ nghttp2\_stream\_dep\_distributed\_weight(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ weight);}
+\DoxyCodeLine{00333\ }
+\DoxyCodeLine{00334\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00335\ \textcolor{comment}{\ *\ Makes\ the\ |stream|\ depend\ on\ the\ |dep\_stream|.\ \ This\ dependency\ is}}
+\DoxyCodeLine{00336\ \textcolor{comment}{\ *\ exclusive.\ \ All\ existing\ direct\ descendants\ of\ |dep\_stream|\ become}}
+\DoxyCodeLine{00337\ \textcolor{comment}{\ *\ the\ descendants\ of\ the\ |stream|.\ \ This\ function\ assumes}}
+\DoxyCodeLine{00338\ \textcolor{comment}{\ *\ |stream-\/>item|\ is\ NULL.}}
+\DoxyCodeLine{00339\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00340\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00341\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00342\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00343\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00344\ \textcolor{comment}{\ *\ \ \ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00345\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00346\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_dep\_insert(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *dep\_stream,}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00348\ }
+\DoxyCodeLine{00349\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00350\ \textcolor{comment}{\ *\ Makes\ the\ |stream|\ depend\ on\ the\ |dep\_stream|.\ \ This\ dependency\ is}}
+\DoxyCodeLine{00351\ \textcolor{comment}{\ *\ not\ exclusive.\ \ This\ function\ assumes\ |stream-\/>item|\ is\ NULL.}}
+\DoxyCodeLine{00352\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00353\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_dep\_add(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *dep\_stream,\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00354\ }
+\DoxyCodeLine{00355\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00356\ \textcolor{comment}{\ *\ Removes\ the\ |stream|\ from\ the\ current\ dependency\ tree.\ \ This}}
+\DoxyCodeLine{00357\ \textcolor{comment}{\ *\ function\ assumes\ |stream-\/>item|\ is\ NULL.}}
+\DoxyCodeLine{00358\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00359\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_dep\_remove(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00360\ }
+\DoxyCodeLine{00361\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00362\ \textcolor{comment}{\ *\ Attaches\ |item|\ to\ |stream|.}}
+\DoxyCodeLine{00363\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00364\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00365\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00366\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00367\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00368\ \textcolor{comment}{\ *\ \ \ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00369\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00370\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_attach\_item(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,}
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__outbound__item}{nghttp2\_outbound\_item}}\ *item);}
+\DoxyCodeLine{00372\ }
+\DoxyCodeLine{00373\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00374\ \textcolor{comment}{\ *\ Detaches\ |stream-\/>item|.\ \ This\ function\ does\ not\ free}}
+\DoxyCodeLine{00375\ \textcolor{comment}{\ *\ |stream-\/>item|.\ \ The\ caller\ must\ free\ it.}}
+\DoxyCodeLine{00376\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00377\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_detach\_item(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00378\ }
+\DoxyCodeLine{00379\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00380\ \textcolor{comment}{\ *\ Makes\ the\ |stream|\ depend\ on\ the\ |dep\_stream|.\ \ This\ dependency\ is}}
+\DoxyCodeLine{00381\ \textcolor{comment}{\ *\ exclusive.}}
+\DoxyCodeLine{00382\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00383\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00384\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00385\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00386\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00387\ \textcolor{comment}{\ *\ \ \ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00388\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00389\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_dep\_insert\_subtree(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *dep\_stream,}
+\DoxyCodeLine{00390\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00392\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00393\ \textcolor{comment}{\ *\ Makes\ the\ |stream|\ depend\ on\ the\ |dep\_stream|.\ \ This\ dependency\ is}}
+\DoxyCodeLine{00394\ \textcolor{comment}{\ *\ not\ exclusive.}}
+\DoxyCodeLine{00395\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00396\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00397\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00398\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00399\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00400\ \textcolor{comment}{\ *\ \ \ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00401\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00402\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_dep\_add\_subtree(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *dep\_stream,}
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00404\ }
+\DoxyCodeLine{00405\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00406\ \textcolor{comment}{\ *\ Removes\ subtree\ whose\ root\ stream\ is\ |stream|.\ \ The}}
+\DoxyCodeLine{00407\ \textcolor{comment}{\ *\ effective\_weight\ of\ streams\ in\ removed\ subtree\ is\ not\ updated.}}
+\DoxyCodeLine{00408\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00409\ \textcolor{comment}{\ *\ This\ function\ returns\ 0\ if\ it\ succeeds,\ or\ one\ of\ the\ following}}
+\DoxyCodeLine{00410\ \textcolor{comment}{\ *\ negative\ error\ codes:}}
+\DoxyCodeLine{00411\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00412\ \textcolor{comment}{\ *\ NGHTTP2\_ERR\_NOMEM}}
+\DoxyCodeLine{00413\ \textcolor{comment}{\ *\ \ \ \ \ Out\ of\ memory}}
+\DoxyCodeLine{00414\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00415\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_dep\_remove\_subtree(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00416\ }
+\DoxyCodeLine{00417\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00418\ \textcolor{comment}{\ *\ Returns\ nonzero\ if\ |stream|\ is\ in\ any\ dependency\ tree.}}
+\DoxyCodeLine{00419\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00420\ \textcolor{keywordtype}{int}\ nghttp2\_stream\_in\_dep\_tree(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00421\ }
+\DoxyCodeLine{00422\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00423\ \textcolor{comment}{\ *\ Schedules\ transmission\ of\ |stream|'s\ item,\ assuming\ stream-\/>item\ is}}
+\DoxyCodeLine{00424\ \textcolor{comment}{\ *\ attached,\ and\ stream-\/>last\_writelen\ was\ updated.}}
+\DoxyCodeLine{00425\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00426\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_reschedule(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00427\ }
+\DoxyCodeLine{00428\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00429\ \textcolor{comment}{\ *\ Changes\ |stream|'s\ weight\ to\ |weight|.\ \ If\ |stream|\ is\ queued,\ it}}
+\DoxyCodeLine{00430\ \textcolor{comment}{\ *\ will\ be\ rescheduled\ based\ on\ new\ weight.}}
+\DoxyCodeLine{00431\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00432\ \textcolor{keywordtype}{void}\ nghttp2\_stream\_change\_weight(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream,\ int32\_t\ weight);}
+\DoxyCodeLine{00433\ }
+\DoxyCodeLine{00434\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00435\ \textcolor{comment}{\ *\ Returns\ a\ stream\ which\ has\ highest\ priority,\ updating}}
+\DoxyCodeLine{00436\ \textcolor{comment}{\ *\ descendant\_last\_cycle\ of\ selected\ stream's\ ancestors.}}
+\DoxyCodeLine{00437\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00438\ \mbox{\hyperlink{structnghttp2__outbound__item}{nghttp2\_outbound\_item}}\ *}
+\DoxyCodeLine{00439\ nghttp2\_stream\_next\_outbound\_item(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{00440\ }
+\DoxyCodeLine{00441\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_STREAM\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

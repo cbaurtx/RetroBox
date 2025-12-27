@@ -1,0 +1,1314 @@
+\doxysection{nghttp2.\+h}
+\hypertarget{nghttp2_8h_source}{}\label{nghttp2_8h_source}\index{managed\_components/espressif\_\_nghttp/nghttp2/lib/includes/nghttp2/nghttp2.h@{managed\_components/espressif\_\_nghttp/nghttp2/lib/includes/nghttp2/nghttp2.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *\ nghttp2\ -\/\ HTTP/2\ C\ Library}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ Copyright\ (c)\ 2013,\ 2014\ Tatsuhiro\ Tsujikawa}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ Permission\ is\ hereby\ granted,\ free\ of\ charge,\ to\ any\ person\ obtaining}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ a\ copy\ of\ this\ software\ and\ associated\ documentation\ files\ (the}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ "{}Software"{}),\ to\ deal\ in\ the\ Software\ without\ restriction,\ including}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ without\ limitation\ the\ rights\ to\ use,\ copy,\ modify,\ merge,\ publish,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ distribute,\ sublicense,\ and/or\ sell\ copies\ of\ the\ Software,\ and\ to}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ permit\ persons\ to\ whom\ the\ Software\ is\ furnished\ to\ do\ so,\ subject\ to}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ the\ following\ conditions:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ above\ copyright\ notice\ and\ this\ permission\ notice\ shall\ be}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ included\ in\ all\ copies\ or\ substantial\ portions\ of\ the\ Software.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ THE\ SOFTWARE\ IS\ PROVIDED\ "{}AS\ IS"{},\ WITHOUT\ WARRANTY\ OF\ ANY\ KIND,}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ EXPRESS\ OR\ IMPLIED,\ INCLUDING\ BUT\ NOT\ LIMITED\ TO\ THE\ WARRANTIES\ OF}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ MERCHANTABILITY,\ FITNESS\ FOR\ A\ PARTICULAR\ PURPOSE\ AND}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ NONINFRINGEMENT.\ IN\ NO\ EVENT\ SHALL\ THE\ AUTHORS\ OR\ COPYRIGHT\ HOLDERS\ BE}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ LIABLE\ FOR\ ANY\ CLAIM,\ DAMAGES\ OR\ OTHER\ LIABILITY,\ WHETHER\ IN\ AN\ ACTION}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ OF\ CONTRACT,\ TORT\ OR\ OTHERWISE,\ ARISING\ FROM,\ OUT\ OF\ OR\ IN\ CONNECTION}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ WITH\ THE\ SOFTWARE\ OR\ THE\ USE\ OR\ OTHER\ DEALINGS\ IN\ THE\ SOFTWARE.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_H}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ NGHTTP2\_H}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{comment}{/*\ Define\ WIN32\ when\ build\ target\ is\ Win32\ API\ (borrowed\ from}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ \ \ libcurl)\ */}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#if\ (defined(\_WIN32)\ ||\ defined(\_\_WIN32\_\_))\ \&\&\ !defined(WIN32)}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#\ \ define\ WIN32}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{comment}{/*\ Compatibility\ for\ non-\/Clang\ compilers\ */}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#ifndef\ \_\_has\_declspec\_attribute}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#\ \ define\ \_\_has\_declspec\_attribute(x)\ 0}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{00040\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#if\ defined(\_MSC\_VER)\ \&\&\ (\_MSC\_VER\ <\ 1800)}}
+\DoxyCodeLine{00045\ \textcolor{comment}{/*\ MSVC\ <\ 2013\ does\ not\ have\ inttypes.h\ because\ it\ is\ not\ C99}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ compliant.\ \ See\ compiler\ macros\ and\ version\ number\ in}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ https://sourceforge.net/p/predef/wiki/Compilers/\ */}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#\ \ include\ <stdint.h>}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#else\ }\textcolor{comment}{/*\ !defined(\_MSC\_VER)\ ||\ (\_MSC\_VER\ >=\ 1800)\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#\ \ include\ <inttypes.h>}}
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ !defined(\_MSC\_VER)\ ||\ (\_MSC\_VER\ >=\ 1800)\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00052\ \textcolor{preprocessor}{\#include\ <sys/types.h>}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#include\ <stdarg.h>}}
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#include\ <stddef.h>}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#include\ <nghttp2/nghttp2ver.h>}}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#ifdef\ NGHTTP2\_STATICLIB}}
+\DoxyCodeLine{00059\ \textcolor{preprocessor}{\#\ \ define\ NGHTTP2\_EXTERN}}
+\DoxyCodeLine{00060\ \textcolor{preprocessor}{\#elif\ defined(WIN32)\ ||\ (\_\_has\_declspec\_attribute(dllexport)\ \&\&\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \(\backslash\)}}
+\DoxyCodeLine{00061\ \textcolor{preprocessor}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \_\_has\_declspec\_attribute(dllimport))}}
+\DoxyCodeLine{00062\ \textcolor{preprocessor}{\#\ \ ifdef\ BUILDING\_NGHTTP2}}
+\DoxyCodeLine{00063\ \textcolor{preprocessor}{\#\ \ \ \ define\ NGHTTP2\_EXTERN\ \_\_declspec(dllexport)}}
+\DoxyCodeLine{00064\ \textcolor{preprocessor}{\#\ \ else\ }\textcolor{comment}{/*\ !BUILDING\_NGHTTP2\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00065\ \textcolor{preprocessor}{\#\ \ \ \ define\ NGHTTP2\_EXTERN\ \_\_declspec(dllimport)}}
+\DoxyCodeLine{00066\ \textcolor{preprocessor}{\#\ \ endif\ }\textcolor{comment}{/*\ !BUILDING\_NGHTTP2\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00067\ \textcolor{preprocessor}{\#else\ \ \ \ }\textcolor{comment}{/*\ !defined(WIN32)\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00068\ \textcolor{preprocessor}{\#\ \ ifdef\ BUILDING\_NGHTTP2}}
+\DoxyCodeLine{00069\ \textcolor{preprocessor}{\#\ \ \ \ define\ NGHTTP2\_EXTERN\ \_\_attribute\_\_((visibility("{}default"{})))}}
+\DoxyCodeLine{00070\ \textcolor{preprocessor}{\#\ \ else\ }\textcolor{comment}{/*\ !BUILDING\_NGHTTP2\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00071\ \textcolor{preprocessor}{\#\ \ \ \ define\ NGHTTP2\_EXTERN}}
+\DoxyCodeLine{00072\ \textcolor{preprocessor}{\#\ \ endif\ }\textcolor{comment}{/*\ !BUILDING\_NGHTTP2\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00073\ \textcolor{preprocessor}{\#endif\ \ \ }\textcolor{comment}{/*\ !defined(WIN32)\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00080\ \textcolor{keyword}{typedef}\ ptrdiff\_t\ nghttp2\_ssize;}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00088\ \textcolor{preprocessor}{\#define\ NGHTTP2\_PROTO\_VERSION\_ID\ "{}h2"{}}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00094\ \textcolor{preprocessor}{\#define\ NGHTTP2\_PROTO\_VERSION\_ID\_LEN\ 2}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00105\ \textcolor{preprocessor}{\#define\ NGHTTP2\_PROTO\_ALPN\ "{}\(\backslash\)x2h2"{}}}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00112\ \textcolor{preprocessor}{\#define\ NGHTTP2\_PROTO\_ALPN\_LEN\ (sizeof(NGHTTP2\_PROTO\_ALPN)\ -\/\ 1)}}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00121\ \textcolor{preprocessor}{\#define\ NGHTTP2\_CLEARTEXT\_PROTO\_VERSION\_ID\ "{}h2c"{}}}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00128\ \textcolor{preprocessor}{\#define\ NGHTTP2\_CLEARTEXT\_PROTO\_VERSION\_ID\_LEN\ 3}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}};}
+\DoxyCodeLine{00138\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}};}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00145\ \textcolor{preprocessor}{\#define\ NGHTTP2\_VERSION\_AGE\ 1}}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00153\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00159\ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structnghttp2__info_a5358b2cf2726087d859d09e3eea2eda4}{age}};}
+\DoxyCodeLine{00163\ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structnghttp2__info_a383770f7b4eab00a0553e8db16037c72}{version\_num}};}
+\DoxyCodeLine{00167\ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *\mbox{\hyperlink{structnghttp2__info_aaa4ff4d7f2ba92225f55cffc5a3de506}{version\_str}};}
+\DoxyCodeLine{00172\ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *\mbox{\hyperlink{structnghttp2__info_a07fa310425dc24617a071a7ab0925084}{proto\_str}};}
+\DoxyCodeLine{00173\ \ \ \textcolor{comment}{/*\ -\/-\/-\/-\/-\/-\/-\/-\/\ the\ above\ fields\ all\ exist\ when\ age\ ==\ 1\ */}}
+\DoxyCodeLine{00174\ \}\ \mbox{\hyperlink{structnghttp2__info}{nghttp2\_info}};}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00187\ \textcolor{preprocessor}{\#define\ NGHTTP2\_DEFAULT\_WEIGHT\ 16}}
+\DoxyCodeLine{00188\ }
+\DoxyCodeLine{00200\ \textcolor{preprocessor}{\#define\ NGHTTP2\_MAX\_WEIGHT\ 256}}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00213\ \textcolor{preprocessor}{\#define\ NGHTTP2\_MIN\_WEIGHT\ 1}}
+\DoxyCodeLine{00214\ }
+\DoxyCodeLine{00220\ \textcolor{preprocessor}{\#define\ NGHTTP2\_MAX\_WINDOW\_SIZE\ ((int32\_t)((1U\ <<\ 31)\ -\/\ 1))}}
+\DoxyCodeLine{00221\ }
+\DoxyCodeLine{00227\ \textcolor{preprocessor}{\#define\ NGHTTP2\_INITIAL\_WINDOW\_SIZE\ ((1\ <<\ 16)\ -\/\ 1)}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00233\ \textcolor{preprocessor}{\#define\ NGHTTP2\_INITIAL\_CONNECTION\_WINDOW\_SIZE\ ((1\ <<\ 16)\ -\/\ 1)}}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00240\ \textcolor{preprocessor}{\#define\ NGHTTP2\_DEFAULT\_HEADER\_TABLE\_SIZE\ (1\ <<\ 12)}}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00248\ \textcolor{preprocessor}{\#define\ NGHTTP2\_CLIENT\_MAGIC\ "{}PRI\ *\ HTTP/2.0\(\backslash\)r\(\backslash\)n\(\backslash\)r\(\backslash\)nSM\(\backslash\)r\(\backslash\)n\(\backslash\)r\(\backslash\)n"{}}}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00255\ \textcolor{preprocessor}{\#define\ NGHTTP2\_CLIENT\_MAGIC\_LEN\ 24}}
+\DoxyCodeLine{00256\ }
+\DoxyCodeLine{00262\ \textcolor{preprocessor}{\#define\ NGHTTP2\_DEFAULT\_MAX\_SETTINGS\ 32}}
+\DoxyCodeLine{00263\ }
+\DoxyCodeLine{00270\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00274\ \ \ NGHTTP2\_ERR\_INVALID\_ARGUMENT\ =\ -\/501,}
+\DoxyCodeLine{00278\ \ \ NGHTTP2\_ERR\_BUFFER\_ERROR\ =\ -\/502,}
+\DoxyCodeLine{00282\ \ \ NGHTTP2\_ERR\_UNSUPPORTED\_VERSION\ =\ -\/503,}
+\DoxyCodeLine{00289\ \ \ NGHTTP2\_ERR\_WOULDBLOCK\ =\ -\/504,}
+\DoxyCodeLine{00293\ \ \ NGHTTP2\_ERR\_PROTO\ =\ -\/505,}
+\DoxyCodeLine{00297\ \ \ NGHTTP2\_ERR\_INVALID\_FRAME\ =\ -\/506,}
+\DoxyCodeLine{00301\ \ \ NGHTTP2\_ERR\_EOF\ =\ -\/507,}
+\DoxyCodeLine{00308\ \ \ NGHTTP2\_ERR\_DEFERRED\ =\ -\/508,}
+\DoxyCodeLine{00313\ \ \ NGHTTP2\_ERR\_STREAM\_ID\_NOT\_AVAILABLE\ =\ -\/509,}
+\DoxyCodeLine{00317\ \ \ NGHTTP2\_ERR\_STREAM\_CLOSED\ =\ -\/510,}
+\DoxyCodeLine{00322\ \ \ NGHTTP2\_ERR\_STREAM\_CLOSING\ =\ -\/511,}
+\DoxyCodeLine{00327\ \ \ NGHTTP2\_ERR\_STREAM\_SHUT\_WR\ =\ -\/512,}
+\DoxyCodeLine{00331\ \ \ NGHTTP2\_ERR\_INVALID\_STREAM\_ID\ =\ -\/513,}
+\DoxyCodeLine{00336\ \ \ NGHTTP2\_ERR\_INVALID\_STREAM\_STATE\ =\ -\/514,}
+\DoxyCodeLine{00340\ \ \ NGHTTP2\_ERR\_DEFERRED\_DATA\_EXIST\ =\ -\/515,}
+\DoxyCodeLine{00345\ \ \ NGHTTP2\_ERR\_START\_STREAM\_NOT\_ALLOWED\ =\ -\/516,}
+\DoxyCodeLine{00349\ \ \ NGHTTP2\_ERR\_GOAWAY\_ALREADY\_SENT\ =\ -\/517,}
+\DoxyCodeLine{00357\ \ \ NGHTTP2\_ERR\_INVALID\_HEADER\_BLOCK\ =\ -\/518,}
+\DoxyCodeLine{00362\ \ \ NGHTTP2\_ERR\_INVALID\_STATE\ =\ -\/519,}
+\DoxyCodeLine{00366\ \ \ NGHTTP2\_ERR\_TEMPORAL\_CALLBACK\_FAILURE\ =\ -\/521,}
+\DoxyCodeLine{00370\ \ \ NGHTTP2\_ERR\_FRAME\_SIZE\_ERROR\ =\ -\/522,}
+\DoxyCodeLine{00374\ \ \ NGHTTP2\_ERR\_HEADER\_COMP\ =\ -\/523,}
+\DoxyCodeLine{00378\ \ \ NGHTTP2\_ERR\_FLOW\_CONTROL\ =\ -\/524,}
+\DoxyCodeLine{00382\ \ \ NGHTTP2\_ERR\_INSUFF\_BUFSIZE\ =\ -\/525,}
+\DoxyCodeLine{00386\ \ \ NGHTTP2\_ERR\_PAUSE\ =\ -\/526,}
+\DoxyCodeLine{00391\ \ \ NGHTTP2\_ERR\_TOO\_MANY\_INFLIGHT\_SETTINGS\ =\ -\/527,}
+\DoxyCodeLine{00395\ \ \ NGHTTP2\_ERR\_PUSH\_DISABLED\ =\ -\/528,}
+\DoxyCodeLine{00402\ \ \ NGHTTP2\_ERR\_DATA\_EXIST\ =\ -\/529,}
+\DoxyCodeLine{00407\ \ \ NGHTTP2\_ERR\_SESSION\_CLOSING\ =\ -\/530,}
+\DoxyCodeLine{00412\ \ \ NGHTTP2\_ERR\_HTTP\_HEADER\ =\ -\/531,}
+\DoxyCodeLine{00416\ \ \ NGHTTP2\_ERR\_HTTP\_MESSAGING\ =\ -\/532,}
+\DoxyCodeLine{00420\ \ \ NGHTTP2\_ERR\_REFUSED\_STREAM\ =\ -\/533,}
+\DoxyCodeLine{00424\ \ \ NGHTTP2\_ERR\_INTERNAL\ =\ -\/534,}
+\DoxyCodeLine{00428\ \ \ NGHTTP2\_ERR\_CANCEL\ =\ -\/535,}
+\DoxyCodeLine{00433\ \ \ NGHTTP2\_ERR\_SETTINGS\_EXPECTED\ =\ -\/536,}
+\DoxyCodeLine{00438\ \ \ NGHTTP2\_ERR\_TOO\_MANY\_SETTINGS\ =\ -\/537,}
+\DoxyCodeLine{00447\ \ \ NGHTTP2\_ERR\_FATAL\ =\ -\/900,}
+\DoxyCodeLine{00451\ \ \ NGHTTP2\_ERR\_NOMEM\ =\ -\/901,}
+\DoxyCodeLine{00455\ \ \ NGHTTP2\_ERR\_CALLBACK\_FAILURE\ =\ -\/902,}
+\DoxyCodeLine{00460\ \ \ NGHTTP2\_ERR\_BAD\_CLIENT\_MAGIC\ =\ -\/903,}
+\DoxyCodeLine{00469\ \ \ NGHTTP2\_ERR\_FLOODED\ =\ -\/904,}
+\DoxyCodeLine{00474\ \ \ NGHTTP2\_ERR\_TOO\_MANY\_CONTINUATIONS\ =\ -\/905,}
+\DoxyCodeLine{00475\ \}\ nghttp2\_error;}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00482\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00486\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__vec_a6f25e90996392f918580e7f738aaf9b2}{base}};}
+\DoxyCodeLine{00490\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__vec_a5affa199692b5c2c356e6615c8e6a995}{len}};}
+\DoxyCodeLine{00491\ \}\ \mbox{\hyperlink{structnghttp2__vec}{nghttp2\_vec}};}
+\DoxyCodeLine{00492\ }
+\DoxyCodeLine{00493\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}};}
+\DoxyCodeLine{00494\ }
+\DoxyCodeLine{00501\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ \mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}};}
+\DoxyCodeLine{00502\ }
+\DoxyCodeLine{00508\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_rcbuf\_incref(\mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *rcbuf);}
+\DoxyCodeLine{00509\ }
+\DoxyCodeLine{00517\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_rcbuf\_decref(\mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *rcbuf);}
+\DoxyCodeLine{00518\ }
+\DoxyCodeLine{00524\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__vec}{nghttp2\_vec}}\ nghttp2\_rcbuf\_get\_buf(\mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *rcbuf);}
+\DoxyCodeLine{00525\ }
+\DoxyCodeLine{00533\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_rcbuf\_is\_static(\textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *rcbuf);}
+\DoxyCodeLine{00534\ }
+\DoxyCodeLine{00540\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00544\ \ \ NGHTTP2\_NV\_FLAG\_NONE\ =\ 0,}
+\DoxyCodeLine{00550\ \ \ NGHTTP2\_NV\_FLAG\_NO\_INDEX\ =\ 0x01,}
+\DoxyCodeLine{00556\ \ \ NGHTTP2\_NV\_FLAG\_NO\_COPY\_NAME\ =\ 0x02,}
+\DoxyCodeLine{00562\ \ \ NGHTTP2\_NV\_FLAG\_NO\_COPY\_VALUE\ =\ 0x04}
+\DoxyCodeLine{00563\ \}\ nghttp2\_nv\_flag;}
+\DoxyCodeLine{00564\ }
+\DoxyCodeLine{00570\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00583\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__nv_ac61036540dc19ab1b57287272c683796}{name}};}
+\DoxyCodeLine{00596\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__nv_aa7674407e2de3b708a396f93743bab25}{value}};}
+\DoxyCodeLine{00600\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__nv_a50ae119cd6f0e9ed2ed1b48d0bdb50f3}{namelen}};}
+\DoxyCodeLine{00604\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__nv_a5a0ef70abf34a0a5b6555b566e984294}{valuelen}};}
+\DoxyCodeLine{00608\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__nv_a178942cf2d9457d9a4f2885323e268d7}{flags}};}
+\DoxyCodeLine{00609\ \}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}};}
+\DoxyCodeLine{00610\ }
+\DoxyCodeLine{00616\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00620\ \ \ NGHTTP2\_DATA\ =\ 0,}
+\DoxyCodeLine{00624\ \ \ NGHTTP2\_HEADERS\ =\ 0x01,}
+\DoxyCodeLine{00628\ \ \ NGHTTP2\_PRIORITY\ =\ 0x02,}
+\DoxyCodeLine{00632\ \ \ NGHTTP2\_RST\_STREAM\ =\ 0x03,}
+\DoxyCodeLine{00636\ \ \ NGHTTP2\_SETTINGS\ =\ 0x04,}
+\DoxyCodeLine{00640\ \ \ NGHTTP2\_PUSH\_PROMISE\ =\ 0x05,}
+\DoxyCodeLine{00644\ \ \ NGHTTP2\_PING\ =\ 0x06,}
+\DoxyCodeLine{00648\ \ \ NGHTTP2\_GOAWAY\ =\ 0x07,}
+\DoxyCodeLine{00652\ \ \ NGHTTP2\_WINDOW\_UPDATE\ =\ 0x08,}
+\DoxyCodeLine{00658\ \ \ NGHTTP2\_CONTINUATION\ =\ 0x09,}
+\DoxyCodeLine{00663\ \ \ NGHTTP2\_ALTSVC\ =\ 0x0a,}
+\DoxyCodeLine{00668\ \ \ NGHTTP2\_ORIGIN\ =\ 0x0c,}
+\DoxyCodeLine{00672\ \ \ NGHTTP2\_PRIORITY\_UPDATE\ =\ 0x10}
+\DoxyCodeLine{00673\ \}\ nghttp2\_frame\_type;}
+\DoxyCodeLine{00674\ }
+\DoxyCodeLine{00681\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00685\ \ \ NGHTTP2\_FLAG\_NONE\ =\ 0,}
+\DoxyCodeLine{00689\ \ \ NGHTTP2\_FLAG\_END\_STREAM\ =\ 0x01,}
+\DoxyCodeLine{00693\ \ \ NGHTTP2\_FLAG\_END\_HEADERS\ =\ 0x04,}
+\DoxyCodeLine{00697\ \ \ NGHTTP2\_FLAG\_ACK\ =\ 0x01,}
+\DoxyCodeLine{00701\ \ \ NGHTTP2\_FLAG\_PADDED\ =\ 0x08,}
+\DoxyCodeLine{00705\ \ \ NGHTTP2\_FLAG\_PRIORITY\ =\ 0x20}
+\DoxyCodeLine{00706\ \}\ nghttp2\_flag;}
+\DoxyCodeLine{00707\ }
+\DoxyCodeLine{00712\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00716\ \ \ NGHTTP2\_SETTINGS\_HEADER\_TABLE\_SIZE\ =\ 0x01,}
+\DoxyCodeLine{00720\ \ \ NGHTTP2\_SETTINGS\_ENABLE\_PUSH\ =\ 0x02,}
+\DoxyCodeLine{00724\ \ \ NGHTTP2\_SETTINGS\_MAX\_CONCURRENT\_STREAMS\ =\ 0x03,}
+\DoxyCodeLine{00728\ \ \ NGHTTP2\_SETTINGS\_INITIAL\_WINDOW\_SIZE\ =\ 0x04,}
+\DoxyCodeLine{00732\ \ \ NGHTTP2\_SETTINGS\_MAX\_FRAME\_SIZE\ =\ 0x05,}
+\DoxyCodeLine{00736\ \ \ NGHTTP2\_SETTINGS\_MAX\_HEADER\_LIST\_SIZE\ =\ 0x06,}
+\DoxyCodeLine{00741\ \ \ NGHTTP2\_SETTINGS\_ENABLE\_CONNECT\_PROTOCOL\ =\ 0x08,}
+\DoxyCodeLine{00745\ \ \ NGHTTP2\_SETTINGS\_NO\_RFC7540\_PRIORITIES\ =\ 0x09}
+\DoxyCodeLine{00746\ \}\ nghttp2\_settings\_id;}
+\DoxyCodeLine{00747\ \textcolor{comment}{/*\ Note:\ If\ we\ add\ SETTINGS,\ update\ the\ capacity\ of}}
+\DoxyCodeLine{00748\ \textcolor{comment}{\ \ \ NGHTTP2\_INBOUND\_NUM\_IV\ as\ well\ */}}
+\DoxyCodeLine{00749\ }
+\DoxyCodeLine{00767\ \textcolor{preprocessor}{\#define\ NGHTTP2\_INITIAL\_MAX\_CONCURRENT\_STREAMS\ ((1U\ <<\ 31)\ -\/\ 1)}}
+\DoxyCodeLine{00768\ }
+\DoxyCodeLine{00773\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00777\ \ \ NGHTTP2\_NO\_ERROR\ =\ 0x00,}
+\DoxyCodeLine{00781\ \ \ NGHTTP2\_PROTOCOL\_ERROR\ =\ 0x01,}
+\DoxyCodeLine{00785\ \ \ NGHTTP2\_INTERNAL\_ERROR\ =\ 0x02,}
+\DoxyCodeLine{00789\ \ \ NGHTTP2\_FLOW\_CONTROL\_ERROR\ =\ 0x03,}
+\DoxyCodeLine{00793\ \ \ NGHTTP2\_SETTINGS\_TIMEOUT\ =\ 0x04,}
+\DoxyCodeLine{00797\ \ \ NGHTTP2\_STREAM\_CLOSED\ =\ 0x05,}
+\DoxyCodeLine{00801\ \ \ NGHTTP2\_FRAME\_SIZE\_ERROR\ =\ 0x06,}
+\DoxyCodeLine{00805\ \ \ NGHTTP2\_REFUSED\_STREAM\ =\ 0x07,}
+\DoxyCodeLine{00809\ \ \ NGHTTP2\_CANCEL\ =\ 0x08,}
+\DoxyCodeLine{00813\ \ \ NGHTTP2\_COMPRESSION\_ERROR\ =\ 0x09,}
+\DoxyCodeLine{00817\ \ \ NGHTTP2\_CONNECT\_ERROR\ =\ 0x0a,}
+\DoxyCodeLine{00821\ \ \ NGHTTP2\_ENHANCE\_YOUR\_CALM\ =\ 0x0b,}
+\DoxyCodeLine{00825\ \ \ NGHTTP2\_INADEQUATE\_SECURITY\ =\ 0x0c,}
+\DoxyCodeLine{00829\ \ \ NGHTTP2\_HTTP\_1\_1\_REQUIRED\ =\ 0x0d}
+\DoxyCodeLine{00830\ \}\ nghttp2\_error\_code;}
+\DoxyCodeLine{00831\ }
+\DoxyCodeLine{00836\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00840\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__frame__hd_a3f2215a34b9f2b1e2a0aaf9a5ba3df0e}{length}};}
+\DoxyCodeLine{00844\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__frame__hd_a50c577bcc13fa7bea71932804a89ffdc}{stream\_id}};}
+\DoxyCodeLine{00848\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__frame__hd_a838ab3c26840b548638bb792cdeff79d}{type}};}
+\DoxyCodeLine{00852\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__frame__hd_ab07ad92f0ca0e2310de4b2e90d74413c}{flags}};}
+\DoxyCodeLine{00857\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__frame__hd_a7b803a1e4950ecc755244d6cb8ad4f5a}{reserved}};}
+\DoxyCodeLine{00858\ \}\ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}};}
+\DoxyCodeLine{00859\ }
+\DoxyCodeLine{00866\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{union\ }\{}
+\DoxyCodeLine{00870\ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{unionnghttp2__data__source_a1e996c298371abfa499d6e48e2890b92}{fd}};}
+\DoxyCodeLine{00874\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{unionnghttp2__data__source_acbe6a4bfd48f979fcc5a7e873223c848}{ptr}};}
+\DoxyCodeLine{00875\ \}\ \mbox{\hyperlink{unionnghttp2__data__source}{nghttp2\_data\_source}};}
+\DoxyCodeLine{00876\ }
+\DoxyCodeLine{00883\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00887\ \ \ NGHTTP2\_DATA\_FLAG\_NONE\ =\ 0,}
+\DoxyCodeLine{00891\ \ \ NGHTTP2\_DATA\_FLAG\_EOF\ =\ 0x01,}
+\DoxyCodeLine{00898\ \ \ NGHTTP2\_DATA\_FLAG\_NO\_END\_STREAM\ =\ 0x02,}
+\DoxyCodeLine{00903\ \ \ NGHTTP2\_DATA\_FLAG\_NO\_COPY\ =\ 0x04}
+\DoxyCodeLine{00904\ \}\ nghttp2\_data\_flag;}
+\DoxyCodeLine{00905\ }
+\DoxyCodeLine{00906\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00975\ \textcolor{keyword}{typedef}\ ssize\_t\ (*nghttp2\_data\_source\_read\_callback)(}
+\DoxyCodeLine{00976\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id,\ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ length,}
+\DoxyCodeLine{00977\ \ \ \ \ uint32\_t\ *data\_flags,\ \mbox{\hyperlink{unionnghttp2__data__source}{nghttp2\_data\_source}}\ *source,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{00978\ }
+\DoxyCodeLine{00979\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{00980\ }
+\DoxyCodeLine{01044\ \textcolor{keyword}{typedef}\ nghttp2\_ssize\ (*nghttp2\_data\_source\_read\_callback2)(}
+\DoxyCodeLine{01045\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id,\ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ length,}
+\DoxyCodeLine{01046\ \ \ \ \ uint32\_t\ *data\_flags,\ \mbox{\hyperlink{unionnghttp2__data__source}{nghttp2\_data\_source}}\ *source,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01047\ }
+\DoxyCodeLine{01048\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{01059\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01063\ \ \ \mbox{\hyperlink{unionnghttp2__data__source}{nghttp2\_data\_source}}\ \mbox{\hyperlink{structnghttp2__data__provider_aee3b7f10005b20d75385fb5fc3a6876d}{source}};}
+\DoxyCodeLine{01067\ \ \ nghttp2\_data\_source\_read\_callback\ \mbox{\hyperlink{structnghttp2__data__provider_a6909feffcfb2944b5e08116bef266946}{read\_callback}};}
+\DoxyCodeLine{01068\ \}\ \mbox{\hyperlink{structnghttp2__data__provider}{nghttp2\_data\_provider}};}
+\DoxyCodeLine{01069\ }
+\DoxyCodeLine{01070\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{01071\ }
+\DoxyCodeLine{01078\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01082\ \ \ \mbox{\hyperlink{unionnghttp2__data__source}{nghttp2\_data\_source}}\ \mbox{\hyperlink{structnghttp2__data__provider2_aa29789763231d0b2c71f2be87057cbb0}{source}};}
+\DoxyCodeLine{01086\ \ \ nghttp2\_data\_source\_read\_callback2\ \mbox{\hyperlink{structnghttp2__data__provider2_ab08c30a9385b5c7d85b34a9e0d45f1aa}{read\_callback}};}
+\DoxyCodeLine{01087\ \}\ \mbox{\hyperlink{structnghttp2__data__provider2}{nghttp2\_data\_provider2}};}
+\DoxyCodeLine{01088\ }
+\DoxyCodeLine{01095\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01096\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ hd;}
+\DoxyCodeLine{01101\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__data_aedeca7a578e83207e237ed41f84112c4}{padlen}};}
+\DoxyCodeLine{01102\ \}\ \mbox{\hyperlink{structnghttp2__data}{nghttp2\_data}};}
+\DoxyCodeLine{01103\ }
+\DoxyCodeLine{01113\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{01118\ \ \ NGHTTP2\_HCAT\_REQUEST\ =\ 0,}
+\DoxyCodeLine{01123\ \ \ NGHTTP2\_HCAT\_RESPONSE\ =\ 1,}
+\DoxyCodeLine{01128\ \ \ NGHTTP2\_HCAT\_PUSH\_RESPONSE\ =\ 2,}
+\DoxyCodeLine{01135\ \ \ NGHTTP2\_HCAT\_HEADERS\ =\ 3}
+\DoxyCodeLine{01136\ \}\ nghttp2\_headers\_category;}
+\DoxyCodeLine{01137\ }
+\DoxyCodeLine{01149\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01154\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__priority__spec_a5cf695e23535af4c1f7f6499d06e00ca}{stream\_id}};}
+\DoxyCodeLine{01158\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__priority__spec_a5e0c14487dde9a457a44a1bb5af63bb7}{weight}};}
+\DoxyCodeLine{01162\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__priority__spec_ab374197c67d60e5ff69481313d84b74f}{exclusive}};}
+\DoxyCodeLine{01163\ \}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}};}
+\DoxyCodeLine{01164\ }
+\DoxyCodeLine{01170\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01174\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__headers_a6e3fc55caf00446672ac0afbf2943475}{hd}};}
+\DoxyCodeLine{01179\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__headers_a33d79ed12eb633b712b5d53718d352a5}{padlen}};}
+\DoxyCodeLine{01189\ \ \ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ \mbox{\hyperlink{structnghttp2__headers_a88a6d7b8a9abd6d6e86eb2c34f024f08}{pri\_spec}};}
+\DoxyCodeLine{01193\ \ \ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *\mbox{\hyperlink{structnghttp2__headers_a1f3e6a22998852196a8ab5238993159b}{nva}};}
+\DoxyCodeLine{01197\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__headers_aa9f5895731b7f0c4c3037a7f15662ae5}{nvlen}};}
+\DoxyCodeLine{01201\ \ \ nghttp2\_headers\_category\ \mbox{\hyperlink{structnghttp2__headers_a6f120d2f8c6fd97e72b56fb2f2e048c0}{cat}};}
+\DoxyCodeLine{01202\ \}\ \mbox{\hyperlink{structnghttp2__headers}{nghttp2\_headers}};}
+\DoxyCodeLine{01203\ }
+\DoxyCodeLine{01215\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01219\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__priority_a3078685ce086b7315b47efa0ca2a6e37}{hd}};}
+\DoxyCodeLine{01223\ \ \ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ \mbox{\hyperlink{structnghttp2__priority_ab2973607bfcf5b33a5410b5dfc4d7be4}{pri\_spec}};}
+\DoxyCodeLine{01224\ \}\ \mbox{\hyperlink{structnghttp2__priority}{nghttp2\_priority}};}
+\DoxyCodeLine{01225\ }
+\DoxyCodeLine{01231\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01235\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__rst__stream_a815487223f9ba99a51a826f3791908f5}{hd}};}
+\DoxyCodeLine{01239\ \ \ uint32\_t\ \mbox{\hyperlink{structnghttp2__rst__stream_a3ddb43bb918074db0b249b9a4436aa43}{error\_code}};}
+\DoxyCodeLine{01240\ \}\ \mbox{\hyperlink{structnghttp2__rst__stream}{nghttp2\_rst\_stream}};}
+\DoxyCodeLine{01241\ }
+\DoxyCodeLine{01247\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01251\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__settings__entry_a54be5a7ced050e532e0ba99ace688e47}{settings\_id}};}
+\DoxyCodeLine{01255\ \ \ uint32\_t\ \mbox{\hyperlink{structnghttp2__settings__entry_a2a267c075dec1a329ee3cf8bbf195aad}{value}};}
+\DoxyCodeLine{01256\ \}\ \mbox{\hyperlink{structnghttp2__settings__entry}{nghttp2\_settings\_entry}};}
+\DoxyCodeLine{01257\ }
+\DoxyCodeLine{01263\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01267\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__settings_aa8385c9c1a7a44d7e9b53569a4a4a272}{hd}};}
+\DoxyCodeLine{01271\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__settings_af310f55897db6371f63dbbb83b7d9ebc}{niv}};}
+\DoxyCodeLine{01275\ \ \ \mbox{\hyperlink{structnghttp2__settings__entry}{nghttp2\_settings\_entry}}\ *\mbox{\hyperlink{structnghttp2__settings_ac695887c9e98cd30fac35e996bfbb6a7}{iv}};}
+\DoxyCodeLine{01276\ \}\ \mbox{\hyperlink{structnghttp2__settings}{nghttp2\_settings}};}
+\DoxyCodeLine{01277\ }
+\DoxyCodeLine{01283\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01287\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__push__promise_a430e66f2b0915700f0b2ab30287f49c9}{hd}};}
+\DoxyCodeLine{01292\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__push__promise_aea2dbe0976fdecc8c35d1639077b661b}{padlen}};}
+\DoxyCodeLine{01296\ \ \ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *\mbox{\hyperlink{structnghttp2__push__promise_ae0dddfc07ccacaadf611657716ce95d7}{nva}};}
+\DoxyCodeLine{01300\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__push__promise_a5b659ca6292f05f15d4d5744eede1910}{nvlen}};}
+\DoxyCodeLine{01304\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__push__promise_a1606790f13cd23e059f85129b53a2a5d}{promised\_stream\_id}};}
+\DoxyCodeLine{01309\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__push__promise_aaf608181298fd3635ba13026cdd8969d}{reserved}};}
+\DoxyCodeLine{01310\ \}\ \mbox{\hyperlink{structnghttp2__push__promise}{nghttp2\_push\_promise}};}
+\DoxyCodeLine{01311\ }
+\DoxyCodeLine{01317\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01321\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__ping_a5b7e3571b9af729f699f29e0f5e23424}{hd}};}
+\DoxyCodeLine{01325\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__ping_af82ae896b7cd210e9d946eeebeacd48b}{opaque\_data}}[8];}
+\DoxyCodeLine{01326\ \}\ \mbox{\hyperlink{structnghttp2__ping}{nghttp2\_ping}};}
+\DoxyCodeLine{01327\ }
+\DoxyCodeLine{01333\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01337\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__goaway_a0a06f40f1b4445146f09c27cd7d1b5d3}{hd}};}
+\DoxyCodeLine{01341\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__goaway_a74b1f45dbd7b6087586c1de4fad39c5b}{last\_stream\_id}};}
+\DoxyCodeLine{01345\ \ \ uint32\_t\ \mbox{\hyperlink{structnghttp2__goaway_ae44c428e231f81f903935279c9a54311}{error\_code}};}
+\DoxyCodeLine{01349\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__goaway_a68976fa356516faa325e612c4f8a94af}{opaque\_data}};}
+\DoxyCodeLine{01353\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__goaway_a01b7691cc98a16750c4cefa4d95adc69}{opaque\_data\_len}};}
+\DoxyCodeLine{01358\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__goaway_a3c79399d0bf2148616ea57beb41d3737}{reserved}};}
+\DoxyCodeLine{01359\ \}\ \mbox{\hyperlink{structnghttp2__goaway}{nghttp2\_goaway}};}
+\DoxyCodeLine{01360\ }
+\DoxyCodeLine{01366\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01370\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__window__update_ae4b1c42bd6e94b14663b87fcd075f666}{hd}};}
+\DoxyCodeLine{01374\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__window__update_ac3524b0831cadc216747a211a05c4820}{window\_size\_increment}};}
+\DoxyCodeLine{01379\ \ \ uint8\_t\ \mbox{\hyperlink{structnghttp2__window__update_ac9384b2cf25e1b6c3c05afcb1687cb4c}{reserved}};}
+\DoxyCodeLine{01380\ \}\ \mbox{\hyperlink{structnghttp2__window__update}{nghttp2\_window\_update}};}
+\DoxyCodeLine{01381\ }
+\DoxyCodeLine{01387\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{01391\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{structnghttp2__extension_ac97fa2f73c9f7057f59d08ccaf4bdad9}{hd}};}
+\DoxyCodeLine{01399\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{structnghttp2__extension_afee3a625ad00125c1064c4182afed9a1}{payload}};}
+\DoxyCodeLine{01400\ \}\ \mbox{\hyperlink{structnghttp2__extension}{nghttp2\_extension}};}
+\DoxyCodeLine{01401\ }
+\DoxyCodeLine{01409\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{union\ }\{}
+\DoxyCodeLine{01413\ \ \ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ \mbox{\hyperlink{unionnghttp2__frame_a026e2265c51dca6f79bc13982d27ca5f}{hd}};}
+\DoxyCodeLine{01417\ \ \ \mbox{\hyperlink{structnghttp2__data}{nghttp2\_data}}\ \mbox{\hyperlink{unionnghttp2__frame_a4e9d2f95111c489af2ce8b3ac080f890}{data}};}
+\DoxyCodeLine{01421\ \ \ \mbox{\hyperlink{structnghttp2__headers}{nghttp2\_headers}}\ \mbox{\hyperlink{unionnghttp2__frame_aa1bcd9fd616caeeeece3fe8c4cb75e98}{headers}};}
+\DoxyCodeLine{01425\ \ \ \mbox{\hyperlink{structnghttp2__priority}{nghttp2\_priority}}\ \mbox{\hyperlink{unionnghttp2__frame_a1033c5fb9cb48e9531826b93103effa6}{priority}};}
+\DoxyCodeLine{01429\ \ \ \mbox{\hyperlink{structnghttp2__rst__stream}{nghttp2\_rst\_stream}}\ \mbox{\hyperlink{unionnghttp2__frame_aab7250727586c8823746ed79be5fc9e3}{rst\_stream}};}
+\DoxyCodeLine{01433\ \ \ \mbox{\hyperlink{structnghttp2__settings}{nghttp2\_settings}}\ \mbox{\hyperlink{unionnghttp2__frame_a93e48e9a83cad4bd0b7a042914988eb5}{settings}};}
+\DoxyCodeLine{01437\ \ \ \mbox{\hyperlink{structnghttp2__push__promise}{nghttp2\_push\_promise}}\ \mbox{\hyperlink{unionnghttp2__frame_a3b107c1b5f4d3bd756d9ba5ecb4becd2}{push\_promise}};}
+\DoxyCodeLine{01441\ \ \ \mbox{\hyperlink{structnghttp2__ping}{nghttp2\_ping}}\ \mbox{\hyperlink{unionnghttp2__frame_a6b11f0d32245c33006579d5f77416939}{ping}};}
+\DoxyCodeLine{01445\ \ \ \mbox{\hyperlink{structnghttp2__goaway}{nghttp2\_goaway}}\ \mbox{\hyperlink{unionnghttp2__frame_a2dc34d5643a119742867ccd93d1be5bf}{goaway}};}
+\DoxyCodeLine{01449\ \ \ \mbox{\hyperlink{structnghttp2__window__update}{nghttp2\_window\_update}}\ \mbox{\hyperlink{unionnghttp2__frame_a2efaff82a3337c536f3bfa5149bdffef}{window\_update}};}
+\DoxyCodeLine{01453\ \ \ \mbox{\hyperlink{structnghttp2__extension}{nghttp2\_extension}}\ \mbox{\hyperlink{unionnghttp2__frame_a28d37d3ec9881d5b25c01c9568805677}{ext}};}
+\DoxyCodeLine{01454\ \}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}};}
+\DoxyCodeLine{01455\ }
+\DoxyCodeLine{01456\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{01492\ \textcolor{keyword}{typedef}\ ssize\_t\ (*nghttp2\_send\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01493\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *data,\ \textcolor{keywordtype}{size\_t}\ length,}
+\DoxyCodeLine{01494\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ flags,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01495\ }
+\DoxyCodeLine{01496\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{01497\ }
+\DoxyCodeLine{01529\ \textcolor{keyword}{typedef}\ nghttp2\_ssize\ (*nghttp2\_send\_callback2)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01530\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *data,}
+\DoxyCodeLine{01531\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ length,\ \textcolor{keywordtype}{int}\ flags,}
+\DoxyCodeLine{01532\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01533\ }
+\DoxyCodeLine{01575\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_send\_data\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01576\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{01577\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *framehd,\ \textcolor{keywordtype}{size\_t}\ length,}
+\DoxyCodeLine{01578\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{unionnghttp2__data__source}{nghttp2\_data\_source}}\ *source,}
+\DoxyCodeLine{01579\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01580\ }
+\DoxyCodeLine{01581\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{01612\ \textcolor{keyword}{typedef}\ ssize\_t\ (*nghttp2\_recv\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ *buf,}
+\DoxyCodeLine{01613\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ length,\ \textcolor{keywordtype}{int}\ flags,}
+\DoxyCodeLine{01614\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01615\ }
+\DoxyCodeLine{01616\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{01617\ }
+\DoxyCodeLine{01644\ \textcolor{keyword}{typedef}\ nghttp2\_ssize\ (*nghttp2\_recv\_callback2)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01645\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ length,}
+\DoxyCodeLine{01646\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ flags,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01647\ }
+\DoxyCodeLine{01677\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_frame\_recv\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01678\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{01679\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01680\ }
+\DoxyCodeLine{01706\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_invalid\_frame\_recv\_callback)(}
+\DoxyCodeLine{01707\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,\ \textcolor{keywordtype}{int}\ lib\_error\_code,}
+\DoxyCodeLine{01708\ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01709\ }
+\DoxyCodeLine{01741\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_data\_chunk\_recv\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01742\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,}
+\DoxyCodeLine{01743\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{01744\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *data,}
+\DoxyCodeLine{01745\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ len,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01746\ }
+\DoxyCodeLine{01774\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_before\_frame\_send\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01775\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{01776\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01777\ }
+\DoxyCodeLine{01794\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_frame\_send\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01795\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{01796\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01797\ }
+\DoxyCodeLine{01820\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_frame\_not\_send\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01821\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{01822\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ lib\_error\_code,}
+\DoxyCodeLine{01823\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01824\ }
+\DoxyCodeLine{01849\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_stream\_close\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01850\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{01851\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ error\_code,}
+\DoxyCodeLine{01852\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01853\ }
+\DoxyCodeLine{01918\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_begin\_headers\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{01919\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{01920\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{01921\ }
+\DoxyCodeLine{02003\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_header\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02004\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{02005\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *name,\ \textcolor{keywordtype}{size\_t}\ namelen,}
+\DoxyCodeLine{02006\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *value,\ \textcolor{keywordtype}{size\_t}\ valuelen,}
+\DoxyCodeLine{02007\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02008\ }
+\DoxyCodeLine{02029\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_header\_callback2)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02030\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{02031\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *name,}
+\DoxyCodeLine{02032\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *value,\ uint8\_t\ flags,}
+\DoxyCodeLine{02033\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02034\ }
+\DoxyCodeLine{02067\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_invalid\_header\_callback)(}
+\DoxyCodeLine{02068\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,\ \textcolor{keyword}{const}\ uint8\_t\ *name,}
+\DoxyCodeLine{02069\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ namelen,\ \textcolor{keyword}{const}\ uint8\_t\ *value,\ \textcolor{keywordtype}{size\_t}\ valuelen,\ uint8\_t\ flags,}
+\DoxyCodeLine{02070\ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02071\ }
+\DoxyCodeLine{02100\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_invalid\_header\_callback2)(}
+\DoxyCodeLine{02101\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,\ \mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *name,}
+\DoxyCodeLine{02102\ \ \ \ \ \mbox{\hyperlink{structnghttp2__rcbuf}{nghttp2\_rcbuf}}\ *value,\ uint8\_t\ flags,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02103\ }
+\DoxyCodeLine{02104\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02128\ \textcolor{keyword}{typedef}\ ssize\_t\ (*nghttp2\_select\_padding\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{02130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ max\_payloadlen,}
+\DoxyCodeLine{02131\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02132\ }
+\DoxyCodeLine{02133\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02134\ }
+\DoxyCodeLine{02153\ \textcolor{keyword}{typedef}\ nghttp2\_ssize\ (*nghttp2\_select\_padding\_callback2)(}
+\DoxyCodeLine{02154\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,\ \textcolor{keywordtype}{size\_t}\ max\_payloadlen,}
+\DoxyCodeLine{02155\ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02156\ }
+\DoxyCodeLine{02157\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02188\ \textcolor{keyword}{typedef}\ ssize\_t\ (*nghttp2\_data\_source\_read\_length\_callback)(}
+\DoxyCodeLine{02189\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ frame\_type,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{02190\ \ \ \ \ int32\_t\ session\_remote\_window\_size,\ int32\_t\ stream\_remote\_window\_size,}
+\DoxyCodeLine{02191\ \ \ \ \ uint32\_t\ remote\_max\_frame\_size,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02192\ }
+\DoxyCodeLine{02193\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02194\ }
+\DoxyCodeLine{02220\ \textcolor{keyword}{typedef}\ nghttp2\_ssize\ (*nghttp2\_data\_source\_read\_length\_callback2)(}
+\DoxyCodeLine{02221\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ frame\_type,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{02222\ \ \ \ \ int32\_t\ session\_remote\_window\_size,\ int32\_t\ stream\_remote\_window\_size,}
+\DoxyCodeLine{02223\ \ \ \ \ uint32\_t\ remote\_max\_frame\_size,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02224\ }
+\DoxyCodeLine{02248\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_begin\_frame\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ *hd,}
+\DoxyCodeLine{02250\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02251\ }
+\DoxyCodeLine{02272\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_on\_extension\_chunk\_recv\_callback)(}
+\DoxyCodeLine{02273\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ *hd,\ \textcolor{keyword}{const}\ uint8\_t\ *data,}
+\DoxyCodeLine{02274\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ len,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02275\ }
+\DoxyCodeLine{02310\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_unpack\_extension\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02311\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ **payload,}
+\DoxyCodeLine{02312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__frame__hd}{nghttp2\_frame\_hd}}\ *hd,}
+\DoxyCodeLine{02313\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02314\ }
+\DoxyCodeLine{02315\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02349\ \textcolor{keyword}{typedef}\ ssize\_t\ (*nghttp2\_pack\_extension\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ len,}
+\DoxyCodeLine{02351\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,}
+\DoxyCodeLine{02352\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02353\ }
+\DoxyCodeLine{02354\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02355\ }
+\DoxyCodeLine{02384\ \textcolor{keyword}{typedef}\ nghttp2\_ssize\ (*nghttp2\_pack\_extension\_callback2)(}
+\DoxyCodeLine{02385\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ len,}
+\DoxyCodeLine{02386\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{unionnghttp2__frame}{nghttp2\_frame}}\ *frame,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02387\ }
+\DoxyCodeLine{02414\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_error\_callback)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *msg,}
+\DoxyCodeLine{02415\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ len,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02416\ }
+\DoxyCodeLine{02440\ \textcolor{keyword}{typedef}\ int\ (*nghttp2\_error\_callback2)(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{02441\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ lib\_error\_code,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *msg,}
+\DoxyCodeLine{02442\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ len,\ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{02443\ }
+\DoxyCodeLine{02444\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}};}
+\DoxyCodeLine{02445\ }
+\DoxyCodeLine{02452\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}};}
+\DoxyCodeLine{02453\ }
+\DoxyCodeLine{02471\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{02472\ nghttp2\_session\_callbacks\_new(\mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ **callbacks\_ptr);}
+\DoxyCodeLine{02473\ }
+\DoxyCodeLine{02480\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02481\ nghttp2\_session\_callbacks\_del(\mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks);}
+\DoxyCodeLine{02482\ }
+\DoxyCodeLine{02483\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02497\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_send\_callback(}
+\DoxyCodeLine{02498\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,\ nghttp2\_send\_callback\ send\_callback);}
+\DoxyCodeLine{02499\ }
+\DoxyCodeLine{02500\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02501\ }
+\DoxyCodeLine{02510\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_send\_callback2(}
+\DoxyCodeLine{02511\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,\ nghttp2\_send\_callback2\ send\_callback);}
+\DoxyCodeLine{02512\ }
+\DoxyCodeLine{02513\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02527\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_recv\_callback(}
+\DoxyCodeLine{02528\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,\ nghttp2\_recv\_callback\ recv\_callback);}
+\DoxyCodeLine{02529\ }
+\DoxyCodeLine{02530\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02531\ }
+\DoxyCodeLine{02540\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_recv\_callback2(}
+\DoxyCodeLine{02541\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,\ nghttp2\_recv\_callback2\ recv\_callback);}
+\DoxyCodeLine{02542\ }
+\DoxyCodeLine{02549\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_frame\_recv\_callback(}
+\DoxyCodeLine{02550\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02551\ \ \ \ \ nghttp2\_on\_frame\_recv\_callback\ on\_frame\_recv\_callback);}
+\DoxyCodeLine{02552\ }
+\DoxyCodeLine{02560\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02561\ nghttp2\_session\_callbacks\_set\_on\_invalid\_frame\_recv\_callback(}
+\DoxyCodeLine{02562\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02563\ \ \ \ \ nghttp2\_on\_invalid\_frame\_recv\_callback\ on\_invalid\_frame\_recv\_callback);}
+\DoxyCodeLine{02564\ }
+\DoxyCodeLine{02571\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_data\_chunk\_recv\_callback(}
+\DoxyCodeLine{02572\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02573\ \ \ \ \ nghttp2\_on\_data\_chunk\_recv\_callback\ on\_data\_chunk\_recv\_callback);}
+\DoxyCodeLine{02574\ }
+\DoxyCodeLine{02580\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_before\_frame\_send\_callback(}
+\DoxyCodeLine{02581\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02582\ \ \ \ \ nghttp2\_before\_frame\_send\_callback\ \mbox{\hyperlink{structnghttp2__session__callbacks_a09979e3fe4be78b4934216d898533482}{before\_frame\_send\_callback}});}
+\DoxyCodeLine{02583\ }
+\DoxyCodeLine{02589\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_frame\_send\_callback(}
+\DoxyCodeLine{02590\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02591\ \ \ \ \ nghttp2\_on\_frame\_send\_callback\ on\_frame\_send\_callback);}
+\DoxyCodeLine{02592\ }
+\DoxyCodeLine{02599\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_frame\_not\_send\_callback(}
+\DoxyCodeLine{02600\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02601\ \ \ \ \ nghttp2\_on\_frame\_not\_send\_callback\ on\_frame\_not\_send\_callback);}
+\DoxyCodeLine{02602\ }
+\DoxyCodeLine{02608\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_stream\_close\_callback(}
+\DoxyCodeLine{02609\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02610\ \ \ \ \ nghttp2\_on\_stream\_close\_callback\ on\_stream\_close\_callback);}
+\DoxyCodeLine{02611\ }
+\DoxyCodeLine{02618\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_begin\_headers\_callback(}
+\DoxyCodeLine{02619\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02620\ \ \ \ \ nghttp2\_on\_begin\_headers\_callback\ on\_begin\_headers\_callback);}
+\DoxyCodeLine{02621\ }
+\DoxyCodeLine{02631\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_header\_callback(}
+\DoxyCodeLine{02632\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02633\ \ \ \ \ nghttp2\_on\_header\_callback\ on\_header\_callback);}
+\DoxyCodeLine{02634\ }
+\DoxyCodeLine{02641\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_header\_callback2(}
+\DoxyCodeLine{02642\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02643\ \ \ \ \ nghttp2\_on\_header\_callback2\ on\_header\_callback2);}
+\DoxyCodeLine{02644\ }
+\DoxyCodeLine{02654\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_invalid\_header\_callback(}
+\DoxyCodeLine{02655\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02656\ \ \ \ \ nghttp2\_on\_invalid\_header\_callback\ on\_invalid\_header\_callback);}
+\DoxyCodeLine{02657\ }
+\DoxyCodeLine{02664\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_invalid\_header\_callback2(}
+\DoxyCodeLine{02665\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02666\ \ \ \ \ nghttp2\_on\_invalid\_header\_callback2\ on\_invalid\_header\_callback2);}
+\DoxyCodeLine{02667\ }
+\DoxyCodeLine{02668\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02682\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_select\_padding\_callback(}
+\DoxyCodeLine{02683\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02684\ \ \ \ \ nghttp2\_select\_padding\_callback\ select\_padding\_callback);}
+\DoxyCodeLine{02685\ }
+\DoxyCodeLine{02686\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02687\ }
+\DoxyCodeLine{02695\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_select\_padding\_callback2(}
+\DoxyCodeLine{02696\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02697\ \ \ \ \ nghttp2\_select\_padding\_callback2\ select\_padding\_callback);}
+\DoxyCodeLine{02698\ }
+\DoxyCodeLine{02699\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02712\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02713\ nghttp2\_session\_callbacks\_set\_data\_source\_read\_length\_callback(}
+\DoxyCodeLine{02714\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02715\ \ \ \ \ nghttp2\_data\_source\_read\_length\_callback\ data\_source\_read\_length\_callback);}
+\DoxyCodeLine{02716\ }
+\DoxyCodeLine{02717\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02718\ }
+\DoxyCodeLine{02725\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02726\ nghttp2\_session\_callbacks\_set\_data\_source\_read\_length\_callback2(}
+\DoxyCodeLine{02727\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02728\ \ \ \ \ nghttp2\_data\_source\_read\_length\_callback2\ data\_source\_read\_length\_callback);}
+\DoxyCodeLine{02729\ }
+\DoxyCodeLine{02735\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_on\_begin\_frame\_callback(}
+\DoxyCodeLine{02736\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02737\ \ \ \ \ nghttp2\_on\_begin\_frame\_callback\ on\_begin\_frame\_callback);}
+\DoxyCodeLine{02738\ }
+\DoxyCodeLine{02746\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_send\_data\_callback(}
+\DoxyCodeLine{02747\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02748\ \ \ \ \ nghttp2\_send\_data\_callback\ send\_data\_callback);}
+\DoxyCodeLine{02749\ }
+\DoxyCodeLine{02750\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02763\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_pack\_extension\_callback(}
+\DoxyCodeLine{02764\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02765\ \ \ \ \ nghttp2\_pack\_extension\_callback\ pack\_extension\_callback);}
+\DoxyCodeLine{02766\ }
+\DoxyCodeLine{02767\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{02768\ }
+\DoxyCodeLine{02775\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_pack\_extension\_callback2(}
+\DoxyCodeLine{02776\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02777\ \ \ \ \ nghttp2\_pack\_extension\_callback2\ pack\_extension\_callback);}
+\DoxyCodeLine{02778\ }
+\DoxyCodeLine{02785\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_unpack\_extension\_callback(}
+\DoxyCodeLine{02786\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02787\ \ \ \ \ nghttp2\_unpack\_extension\_callback\ unpack\_extension\_callback);}
+\DoxyCodeLine{02788\ }
+\DoxyCodeLine{02795\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02796\ nghttp2\_session\_callbacks\_set\_on\_extension\_chunk\_recv\_callback(}
+\DoxyCodeLine{02797\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,}
+\DoxyCodeLine{02798\ \ \ \ \ nghttp2\_on\_extension\_chunk\_recv\_callback\ on\_extension\_chunk\_recv\_callback);}
+\DoxyCodeLine{02799\ }
+\DoxyCodeLine{02816\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_error\_callback(}
+\DoxyCodeLine{02817\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,\ nghttp2\_error\_callback\ error\_callback);}
+\DoxyCodeLine{02818\ }
+\DoxyCodeLine{02829\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_callbacks\_set\_error\_callback2(}
+\DoxyCodeLine{02830\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *cbs,\ nghttp2\_error\_callback2\ error\_callback2);}
+\DoxyCodeLine{02831\ }
+\DoxyCodeLine{02838\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{void}\ *(*nghttp2\_malloc)(\textcolor{keywordtype}{size\_t}\ size,\ \textcolor{keywordtype}{void}\ *mem\_user\_data);}
+\DoxyCodeLine{02839\ }
+\DoxyCodeLine{02846\ \textcolor{keyword}{typedef}\ void\ (*nghttp2\_free)(\textcolor{keywordtype}{void}\ *ptr,\ \textcolor{keywordtype}{void}\ *mem\_user\_data);}
+\DoxyCodeLine{02847\ }
+\DoxyCodeLine{02854\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{void}\ *(*nghttp2\_calloc)(\textcolor{keywordtype}{size\_t}\ nmemb,\ \textcolor{keywordtype}{size\_t}\ size,\ \textcolor{keywordtype}{void}\ *mem\_user\_data);}
+\DoxyCodeLine{02855\ }
+\DoxyCodeLine{02862\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{void}\ *(*nghttp2\_realloc)(\textcolor{keywordtype}{void}\ *ptr,\ \textcolor{keywordtype}{size\_t}\ size,\ \textcolor{keywordtype}{void}\ *mem\_user\_data);}
+\DoxyCodeLine{02863\ }
+\DoxyCodeLine{02903\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{02908\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{structnghttp2__mem_ad44c08c42f4385cc2a44773eaaf9b884}{mem\_user\_data}};}
+\DoxyCodeLine{02912\ \ \ nghttp2\_malloc\ \mbox{\hyperlink{structnghttp2__mem_a3846b0f15a8a7d7bb94e410bc89f1611}{malloc}};}
+\DoxyCodeLine{02916\ \ \ nghttp2\_free\ \mbox{\hyperlink{structnghttp2__mem_ad65efc0ff026114962d5d135561ed0f9}{free}};}
+\DoxyCodeLine{02920\ \ \ nghttp2\_calloc\ \mbox{\hyperlink{structnghttp2__mem_a9c4df71c23a0cf6d563443c8c703a5da}{calloc}};}
+\DoxyCodeLine{02924\ \ \ nghttp2\_realloc\ \mbox{\hyperlink{structnghttp2__mem_a2ea00eebba6c9f75a425b6ae4376418f}{realloc}};}
+\DoxyCodeLine{02925\ \}\ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}};}
+\DoxyCodeLine{02926\ }
+\DoxyCodeLine{02927\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}};}
+\DoxyCodeLine{02928\ }
+\DoxyCodeLine{02935\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ \mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}};}
+\DoxyCodeLine{02936\ }
+\DoxyCodeLine{02951\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_option\_new(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ **option\_ptr);}
+\DoxyCodeLine{02952\ }
+\DoxyCodeLine{02959\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_del(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option);}
+\DoxyCodeLine{02960\ }
+\DoxyCodeLine{02971\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02972\ nghttp2\_option\_set\_no\_auto\_window\_update(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,\ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{02973\ }
+\DoxyCodeLine{02989\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{02990\ nghttp2\_option\_set\_peer\_max\_concurrent\_streams(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{02991\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ val);}
+\DoxyCodeLine{02992\ }
+\DoxyCodeLine{03012\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03013\ nghttp2\_option\_set\_no\_recv\_client\_magic(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,\ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{03014\ }
+\DoxyCodeLine{03028\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_set\_no\_http\_messaging(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03029\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{03030\ }
+\DoxyCodeLine{03046\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03047\ nghttp2\_option\_set\_max\_reserved\_remote\_streams(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ val);}
+\DoxyCodeLine{03049\ }
+\DoxyCodeLine{03063\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03064\ nghttp2\_option\_set\_user\_recv\_extension\_type(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ type);}
+\DoxyCodeLine{03066\ }
+\DoxyCodeLine{03083\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03084\ nghttp2\_option\_set\_builtin\_recv\_extension\_type(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ type);}
+\DoxyCodeLine{03086\ }
+\DoxyCodeLine{03098\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_set\_no\_auto\_ping\_ack(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03099\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{03100\ }
+\DoxyCodeLine{03112\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03113\ nghttp2\_option\_set\_max\_send\_header\_block\_length(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ val);}
+\DoxyCodeLine{03115\ }
+\DoxyCodeLine{03125\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03126\ nghttp2\_option\_set\_max\_deflate\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ val);}
+\DoxyCodeLine{03128\ }
+\DoxyCodeLine{03141\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_set\_no\_closed\_streams(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{03143\ }
+\DoxyCodeLine{03152\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_set\_max\_outbound\_ack(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ val);}
+\DoxyCodeLine{03154\ }
+\DoxyCodeLine{03163\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_set\_max\_settings(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ val);}
+\DoxyCodeLine{03165\ }
+\DoxyCodeLine{03180\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03181\ nghttp2\_option\_set\_server\_fallback\_rfc7540\_priorities(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{03183\ }
+\DoxyCodeLine{03192\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03193\ nghttp2\_option\_set\_no\_rfc9113\_leading\_and\_trailing\_ws\_validation(}
+\DoxyCodeLine{03194\ \ \ \ \ \mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,\ \textcolor{keywordtype}{int}\ val);}
+\DoxyCodeLine{03195\ }
+\DoxyCodeLine{03209\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{03210\ nghttp2\_option\_set\_stream\_reset\_rate\_limit(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint64\_t\ burst,\ uint64\_t\ rate);}
+\DoxyCodeLine{03212\ }
+\DoxyCodeLine{03221\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_option\_set\_max\_continuations(\mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,}
+\DoxyCodeLine{03222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ val);}
+\DoxyCodeLine{03223\ }
+\DoxyCodeLine{03245\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03246\ nghttp2\_session\_client\_new(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ **session\_ptr,}
+\DoxyCodeLine{03247\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks,}
+\DoxyCodeLine{03248\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{03249\ }
+\DoxyCodeLine{03271\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03272\ nghttp2\_session\_server\_new(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ **session\_ptr,}
+\DoxyCodeLine{03273\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks,}
+\DoxyCodeLine{03274\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{03275\ }
+\DoxyCodeLine{03297\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03298\ nghttp2\_session\_client\_new2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ **session\_ptr,}
+\DoxyCodeLine{03299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks,}
+\DoxyCodeLine{03300\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option);}
+\DoxyCodeLine{03301\ }
+\DoxyCodeLine{03323\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03324\ nghttp2\_session\_server\_new2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ **session\_ptr,}
+\DoxyCodeLine{03325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks,}
+\DoxyCodeLine{03326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option);}
+\DoxyCodeLine{03327\ }
+\DoxyCodeLine{03349\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_client\_new3(}
+\DoxyCodeLine{03350\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ **session\_ptr,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks,}
+\DoxyCodeLine{03351\ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,\ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem);}
+\DoxyCodeLine{03352\ }
+\DoxyCodeLine{03374\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_server\_new3(}
+\DoxyCodeLine{03375\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ **session\_ptr,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__session__callbacks}{nghttp2\_session\_callbacks}}\ *callbacks,}
+\DoxyCodeLine{03376\ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__option}{nghttp2\_option}}\ *option,\ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem);}
+\DoxyCodeLine{03377\ }
+\DoxyCodeLine{03384\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_del(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03385\ }
+\DoxyCodeLine{03441\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_send(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03442\ }
+\DoxyCodeLine{03443\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{03487\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_session\_mem\_send(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03488\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ **data\_ptr);}
+\DoxyCodeLine{03489\ }
+\DoxyCodeLine{03490\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{03491\ }
+\DoxyCodeLine{03531\ NGHTTP2\_EXTERN\ nghttp2\_ssize}
+\DoxyCodeLine{03532\ nghttp2\_session\_mem\_send2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ uint8\_t\ **data\_ptr);}
+\DoxyCodeLine{03533\ }
+\DoxyCodeLine{03602\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_recv(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03603\ }
+\DoxyCodeLine{03604\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{03646\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_session\_mem\_recv(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03647\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *in,}
+\DoxyCodeLine{03648\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ inlen);}
+\DoxyCodeLine{03649\ }
+\DoxyCodeLine{03650\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{03651\ }
+\DoxyCodeLine{03689\ NGHTTP2\_EXTERN\ nghttp2\_ssize\ nghttp2\_session\_mem\_recv2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03690\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *in,}
+\DoxyCodeLine{03691\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ inlen);}
+\DoxyCodeLine{03692\ }
+\DoxyCodeLine{03707\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_resume\_data(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03708\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id);}
+\DoxyCodeLine{03709\ }
+\DoxyCodeLine{03720\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_want\_read(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03721\ }
+\DoxyCodeLine{03732\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_want\_write(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03733\ }
+\DoxyCodeLine{03746\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ *}
+\DoxyCodeLine{03747\ nghttp2\_session\_get\_stream\_user\_data(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03748\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id);}
+\DoxyCodeLine{03749\ }
+\DoxyCodeLine{03768\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03769\ nghttp2\_session\_set\_stream\_user\_data(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03770\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,\ \textcolor{keywordtype}{void}\ *stream\_user\_data);}
+\DoxyCodeLine{03771\ }
+\DoxyCodeLine{03779\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_session\_set\_user\_data(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03780\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *user\_data);}
+\DoxyCodeLine{03781\ }
+\DoxyCodeLine{03788\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{size\_t}}
+\DoxyCodeLine{03789\ nghttp2\_session\_get\_outbound\_queue\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03790\ }
+\DoxyCodeLine{03805\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_session\_get\_stream\_effective\_recv\_data\_length(}
+\DoxyCodeLine{03806\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id);}
+\DoxyCodeLine{03807\ }
+\DoxyCodeLine{03825\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_session\_get\_stream\_effective\_local\_window\_size(}
+\DoxyCodeLine{03826\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id);}
+\DoxyCodeLine{03827\ }
+\DoxyCodeLine{03840\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_session\_get\_stream\_local\_window\_size(}
+\DoxyCodeLine{03841\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id);}
+\DoxyCodeLine{03842\ }
+\DoxyCodeLine{03857\ NGHTTP2\_EXTERN\ int32\_t}
+\DoxyCodeLine{03858\ nghttp2\_session\_get\_effective\_recv\_data\_length(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03859\ }
+\DoxyCodeLine{03877\ NGHTTP2\_EXTERN\ int32\_t}
+\DoxyCodeLine{03878\ nghttp2\_session\_get\_effective\_local\_window\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03879\ }
+\DoxyCodeLine{03891\ NGHTTP2\_EXTERN\ int32\_t}
+\DoxyCodeLine{03892\ nghttp2\_session\_get\_local\_window\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03893\ }
+\DoxyCodeLine{03908\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_session\_get\_stream\_remote\_window\_size(}
+\DoxyCodeLine{03909\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id);}
+\DoxyCodeLine{03910\ }
+\DoxyCodeLine{03918\ NGHTTP2\_EXTERN\ int32\_t}
+\DoxyCodeLine{03919\ nghttp2\_session\_get\_remote\_window\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03920\ }
+\DoxyCodeLine{03927\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03928\ nghttp2\_session\_get\_stream\_local\_close(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03929\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id);}
+\DoxyCodeLine{03930\ }
+\DoxyCodeLine{03937\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{03938\ nghttp2\_session\_get\_stream\_remote\_close(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03939\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id);}
+\DoxyCodeLine{03940\ }
+\DoxyCodeLine{03947\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{size\_t}}
+\DoxyCodeLine{03948\ nghttp2\_session\_get\_hd\_inflate\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03949\ }
+\DoxyCodeLine{03956\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{size\_t}}
+\DoxyCodeLine{03957\ nghttp2\_session\_get\_hd\_deflate\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{03958\ }
+\DoxyCodeLine{03985\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_terminate\_session(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{03986\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ error\_code);}
+\DoxyCodeLine{03987\ }
+\DoxyCodeLine{04014\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_terminate\_session2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04015\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ last\_stream\_id,}
+\DoxyCodeLine{04016\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ error\_code);}
+\DoxyCodeLine{04017\ }
+\DoxyCodeLine{04053\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_shutdown\_notice(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{04054\ }
+\DoxyCodeLine{04062\ NGHTTP2\_EXTERN\ uint32\_t\ nghttp2\_session\_get\_remote\_settings(}
+\DoxyCodeLine{04063\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ nghttp2\_settings\_id\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{04064\ }
+\DoxyCodeLine{04072\ NGHTTP2\_EXTERN\ uint32\_t\ nghttp2\_session\_get\_local\_settings(}
+\DoxyCodeLine{04073\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ nghttp2\_settings\_id\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{04074\ }
+\DoxyCodeLine{04091\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_set\_next\_stream\_id(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ next\_stream\_id);}
+\DoxyCodeLine{04093\ }
+\DoxyCodeLine{04101\ NGHTTP2\_EXTERN\ uint32\_t}
+\DoxyCodeLine{04102\ nghttp2\_session\_get\_next\_stream\_id(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{04103\ }
+\DoxyCodeLine{04127\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_consume(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,\ \textcolor{keywordtype}{size\_t}\ size);}
+\DoxyCodeLine{04129\ }
+\DoxyCodeLine{04146\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_consume\_connection(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ size);}
+\DoxyCodeLine{04148\ }
+\DoxyCodeLine{04167\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_consume\_stream(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{04169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ size);}
+\DoxyCodeLine{04170\ }
+\DoxyCodeLine{04212\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{04213\ nghttp2\_session\_change\_stream\_priority(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04214\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{04215\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec);}
+\DoxyCodeLine{04216\ }
+\DoxyCodeLine{04270\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{04271\ nghttp2\_session\_create\_idle\_stream(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{04272\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec);}
+\DoxyCodeLine{04273\ }
+\DoxyCodeLine{04321\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_upgrade(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *settings\_payload,}
+\DoxyCodeLine{04323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ settings\_payloadlen,}
+\DoxyCodeLine{04324\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data);}
+\DoxyCodeLine{04325\ }
+\DoxyCodeLine{04365\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_upgrade2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04366\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *settings\_payload,}
+\DoxyCodeLine{04367\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ settings\_payloadlen,}
+\DoxyCodeLine{04368\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ head\_request,}
+\DoxyCodeLine{04369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data);}
+\DoxyCodeLine{04370\ }
+\DoxyCodeLine{04371\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{04397\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_pack\_settings\_payload(}
+\DoxyCodeLine{04398\ \ \ \ \ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ buflen,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__settings__entry}{nghttp2\_settings\_entry}}\ *iv,\ \textcolor{keywordtype}{size\_t}\ niv);}
+\DoxyCodeLine{04399\ }
+\DoxyCodeLine{04400\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{04401\ }
+\DoxyCodeLine{04423\ NGHTTP2\_EXTERN\ nghttp2\_ssize\ nghttp2\_pack\_settings\_payload2(}
+\DoxyCodeLine{04424\ \ \ \ \ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ buflen,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__settings__entry}{nghttp2\_settings\_entry}}\ *iv,\ \textcolor{keywordtype}{size\_t}\ niv);}
+\DoxyCodeLine{04425\ }
+\DoxyCodeLine{04432\ NGHTTP2\_EXTERN\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *nghttp2\_strerror(\textcolor{keywordtype}{int}\ lib\_error\_code);}
+\DoxyCodeLine{04433\ }
+\DoxyCodeLine{04442\ NGHTTP2\_EXTERN\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *nghttp2\_http2\_strerror(uint32\_t\ error\_code);}
+\DoxyCodeLine{04443\ }
+\DoxyCodeLine{04460\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_priority\_spec\_init(\mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec,}
+\DoxyCodeLine{04461\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{04462\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ weight,\ \textcolor{keywordtype}{int}\ exclusive);}
+\DoxyCodeLine{04463\ }
+\DoxyCodeLine{04477\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}}
+\DoxyCodeLine{04478\ nghttp2\_priority\_spec\_default\_init(\mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec);}
+\DoxyCodeLine{04479\ }
+\DoxyCodeLine{04491\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{04492\ nghttp2\_priority\_spec\_check\_default(\textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec);}
+\DoxyCodeLine{04493\ }
+\DoxyCodeLine{04494\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{04581\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_submit\_request(}
+\DoxyCodeLine{04582\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec,}
+\DoxyCodeLine{04583\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider}{nghttp2\_data\_provider}}\ *data\_prd,}
+\DoxyCodeLine{04584\ \ \ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data);}
+\DoxyCodeLine{04585\ }
+\DoxyCodeLine{04586\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{04587\ }
+\DoxyCodeLine{04672\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_submit\_request2(}
+\DoxyCodeLine{04673\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec,}
+\DoxyCodeLine{04674\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider2}{nghttp2\_data\_provider2}}\ *data\_prd,}
+\DoxyCodeLine{04675\ \ \ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data);}
+\DoxyCodeLine{04676\ }
+\DoxyCodeLine{04677\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{04746\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{04747\ nghttp2\_submit\_response(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{04748\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen,}
+\DoxyCodeLine{04749\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider}{nghttp2\_data\_provider}}\ *data\_prd);}
+\DoxyCodeLine{04750\ }
+\DoxyCodeLine{04751\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{04752\ }
+\DoxyCodeLine{04817\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{04818\ nghttp2\_submit\_response2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{04819\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen,}
+\DoxyCodeLine{04820\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider2}{nghttp2\_data\_provider2}}\ *data\_prd);}
+\DoxyCodeLine{04821\ }
+\DoxyCodeLine{04874\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_trailer(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{04875\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{04876\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen);}
+\DoxyCodeLine{04877\ }
+\DoxyCodeLine{04973\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_submit\_headers(}
+\DoxyCodeLine{04974\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{04975\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen,}
+\DoxyCodeLine{04976\ \ \ \ \ \textcolor{keywordtype}{void}\ *stream\_user\_data);}
+\DoxyCodeLine{04977\ }
+\DoxyCodeLine{04978\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{05024\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_data(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,}
+\DoxyCodeLine{05025\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{05026\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider}{nghttp2\_data\_provider}}\ *data\_prd);}
+\DoxyCodeLine{05027\ }
+\DoxyCodeLine{05028\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{05029\ }
+\DoxyCodeLine{05071\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_data2(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,}
+\DoxyCodeLine{05072\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{05073\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__data__provider2}{nghttp2\_data\_provider2}}\ *data\_prd);}
+\DoxyCodeLine{05074\ }
+\DoxyCodeLine{05117\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{05118\ nghttp2\_submit\_priority(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,}
+\DoxyCodeLine{05119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{05120\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__priority__spec}{nghttp2\_priority\_spec}}\ *pri\_spec);}
+\DoxyCodeLine{05121\ }
+\DoxyCodeLine{05128\ \textcolor{preprocessor}{\#define\ NGHTTP2\_EXTPRI\_DEFAULT\_URGENCY\ 3}}
+\DoxyCodeLine{05129\ }
+\DoxyCodeLine{05136\ \textcolor{preprocessor}{\#define\ NGHTTP2\_EXTPRI\_URGENCY\_HIGH\ 0}}
+\DoxyCodeLine{05137\ }
+\DoxyCodeLine{05144\ \textcolor{preprocessor}{\#define\ NGHTTP2\_EXTPRI\_URGENCY\_LOW\ 7}}
+\DoxyCodeLine{05145\ }
+\DoxyCodeLine{05152\ \textcolor{preprocessor}{\#define\ NGHTTP2\_EXTPRI\_URGENCY\_LEVELS\ (NGHTTP2\_EXTPRI\_URGENCY\_LOW\ +\ 1)}}
+\DoxyCodeLine{05153\ }
+\DoxyCodeLine{05160\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__extpri}{nghttp2\_extpri}}\ \{}
+\DoxyCodeLine{05167\ \ \ uint32\_t\ \mbox{\hyperlink{structnghttp2__extpri_a08b16beb4834305a9d54fb46095bf66b}{urgency}};}
+\DoxyCodeLine{05174\ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structnghttp2__extpri_a3566c073a385571290b4f4812d76f607}{inc}};}
+\DoxyCodeLine{05175\ \}\ \mbox{\hyperlink{structnghttp2__extpri}{nghttp2\_extpri}};}
+\DoxyCodeLine{05176\ }
+\DoxyCodeLine{05196\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_rst\_stream(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05197\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{05198\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ error\_code);}
+\DoxyCodeLine{05199\ }
+\DoxyCodeLine{05230\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_settings(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,}
+\DoxyCodeLine{05232\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__settings__entry}{nghttp2\_settings\_entry}}\ *iv,}
+\DoxyCodeLine{05233\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ niv);}
+\DoxyCodeLine{05234\ }
+\DoxyCodeLine{05306\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_submit\_push\_promise(}
+\DoxyCodeLine{05307\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{05308\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen,\ \textcolor{keywordtype}{void}\ *promised\_stream\_user\_data);}
+\DoxyCodeLine{05309\ }
+\DoxyCodeLine{05335\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_ping(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,}
+\DoxyCodeLine{05336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *opaque\_data);}
+\DoxyCodeLine{05337\ }
+\DoxyCodeLine{05383\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_goaway(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05384\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,\ int32\_t\ last\_stream\_id,}
+\DoxyCodeLine{05385\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint32\_t\ error\_code,}
+\DoxyCodeLine{05386\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *opaque\_data,}
+\DoxyCodeLine{05387\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ opaque\_data\_len);}
+\DoxyCodeLine{05388\ }
+\DoxyCodeLine{05400\ NGHTTP2\_EXTERN\ int32\_t}
+\DoxyCodeLine{05401\ nghttp2\_session\_get\_last\_proc\_stream\_id(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{05402\ }
+\DoxyCodeLine{05419\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{05420\ nghttp2\_session\_check\_request\_allowed(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{05421\ }
+\DoxyCodeLine{05427\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{05428\ nghttp2\_session\_check\_server\_session(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{05429\ }
+\DoxyCodeLine{05468\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_window\_update(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05469\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,}
+\DoxyCodeLine{05470\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{05471\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ window\_size\_increment);}
+\DoxyCodeLine{05472\ }
+\DoxyCodeLine{05507\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{05508\ nghttp2\_session\_set\_local\_window\_size(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ uint8\_t\ flags,}
+\DoxyCodeLine{05509\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,\ int32\_t\ window\_size);}
+\DoxyCodeLine{05510\ }
+\DoxyCodeLine{05550\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_extension(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05551\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ type,\ uint8\_t\ flags,}
+\DoxyCodeLine{05552\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,\ \textcolor{keywordtype}{void}\ *payload);}
+\DoxyCodeLine{05553\ }
+\DoxyCodeLine{05566\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{05571\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__ext__altsvc_a27c76032846eed38f9d3ac3cbd817b8e}{origin}};}
+\DoxyCodeLine{05575\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__ext__altsvc_a62c942e112e7e3fef501775cf8dd500d}{origin\_len}};}
+\DoxyCodeLine{05580\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__ext__altsvc_a57eee8b79a4c9490f9d368159ac5c77a}{field\_value}};}
+\DoxyCodeLine{05584\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__ext__altsvc_aa235be4021cf18027c5a0b7cc45f142b}{field\_value\_len}};}
+\DoxyCodeLine{05585\ \}\ \mbox{\hyperlink{structnghttp2__ext__altsvc}{nghttp2\_ext\_altsvc}};}
+\DoxyCodeLine{05586\ }
+\DoxyCodeLine{05620\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_altsvc(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05621\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,\ int32\_t\ stream\_id,}
+\DoxyCodeLine{05622\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *origin,}
+\DoxyCodeLine{05623\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ origin\_len,}
+\DoxyCodeLine{05624\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *field\_value,}
+\DoxyCodeLine{05625\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ field\_value\_len);}
+\DoxyCodeLine{05626\ }
+\DoxyCodeLine{05632\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{05637\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__origin__entry_a2f2be444a8b4cb0505901e0716698cb5}{origin}};}
+\DoxyCodeLine{05641\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__origin__entry_acf590f19b634f95c5e1145c6e40f8716}{origin\_len}};}
+\DoxyCodeLine{05642\ \}\ \mbox{\hyperlink{structnghttp2__origin__entry}{nghttp2\_origin\_entry}};}
+\DoxyCodeLine{05643\ }
+\DoxyCodeLine{05659\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{05663\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__ext__origin_aa16127fece2e1cf5dce338cf7f24a5ba}{nov}};}
+\DoxyCodeLine{05667\ \ \ \mbox{\hyperlink{structnghttp2__origin__entry}{nghttp2\_origin\_entry}}\ *\mbox{\hyperlink{structnghttp2__ext__origin_a87d64b82eda5632a108402ff292139ad}{ov}};}
+\DoxyCodeLine{05668\ \}\ \mbox{\hyperlink{structnghttp2__ext__origin}{nghttp2\_ext\_origin}};}
+\DoxyCodeLine{05669\ }
+\DoxyCodeLine{05697\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_origin(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05698\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,}
+\DoxyCodeLine{05699\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__origin__entry}{nghttp2\_origin\_entry}}\ *ov,}
+\DoxyCodeLine{05700\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ nov);}
+\DoxyCodeLine{05701\ }
+\DoxyCodeLine{05714\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{05718\ \ \ int32\_t\ \mbox{\hyperlink{structnghttp2__ext__priority__update_a3866d687c687b60e100b2c22214a5ed9}{stream\_id}};}
+\DoxyCodeLine{05723\ \ \ uint8\_t\ *\mbox{\hyperlink{structnghttp2__ext__priority__update_a7c9ebfe957720f0622a868babc88092d}{field\_value}};}
+\DoxyCodeLine{05727\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structnghttp2__ext__priority__update_a74366eb33b694a41366031c2f135b97f}{field\_value\_len}};}
+\DoxyCodeLine{05728\ \}\ \mbox{\hyperlink{structnghttp2__ext__priority__update}{nghttp2\_ext\_priority\_update}};}
+\DoxyCodeLine{05729\ }
+\DoxyCodeLine{05764\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_submit\_priority\_update(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,}
+\DoxyCodeLine{05765\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ flags,}
+\DoxyCodeLine{05766\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ int32\_t\ stream\_id,}
+\DoxyCodeLine{05767\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *field\_value,}
+\DoxyCodeLine{05768\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ field\_value\_len);}
+\DoxyCodeLine{05769\ }
+\DoxyCodeLine{05800\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_change\_extpri\_stream\_priority(}
+\DoxyCodeLine{05801\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__extpri}{nghttp2\_extpri}}\ *extpri,}
+\DoxyCodeLine{05802\ \ \ \ \ \textcolor{keywordtype}{int}\ ignore\_client\_signal);}
+\DoxyCodeLine{05803\ }
+\DoxyCodeLine{05829\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_session\_get\_extpri\_stream\_priority(}
+\DoxyCodeLine{05830\ \ \ \ \ \mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ \mbox{\hyperlink{structnghttp2__extpri}{nghttp2\_extpri}}\ *extpri,\ int32\_t\ stream\_id);}
+\DoxyCodeLine{05831\ }
+\DoxyCodeLine{05849\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_extpri\_parse\_priority(\mbox{\hyperlink{structnghttp2__extpri}{nghttp2\_extpri}}\ *extpri,}
+\DoxyCodeLine{05850\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *value,}
+\DoxyCodeLine{05851\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{05852\ }
+\DoxyCodeLine{05862\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_nv\_compare\_name(\textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *lhs,}
+\DoxyCodeLine{05863\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *rhs);}
+\DoxyCodeLine{05864\ }
+\DoxyCodeLine{05924\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_select\_next\_protocol(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ **out,}
+\DoxyCodeLine{05925\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *outlen,}
+\DoxyCodeLine{05926\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *in,}
+\DoxyCodeLine{05927\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ inlen);}
+\DoxyCodeLine{05928\ }
+\DoxyCodeLine{05983\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_select\_alpn(\textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ **out,}
+\DoxyCodeLine{05984\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *outlen,}
+\DoxyCodeLine{05985\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{char}\ *in,}
+\DoxyCodeLine{05986\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ inlen);}
+\DoxyCodeLine{05987\ }
+\DoxyCodeLine{05997\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__info}{nghttp2\_info}}\ *nghttp2\_version(\textcolor{keywordtype}{int}\ least\_version);}
+\DoxyCodeLine{05998\ }
+\DoxyCodeLine{06005\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_is\_fatal(\textcolor{keywordtype}{int}\ lib\_error\_code);}
+\DoxyCodeLine{06006\ }
+\DoxyCodeLine{06016\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_check\_header\_name(\textcolor{keyword}{const}\ uint8\_t\ *name,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{06017\ }
+\DoxyCodeLine{06028\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_check\_header\_value(\textcolor{keyword}{const}\ uint8\_t\ *value,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{06029\ }
+\DoxyCodeLine{06038\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_check\_header\_value\_rfc9113(\textcolor{keyword}{const}\ uint8\_t\ *value,}
+\DoxyCodeLine{06039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{06040\ }
+\DoxyCodeLine{06049\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_check\_method(\textcolor{keyword}{const}\ uint8\_t\ *value,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{06050\ }
+\DoxyCodeLine{06063\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_check\_path(\textcolor{keyword}{const}\ uint8\_t\ *value,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{06064\ }
+\DoxyCodeLine{06076\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_check\_authority(\textcolor{keyword}{const}\ uint8\_t\ *value,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{06077\ }
+\DoxyCodeLine{06078\ \textcolor{comment}{/*\ HPACK\ API\ */}}
+\DoxyCodeLine{06079\ }
+\DoxyCodeLine{06080\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}};}
+\DoxyCodeLine{06081\ }
+\DoxyCodeLine{06087\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ \mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}};}
+\DoxyCodeLine{06088\ }
+\DoxyCodeLine{06105\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{06106\ nghttp2\_hd\_deflate\_new(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ **deflater\_ptr,}
+\DoxyCodeLine{06107\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ max\_deflate\_dynamic\_table\_size);}
+\DoxyCodeLine{06108\ }
+\DoxyCodeLine{06124\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{06125\ nghttp2\_hd\_deflate\_new2(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ **deflater\_ptr,}
+\DoxyCodeLine{06126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ max\_deflate\_dynamic\_table\_size,}
+\DoxyCodeLine{06127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem);}
+\DoxyCodeLine{06128\ }
+\DoxyCodeLine{06134\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_hd\_deflate\_del(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater);}
+\DoxyCodeLine{06135\ }
+\DoxyCodeLine{06159\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{06160\ nghttp2\_hd\_deflate\_change\_table\_size(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,}
+\DoxyCodeLine{06161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ settings\_max\_dynamic\_table\_size);}
+\DoxyCodeLine{06162\ }
+\DoxyCodeLine{06163\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06195\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_hd\_deflate\_hd(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,}
+\DoxyCodeLine{06196\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t\ *buf,\ \textcolor{keywordtype}{size\_t}\ buflen,}
+\DoxyCodeLine{06197\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,}
+\DoxyCodeLine{06198\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ nvlen);}
+\DoxyCodeLine{06199\ }
+\DoxyCodeLine{06200\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06201\ }
+\DoxyCodeLine{06229\ NGHTTP2\_EXTERN\ nghttp2\_ssize}
+\DoxyCodeLine{06230\ nghttp2\_hd\_deflate\_hd2(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,\ uint8\_t\ *buf,}
+\DoxyCodeLine{06231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ buflen,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen);}
+\DoxyCodeLine{06232\ }
+\DoxyCodeLine{06233\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06266\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_hd\_deflate\_hd\_vec(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,}
+\DoxyCodeLine{06267\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__vec}{nghttp2\_vec}}\ *vec,}
+\DoxyCodeLine{06268\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ veclen,}
+\DoxyCodeLine{06269\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,}
+\DoxyCodeLine{06270\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ nvlen);}
+\DoxyCodeLine{06271\ }
+\DoxyCodeLine{06272\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06273\ }
+\DoxyCodeLine{06302\ NGHTTP2\_EXTERN\ nghttp2\_ssize\ nghttp2\_hd\_deflate\_hd\_vec2(}
+\DoxyCodeLine{06303\ \ \ \ \ \mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__vec}{nghttp2\_vec}}\ *vec,\ \textcolor{keywordtype}{size\_t}\ veclen,}
+\DoxyCodeLine{06304\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,\ \textcolor{keywordtype}{size\_t}\ nvlen);}
+\DoxyCodeLine{06305\ }
+\DoxyCodeLine{06312\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{size\_t}\ nghttp2\_hd\_deflate\_bound(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,}
+\DoxyCodeLine{06313\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nva,}
+\DoxyCodeLine{06314\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ nvlen);}
+\DoxyCodeLine{06315\ }
+\DoxyCodeLine{06323\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06324\ \textcolor{keywordtype}{size\_t}\ nghttp2\_hd\_deflate\_get\_num\_table\_entries(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater);}
+\DoxyCodeLine{06325\ }
+\DoxyCodeLine{06336\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06337\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *}
+\DoxyCodeLine{06338\ nghttp2\_hd\_deflate\_get\_table\_entry(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater,\ \textcolor{keywordtype}{size\_t}\ idx);}
+\DoxyCodeLine{06339\ }
+\DoxyCodeLine{06346\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06347\ \textcolor{keywordtype}{size\_t}\ nghttp2\_hd\_deflate\_get\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater);}
+\DoxyCodeLine{06348\ }
+\DoxyCodeLine{06354\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06355\ \textcolor{keywordtype}{size\_t}}
+\DoxyCodeLine{06356\ nghttp2\_hd\_deflate\_get\_max\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__hd__deflater}{nghttp2\_hd\_deflater}}\ *deflater);}
+\DoxyCodeLine{06357\ }
+\DoxyCodeLine{06358\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}};}
+\DoxyCodeLine{06359\ }
+\DoxyCodeLine{06365\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ \mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}};}
+\DoxyCodeLine{06366\ }
+\DoxyCodeLine{06380\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_hd\_inflate\_new(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ **inflater\_ptr);}
+\DoxyCodeLine{06381\ }
+\DoxyCodeLine{06397\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}\ nghttp2\_hd\_inflate\_new2(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ **inflater\_ptr,}
+\DoxyCodeLine{06398\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__mem}{nghttp2\_mem}}\ *mem);}
+\DoxyCodeLine{06399\ }
+\DoxyCodeLine{06405\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_hd\_inflate\_del(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater);}
+\DoxyCodeLine{06406\ }
+\DoxyCodeLine{06433\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{06434\ nghttp2\_hd\_inflate\_change\_table\_size(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater,}
+\DoxyCodeLine{06435\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ settings\_max\_dynamic\_table\_size);}
+\DoxyCodeLine{06436\ }
+\DoxyCodeLine{06442\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{06446\ \ \ NGHTTP2\_HD\_INFLATE\_NONE\ =\ 0,}
+\DoxyCodeLine{06450\ \ \ NGHTTP2\_HD\_INFLATE\_FINAL\ =\ 0x01,}
+\DoxyCodeLine{06454\ \ \ NGHTTP2\_HD\_INFLATE\_EMIT\ =\ 0x02}
+\DoxyCodeLine{06455\ \}\ nghttp2\_hd\_inflate\_flag;}
+\DoxyCodeLine{06456\ }
+\DoxyCodeLine{06457\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06540\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_hd\_inflate\_hd(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater,}
+\DoxyCodeLine{06541\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nv\_out,}
+\DoxyCodeLine{06542\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ *inflate\_flags,\ uint8\_t\ *in,}
+\DoxyCodeLine{06543\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ inlen,\ \textcolor{keywordtype}{int}\ in\_final);}
+\DoxyCodeLine{06544\ }
+\DoxyCodeLine{06545\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06546\ }
+\DoxyCodeLine{06547\ \textcolor{preprocessor}{\#ifndef\ NGHTTP2\_NO\_SSIZE\_T}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06635\ NGHTTP2\_EXTERN\ ssize\_t\ nghttp2\_hd\_inflate\_hd2(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater,}
+\DoxyCodeLine{06636\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nv\_out,}
+\DoxyCodeLine{06637\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ *inflate\_flags,}
+\DoxyCodeLine{06638\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *in,\ \textcolor{keywordtype}{size\_t}\ inlen,}
+\DoxyCodeLine{06639\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ in\_final);}
+\DoxyCodeLine{06640\ }
+\DoxyCodeLine{06641\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_NO\_SSIZE\_T\ */}\textcolor{preprocessor}{}}
+\DoxyCodeLine{06642\ }
+\DoxyCodeLine{06726\ NGHTTP2\_EXTERN\ nghttp2\_ssize\ nghttp2\_hd\_inflate\_hd3(}
+\DoxyCodeLine{06727\ \ \ \ \ \mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater,\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *nv\_out,\ \textcolor{keywordtype}{int}\ *inflate\_flags,}
+\DoxyCodeLine{06728\ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t\ *in,\ \textcolor{keywordtype}{size\_t}\ inlen,\ \textcolor{keywordtype}{int}\ in\_final);}
+\DoxyCodeLine{06729\ }
+\DoxyCodeLine{06738\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{int}}
+\DoxyCodeLine{06739\ nghttp2\_hd\_inflate\_end\_headers(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater);}
+\DoxyCodeLine{06740\ }
+\DoxyCodeLine{06748\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06749\ \textcolor{keywordtype}{size\_t}\ nghttp2\_hd\_inflate\_get\_num\_table\_entries(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater);}
+\DoxyCodeLine{06750\ }
+\DoxyCodeLine{06761\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06762\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structnghttp2__nv}{nghttp2\_nv}}\ *}
+\DoxyCodeLine{06763\ nghttp2\_hd\_inflate\_get\_table\_entry(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater,\ \textcolor{keywordtype}{size\_t}\ idx);}
+\DoxyCodeLine{06764\ }
+\DoxyCodeLine{06771\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06772\ \textcolor{keywordtype}{size\_t}\ nghttp2\_hd\_inflate\_get\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater);}
+\DoxyCodeLine{06773\ }
+\DoxyCodeLine{06779\ NGHTTP2\_EXTERN}
+\DoxyCodeLine{06780\ \textcolor{keywordtype}{size\_t}}
+\DoxyCodeLine{06781\ nghttp2\_hd\_inflate\_get\_max\_dynamic\_table\_size(\mbox{\hyperlink{structnghttp2__hd__inflater}{nghttp2\_hd\_inflater}}\ *inflater);}
+\DoxyCodeLine{06782\ }
+\DoxyCodeLine{06783\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}};}
+\DoxyCodeLine{06784\ }
+\DoxyCodeLine{06791\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}};}
+\DoxyCodeLine{06792\ }
+\DoxyCodeLine{06806\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *}
+\DoxyCodeLine{06807\ nghttp2\_session\_find\_stream(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session,\ int32\_t\ stream\_id);}
+\DoxyCodeLine{06808\ }
+\DoxyCodeLine{06814\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{06818\ \ \ NGHTTP2\_STREAM\_STATE\_IDLE\ =\ 1,}
+\DoxyCodeLine{06822\ \ \ NGHTTP2\_STREAM\_STATE\_OPEN,}
+\DoxyCodeLine{06826\ \ \ NGHTTP2\_STREAM\_STATE\_RESERVED\_LOCAL,}
+\DoxyCodeLine{06830\ \ \ NGHTTP2\_STREAM\_STATE\_RESERVED\_REMOTE,}
+\DoxyCodeLine{06834\ \ \ NGHTTP2\_STREAM\_STATE\_HALF\_CLOSED\_LOCAL,}
+\DoxyCodeLine{06838\ \ \ NGHTTP2\_STREAM\_STATE\_HALF\_CLOSED\_REMOTE,}
+\DoxyCodeLine{06842\ \ \ NGHTTP2\_STREAM\_STATE\_CLOSED}
+\DoxyCodeLine{06843\ \}\ nghttp2\_stream\_proto\_state;}
+\DoxyCodeLine{06844\ }
+\DoxyCodeLine{06852\ NGHTTP2\_EXTERN\ nghttp2\_stream\_proto\_state}
+\DoxyCodeLine{06853\ nghttp2\_stream\_get\_state(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06854\ }
+\DoxyCodeLine{06868\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *}
+\DoxyCodeLine{06869\ nghttp2\_session\_get\_root\_stream(\mbox{\hyperlink{structnghttp2__session}{nghttp2\_session}}\ *session);}
+\DoxyCodeLine{06870\ }
+\DoxyCodeLine{06884\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *}
+\DoxyCodeLine{06885\ nghttp2\_stream\_get\_parent(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06886\ }
+\DoxyCodeLine{06887\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_stream\_get\_stream\_id(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06888\ }
+\DoxyCodeLine{06902\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *}
+\DoxyCodeLine{06903\ nghttp2\_stream\_get\_next\_sibling(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06904\ }
+\DoxyCodeLine{06918\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *}
+\DoxyCodeLine{06919\ nghttp2\_stream\_get\_previous\_sibling(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06920\ }
+\DoxyCodeLine{06934\ NGHTTP2\_EXTERN\ \mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *}
+\DoxyCodeLine{06935\ nghttp2\_stream\_get\_first\_child(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06936\ }
+\DoxyCodeLine{06950\ NGHTTP2\_EXTERN\ int32\_t\ nghttp2\_stream\_get\_weight(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06951\ }
+\DoxyCodeLine{06964\ NGHTTP2\_EXTERN\ int32\_t}
+\DoxyCodeLine{06965\ nghttp2\_stream\_get\_sum\_dependency\_weight(\mbox{\hyperlink{structnghttp2__stream}{nghttp2\_stream}}\ *stream);}
+\DoxyCodeLine{06966\ }
+\DoxyCodeLine{06976\ \textcolor{keyword}{typedef}\ void\ (*nghttp2\_debug\_vprintf\_callback)(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *format,}
+\DoxyCodeLine{06977\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ va\_list\ args);}
+\DoxyCodeLine{06978\ }
+\DoxyCodeLine{07000\ NGHTTP2\_EXTERN\ \textcolor{keywordtype}{void}\ nghttp2\_set\_debug\_vprintf\_callback(}
+\DoxyCodeLine{07001\ \ \ \ \ nghttp2\_debug\_vprintf\_callback\ debug\_vprintf\_callback);}
+\DoxyCodeLine{07002\ }
+\DoxyCodeLine{07003\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{07004\ \}}
+\DoxyCodeLine{07005\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{07006\ }
+\DoxyCodeLine{07007\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ NGHTTP2\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

@@ -1,0 +1,9 @@
+<map id="components" name="components">
+<area shape="rect" id="node2" href="dir_de750e6d14d2ddc1203a364e945c8050.html" title="audioboard" alt="" coords="143,27,228,53"/>
+<area shape="rect" id="node5" href="dir_230ff1e69d1001871a4401f345fc5388.html" title="managed_components" alt="" coords="109,101,262,128"/>
+<area shape="poly" id="edge1" href="dir_000045_000263.html" alt="" coords="187,52,188,87,183,84,184,56"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000045_000263.html" title="2" alt="" coords="190,75,197,91"/>
+<area shape="rect" id="node3" href="dir_9d954a37c4d1fdb9bd17c7a3dcb77d64.html" title="ethernet_init" alt="" coords="251,27,344,53"/>
+<area shape="rect" id="node4" href="dir_1139401e013e97c428174aecf5949131.html" title="peripherals" alt="" coords="367,27,452,53"/>
+<area shape="rect" id="clust1" href="dir_409f97388efe006bc3438b95e9edef48.html" alt="" coords="16,16,463,64"/>
+</map>

@@ -1,0 +1,5 @@
+<map id="main/include/web_ui.h" name="main/include/web_ui.h">
+<area shape="rect" id="Node000001" title="Module with Retrobox web interface." alt="" coords="5,5,156,32"/>
+<area shape="rect" id="Node000002" href="$retrobox_8c.html" title="RetroBox internet audio client." alt="" coords="25,80,136,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,46,83,81,78,79,79,50"/>
+</map>
