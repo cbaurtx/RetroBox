@@ -265,7 +265,7 @@ static esp_err_t eth_connect(void)
     if (ext_eth_init(&eth_handles, &eth_port_cnt) != ESP_OK)
     {
         if (eth_handles == NULL)
-            ESP_LOGW(TAG, "No Ethernet adampter connected");
+            ESP_LOGW(TAG, "No Ethernet adapter connected");
 
         ESP_LOGW(TAG, "ext_eth_init failed");
         return ESP_FAIL;

@@ -59,8 +59,9 @@ programming can damage the ESP32
 |Board              |Test status           |Result                     |
 |-------------------|----------------------|-----------------------------------|
 |pcm5102a_mux_board |Tested                |Missing 5V power isolation         |
-|                   |Ehternet only W5500   |                                   |
+|                   |Ethernet only W5500   |                                   |
 |pcm5102a_board     |Tested                |Faulty GPIO asignment, needs rework|
+|                   |Ethernet only W5500   |                                   |
 |tas5805m_board     |Tested                |Faulty GPIO asignment, needs rework|
 
 # Roadmap
